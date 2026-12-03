@@ -2,6 +2,8 @@
 
 Netlify Unwrapped hackathon, Week 2 (work tools). Due December 15, 2026 (check the exact cut-off time on the hackathon page). This is its own Netlify project and its own repo; do not share code, env vars or a Netlify project with Unwrap.
 
+Netlify project: `overnight-pim` (https://overnight-pim.netlify.app, admin at https://app.netlify.com/projects/overnight-pim), on Pim's personal team. It deploys from `main` and builds Deploy Previews for pull requests. Use `--project overnight-pim` with `netlify agents:*` when the folder is not linked.
+
 ## What powers the core feature
 
 Overnight is a morning review of what AI coding agents did overnight. The AI Gateway reads and summarizes the work, and Netlify Database keeps the record of runs, summaries and the decisions made on them.
