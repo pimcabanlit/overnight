@@ -14,7 +14,8 @@
   "enabledMcpjsonServers": ["netlify"],
   "permissions": {
     "allow": [
-      "mcp__netlify__netlify-coding-rules",
+      "mcp__netlify__get-netlify-coding-context",
+      "mcp__netlify__netlify-open-deployments",
       "mcp__netlify__netlify-project-services-reader",
       "mcp__netlify__netlify-deploy-services-reader",
       "mcp__netlify__netlify-observability-services-reader",

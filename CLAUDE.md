@@ -47,7 +47,7 @@ This repo enables Netlify's official Claude Code plugin (`netlify-skills@netlify
 | Running Netlify Agent Runner tasks (`netlify agents:*`, `netlify create`) | `netlify-agent-runner` skill |
 | Exposing this app to AI agents as an MCP server | `netlify-mcp-servers` skill |
 | Live account state: projects, deploys, env vars, extensions, forms, request logs | Netlify MCP server (`netlify`) reader tools. Changes go through its updater tools, which always ask first |
-| Writing Netlify code when the plugin's skills are not loaded | The MCP server's `netlify-coding-rules` tool, which serves the same skill content |
+| Writing Netlify code when the plugin's skills are not loaded | The MCP server's `get-netlify-coding-context` tool, which serves the same skill content |
 
 Skills from the plugin are namespaced, so invoke one by name as `/netlify-skills:netlify-functions` (and so on) when it does not load on its own.
 
