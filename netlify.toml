@@ -1,0 +1,4 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Build settings are added when the framework is chosen. Check every key
+# against the schema above (see the netlify-config skill) before adding it.

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "netlify-context-and-tools": {
+      "source": {
+        "source": "github",
+        "repo": "netlify/context-and-tools"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "netlify-skills@netlify-context-and-tools": true
+  },
+  "enabledMcpjsonServers": ["netlify"],
+  "permissions": {
+    "allow": [
+      "mcp__netlify__netlify-coding-rules",
+      "mcp__netlify__netlify-project-services-reader",
+      "mcp__netlify__netlify-deploy-services-reader",
+      "mcp__netlify__netlify-observability-services-reader",
+      "mcp__netlify__netlify-extension-services-reader",
+      "mcp__netlify__netlify-user-services-reader",
+      "Bash(netlify status)",
+      "Bash(netlify status --json)",
+      "Bash(netlify --version)",
+      "Bash(netlify --help)",
+      "Bash(netlify help *)",
+      "Bash(netlify * --help)",
+      "Bash(netlify agents:list*)",
+      "Bash(netlify agents:show *)",
+      "Bash(netlify database status)",
+      "Bash(netlify database status --json)",
+      "Bash(netlify db status)",
+      "Bash(netlify db status --json)",
+      "Bash(netlify watch)",
+      "WebFetch(domain:docs.netlify.com)",
+      "WebFetch(domain:open-api.netlify.com)",
+      "WebFetch(domain:cli.netlify.com)",
+      "WebFetch(domain:netlify.ai)",
+      "WebFetch(domain:netlify-agent-skills.netlify.app)"
+    ],
+    "ask": [
+      "mcp__netlify__netlify-team-services-reader",
+      "mcp__netlify__netlify-project-services-updater",
+      "mcp__netlify__netlify-deploy-services-updater",
+      "mcp__netlify__netlify-extension-services-updater",
+      "mcp__netlify__netlify-feedback-services-updater",
+      "Bash(netlify deploy *--prod*)",
+      "Bash(netlify create*)",
+      "Bash(netlify agents:create*)",
+      "Bash(netlify agents:run*)",
+      "Bash(netlify agents:stop*)",
+      "Bash(netlify env:set*)",
+      "Bash(netlify env:unset*)",
+      "Bash(netlify env:import*)",
+      "Bash(netlify env:clone*)",
+      "Bash(netlify env:get*)",
+      "Bash(netlify database connect*)",
+      "Bash(netlify database reset*)",
+      "Bash(netlify database migrations apply*)",
+      "Bash(netlify database migrations reset*)",
+      "Bash(netlify db connect*)",
+      "Bash(netlify db reset*)",
+      "Bash(netlify db migrations apply*)",
+      "Bash(netlify db migrations reset*)",
+      "Bash(netlify blobs:delete*)",
+      "Bash(netlify sites:delete*)",
+      "Bash(netlify api *)",
+      "Bash(netlify init*)",
+      "Bash(netlify link*)",
+      "Bash(netlify unlink*)",
+      "Bash(netlify switch*)"
+    ],
+    "deny": [
+      "Bash(*--auth *)",
+      "Bash(*--auth=*)",
+      "Bash(netlify env:list*--plain*)",
+      "Bash(netlify env:list*--json*)",
+      "Bash(netlify database status*--show-credentials*)",
+      "Bash(netlify db status*--show-credentials*)",
+      "Bash(*netlify/config.json*)",
+      "Bash(*Netlify/Config/config.json*)",
+      "Read(~/.config/netlify/**)",
+      "Read(~/Library/Preferences/netlify/**)",
+      "Read(~/AppData/Roaming/netlify/**)",
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)"
+    ]
+  }
+}

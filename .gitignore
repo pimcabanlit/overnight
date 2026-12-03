@@ -1,0 +1,10 @@
+# Netlify CLI local state (project link, local database, function builds)
+.netlify/
+
+# Secrets: set real values with `netlify env:set` or in the Netlify UI
+.env
+.env.local
+.env.*.local
+
+# Personal Claude Code settings (machine-specific permissions, tokens)
+.claude/settings.local.json
