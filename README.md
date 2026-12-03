@@ -12,3 +12,11 @@ First run on each machine:
 2. Open Claude Code in this repo. Accept the prompt to install the Netlify marketplace and plugin, and approve the `netlify` project MCP server if asked.
 3. Run `/mcp`, pick `netlify`, and finish the browser sign-in. Run `/plugin` to confirm `netlify-skills` is enabled.
 4. Link the folder: `netlify link` for an existing Netlify project, or `netlify init --skip-agent-setup` for a new one. Plain `netlify init` copies the skills into `.claude/skills/` again and duplicates the plugin.
+
+## Claude Code Projects and other cloud sessions
+
+Cloud sessions don't install plugins from this repo or sign in to `.mcp.json` servers, so they get Netlify through the claude.ai Netlify connector instead:
+
+1. Connect Netlify once at https://claude.ai/customize/connectors.
+2. Add this repo to the Claude project under its settings, then start a new thread so it clones the repo and loads `CLAUDE.md`.
+3. The connector's `get-netlify-coding-context` tool serves the same content as the 16 Netlify skills; `CLAUDE.md` tells Claude how to use it.

@@ -28,11 +28,16 @@ Primitive rules for this repo:
 
 ## Netlify AI development toolkit (use it, don't work from memory)
 
-This repo enables Netlify's official Claude Code plugin (`netlify-skills@netlify-context-and-tools`, see `.claude/settings.json`). It brings 16 Netlify skills, one per platform primitive, plus Netlify's hosted MCP server. The root `.mcp.json` declares that same MCP server as `netlify`, so it works even before the plugin is installed. Claude Code then skips the plugin's copy because the URL is the same. Use them throughout development:
+Where Netlify's tools come from depends on where Claude Code runs:
+
+- **Cloud sessions** (Claude Code Projects threads, Claude Code on the web): Pim's claude.ai **Netlify connector** provides the Netlify MCP tools, prefixed `mcp__Netlify__`. Cloud sessions do not install plugins from this repo or sign in to servers in `.mcp.json`. The 16 Netlify skills are not installed there, so get each skill's content from the connector's `get-netlify-coding-context` tool: pass the skill name below as `creationType` (for example `netlify-functions`), and a file such as `references/migrations.md` as `reference` for deeper detail.
+- **Local Claude Code** (terminal on Pim's computer): `.claude/settings.json` enables Netlify's official plugin (`netlify-skills@netlify-context-and-tools`), which installs the 16 skills, and the root `.mcp.json` adds Netlify's hosted MCP server as `netlify` (tools prefixed `mcp__netlify__`).
+
+Either way the content is the same. Use it throughout development:
 
 | Need | Use |
 |---|---|
-| Any Netlify platform fact: APIs, config keys, limits, CLI flags, pricing behaviour | The matching skill below first. Fall back to the docs as Markdown (append `.md` to any docs.netlify.com URL; index at https://docs.netlify.com/llms.txt) only if the skill lacks coverage |
+| Any Netlify platform fact: APIs, config keys, limits, CLI flags, pricing behaviour | The matching skill below first (in cloud sessions, `get-netlify-coding-context` with that skill name). Fall back to the docs as Markdown (append `.md` to any docs.netlify.com URL; index at https://docs.netlify.com/llms.txt) only if the skill lacks coverage |
 | API endpoints, server-side logic, background, scheduled or streaming work | `netlify-functions` skill |
 | Middleware, geolocation, request rewriting at the edge | `netlify-edge-functions` skill |
 | Long-lived Node server, WebSockets, SSE, work that outlives a request | `netlify-server` skill (Netlify Server is Early Access) |
@@ -48,15 +53,16 @@ This repo enables Netlify's official Claude Code plugin (`netlify-skills@netlify
 | CLI install and auth, linking, deploys, failed deploys | `netlify-deploy` skill, then the MCP server's deploy and observability reader tools, or `netlify logs` |
 | Running Netlify Agent Runner tasks (`netlify agents:*`, `netlify create`) | `netlify-agent-runner` skill |
 | Exposing this app to AI agents as an MCP server | `netlify-mcp-servers` skill |
-| Live account state: projects, deploys, env vars, extensions, forms, request logs | Netlify MCP server (`netlify`) reader tools. Changes go through its updater tools, which always ask first |
-| Writing Netlify code when the plugin's skills are not loaded | The MCP server's `get-netlify-coding-context` tool, which serves the same skill content |
+| Live account state: projects, deploys, env vars, extensions, forms, request logs | Netlify MCP reader tools (`*-services-reader`, `netlify-open-deployments`). Changes go through the `*-services-updater` tools, which always ask first |
+| Writing Netlify code when the skills are not loaded | `get-netlify-coding-context`, which serves the same skill content |
+| Turning a Claude Design into a Netlify site | The connector's `import-claude-design-from-url` and `get-design-import-job-status` tools (cloud only) |
 
-Skills from the plugin are namespaced, so invoke one by name as `/netlify-skills:netlify-functions` (and so on) when it does not load on its own.
+Locally, plugin skills are namespaced, so invoke one by name as `/netlify-skills:netlify-functions` (and so on) when it does not load on its own.
 
 Rules:
 
 - Check the current skill or doc for any Netlify API, `netlify.toml` key, environment variable or CLI flag before writing it. Run `netlify <command> --help` before using a flag you have not used in this repo. Keep `"$schema" = "https://open-api.netlify.com/netlify.schema.json"` at the top of `netlify.toml` and check every change to the file against it.
-- If the plugin or the `netlify` MCP server is not loaded in a session, say so before writing Netlify code instead of guessing. Reinstall with `/plugin install netlify-skills@netlify-context-and-tools`. Check both with `/mcp` and `/plugin`.
+- If neither the skills nor the Netlify MCP tools are available in a session, say so before writing Netlify code instead of guessing. In a cloud session that means the claude.ai Netlify connector is off: Pim reconnects it at https://claude.ai/customize/connectors and starts a new thread. Locally, reinstall with `/plugin install netlify-skills@netlify-context-and-tools` and check with `/mcp` and `/plugin`.
 - Use only documented Netlify CLI surfaces: no `curl` to `api.netlify.com`, no raw `psql` against Netlify Database (use `netlify database connect --query "..."`), and `netlify api` only when Pim asks. When a documented command or deploy fails, report the exact error, the deploy log URL and the branch, then stop. Do not invent a workaround.
 - The Netlify CLI signs in with `netlify login` (opens a browser) or a `NETLIFY_AUTH_TOKEN` environment variable set in Pim's shell or in CI. Check with `netlify status`. Never ask for, print, or pass a token on the command line (no `--auth`), never read the CLI's `config.json`, and never print secret env values (`env:list --plain/--json`, `database status --show-credentials`). `.claude/settings.json` denies these.
 - The Netlify MCP server signs in per person with OAuth on first use, so `.mcp.json` holds only its URL and no secret. Claude Code asks once per machine to approve project MCP servers; approve `netlify`, then run `/mcp` and authenticate. If OAuth keeps failing, add a personal access token only in your local config with `claude mcp add` (local scope), never in this repo.
