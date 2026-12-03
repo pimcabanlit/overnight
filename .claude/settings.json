@@ -9,9 +9,12 @@
     }
   },
   "enabledPlugins": {
-    "netlify-skills@netlify-context-and-tools": true
+    "netlify-skills@netlify-context-and-tools": true,
+    "forge-skills@atlassian-forge-skills": false
   },
-  "enabledMcpjsonServers": ["netlify"],
+  "enabledMcpjsonServers": [
+    "netlify"
+  ],
   "permissions": {
     "allow": [
       "mcp__netlify__get-netlify-coding-context",
