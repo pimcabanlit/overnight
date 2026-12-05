@@ -8,8 +8,9 @@ of work is in [build-plan.md](build-plan.md).
 
 **Status (Dec 5):** v1.1. Phase 2 built the skeleton, the Agent Runners module, the collector and the
 scanner (tested against a fake of the API and a real Postgres in memory; no run, token or credit used).
-Phase 3, tasks 1 to 3 (Dec 6) built the gateway module, the summary, the audit and the tiers, tested
-through the providers' real SDKs against a fake AI Gateway (no call has reached the real gateway yet). The the read routes and the decisions are still the design below. Every operation, field and error code of the
+Phase 3 (Dec 6) built the gateway module, the summary, the audit, the tiers and "what we sent" (the review
+stamp, its read route and page), tested through the providers' real SDKs against a fake AI Gateway (no call
+has reached the real gateway yet). The the read routes and the decisions are still the design below. Every operation, field and error code of the
 Agent Runners API below was checked against Netlify's OpenAPI spec (v2.65.0) on Dec 5; every Netlify
 limit against the skills and docs listed under Sources in the build plan. The spikes (build plan, Phase
 1, task 4) can change this page; when they do, the change lands here in the same PR as the spike's
@@ -110,7 +111,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `collect-background` | `netlify/functions/collect-background.mts` | Background (15 minutes), `POST /api/collect/run` with the internal key. Steps 2 to 8 above |
 | Collector | `netlify/lib/collector.mts`, `netlify/lib/collect-handlers.mts` | Opens, claims and runs a collection; the two functions' logic with their environment passed in, so tests run it |
 | Diff | `netlify/lib/diff.mts` | Parses, sanitizes, redacts, trims and hashes a diff |
-| Read routes | `netlify/functions/read.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN |
+| Read routes | `netlify/functions/read.mts`, `netlify/functions/sent.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN. `sent.mts` is built (Phase 3, task 4): `GET /api/runs/:id/sent?workspace=` (a run's calls, oldest first, with exactly what each sent, and its review stamp) and `GET /api/sent?workspace=` (the workspace's latest 100 calls, without their text), logic in `netlify/lib/sent.mts`; a run outside the workspace named is `404`; the demo is cached with `public, durable, s-maxage=3600` and the tag `demo`, the live workspace for 60 seconds with the tag `live` |
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited |
 | `ai` | `netlify/functions/ai.mts` | `POST` a drafted note (and "Try your own diff", if built). Rate limited, inside the budget |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |

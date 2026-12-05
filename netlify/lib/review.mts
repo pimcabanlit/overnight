@@ -2,15 +2,16 @@
 // session, the summary and the audit, then the tier (netlify/lib/tiers.mts), stored with its reasons. The caches make a repeat free,
 // so the same step picks up runs a spent budget left unexplained yesterday. Bounded: at most
 // REVIEW_RUNS_MAX runs per collection, and every gateway call is inside the day's budget.
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sum } from "drizzle-orm";
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
 import { REVIEW_RUNS_MAX } from "./limits.mts";
-import { audits, diffs, flags, gatewayCalls, runs, sessions } from "./schema.mts";
+import { audits, diffs, flags, gatewayCalls, runs, sessions, summaries } from "./schema.mts";
+import { buildStamp, type ReviewStamp } from "./stamp.mts";
 import { computeTier } from "./tiers.mts";
 import { modelView } from "./model-input.mts";
 import type { DiffFile } from "./schema.mts";
-import { summarize } from "./summarize.mts";
+import { summarize, type SummaryRow } from "./summarize.mts";
 import { audit, claimHash, type Audit, type AuditRow, type Finding, type Mark } from "./audit.mts";
 
 export type ReviewCounts = { reviewed: number; failed: number };
@@ -53,21 +54,24 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
     : [];
 
   let audited: AuditRow | null = null;
+  let summary: SummaryRow | null = null;
   if (row?.diff && gateway && run.state === "done") {
     const diff = { hash: row.diff.hash, text: row.diff.text, files: row.diff.files };
-    const summary = await summarize(db, gateway, { workspaceId, runId, diff, task: row.session.prompt, retryUnavailable: true });
+    summary = await summarize(db, gateway, { workspaceId, runId, diff, task: row.session.prompt, retryUnavailable: true });
     // The audit runs even without a summary (spent budget, unavailable): the claim is still checked.
     audited = await audit(db, gateway, { workspaceId, runId, diff, claim: row.session.claim, summary, retryUnavailable: true });
   } else if (row?.diff && run.state === "done") {
     // No gateway this time: the latest stored audit for this diff and claim still counts.
     audited = await latestAudit(db, row.diff.hash, claimHash(row.session.claim));
+    if (audited?.summaryId) summary = (await db.select().from(summaries).where(eq(summaries.id, audited.summaryId)))[0] ?? null;
   }
 
+  const cover = row?.diff ? coverage(row.diff) : null;
   const open = await db.select().from(flags).where(and(eq(flags.runId, run.id), isNull(flags.clearedBy)));
   const result = computeTier({
     runState: run.state,
     flags: open,
-    diff: row?.diff ? coverage(row.diff) : null,
+    diff: cover,
     audit: audited && {
       status: audited.status,
       marks: audited.marks as Mark[] | null,
@@ -77,8 +81,38 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
   });
   await db
     .update(runs)
-    .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null })
+    .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null, reviewStamp: await stampFor(db, run.id, row ?? null, cover, summary, audited) })
     .where(and(eq(runs.id, run.id), eq(runs.workspaceId, workspaceId)));
+}
+
+/** The run's review stamp: what this review read, which models and prompts, and what its calls cost. */
+async function stampFor(
+  db: Db,
+  runId: string,
+  row: { session: typeof sessions.$inferSelect; diff: typeof diffs.$inferSelect | null } | null,
+  cover: ReturnType<typeof coverage> | null,
+  summary: SummaryRow | null,
+  audited: AuditRow | null,
+): Promise<ReviewStamp> {
+  const callIds = [summary?.callId, audited?.callId].filter((id): id is string => !!id);
+  const calls = callIds.length ? await db.select({ id: gatewayCalls.id, provider: gatewayCalls.provider, model: gatewayCalls.model }).from(gatewayCalls).where(inArray(gatewayCalls.id, callIds)) : [];
+  const who = (id: string | null | undefined) => {
+    const c = calls.find((x) => x.id === id);
+    return c ? { provider: c.provider, model: c.model } : null;
+  };
+  const [spent] = await db.select({ credits: sum(gatewayCalls.credits) }).from(gatewayCalls).where(eq(gatewayCalls.runId, runId));
+  return buildStamp({
+    now: new Date(),
+    session: row ? { id: row.session.id, netlifySessionId: row.session.netlifySessionId, n: row.session.n } : null,
+    diff: row?.diff ? { hash: row.diff.hash, files: row.diff.files } : null,
+    rulesVersion: row?.session.rulesVersion ?? null,
+    coverage: cover,
+    writer: who(summary?.callId),
+    auditor: who(audited?.callId),
+    summary: summary && { status: summary.status, promptVersion: summary.promptVersion, callId: summary.callId },
+    audit: audited && { status: audited.status, promptVersion: audited.promptVersion, callId: audited.callId },
+    credits: Number(spent?.credits ?? 0),
+  });
 }
 
 /**

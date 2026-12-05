@@ -104,6 +104,8 @@ export const runs = pgTable(
     latestSessionId: uuid("latest_session_id").references((): AnyPgColumn => sessions.id),
     tier: text("tier"),
     tierReasons: jsonb("tier_reasons"),
+    /** What the last review read and sent (netlify/lib/stamp.mts); null until reviewed. */
+    reviewStamp: jsonb("review_stamp"),
     status: text("status").notNull().default("open"),
     sendBacks: integer("send_backs").notNull().default(0),
   },
@@ -131,6 +133,8 @@ export const sessions = pgTable(
     credits: numeric("credits", { precision: 10, scale: 4 }),
     deployUrl: text("deploy_url"),
     diffId: uuid("diff_id").references(() => diffs.id),
+    /** RULES_VERSION when the scanner read this session's diff; null for a session with no diff. */
+    rulesVersion: text("rules_version"),
     isSendBack: boolean("is_send_back").notNull().default(false),
     recorded: boolean("recorded").notNull().default(false),
   },

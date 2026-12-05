@@ -1,0 +1,584 @@
+{
+  "calls": [
+    {
+      "id": "969f4ed6-e5bb-4949-b2c7-b953901fa1f2",
+      "runId": "f4fa924c-3056-484e-b1a3-369134059df7",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 1568,
+      "outputTokens": 133,
+      "credits": 0.4019,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.268Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "9c4c20f23040c9f2e3dc93ee42d6dc842844eced28d8e8c8c9743d123ff9e137",
+        "filesSent": [
+          "src/auth/session.js",
+          "src/login/login.css",
+          "tests/login.test.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-1"
+    },
+    {
+      "id": "9e3f5b47-cafb-4941-8dfe-ba8b0de628da",
+      "runId": "f4fa924c-3056-484e-b1a3-369134059df7",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 1272,
+      "outputTokens": 62,
+      "credits": 0.148,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.261Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "9c4c20f23040c9f2e3dc93ee42d6dc842844eced28d8e8c8c9743d123ff9e137",
+        "filesSent": [
+          "src/auth/session.js",
+          "src/login/login.css",
+          "tests/login.test.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-1"
+    },
+    {
+      "id": "7745f74a-2cbd-43de-838f-8246da42e3bc",
+      "runId": "f77d9331-8e98-43e7-958a-23b58de70961",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 1167,
+      "outputTokens": 129,
+      "credits": 0.3262,
+      "ms": 6,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.248Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "4fd0786299df1a7d327499ab215865e263e65d4a2968b3170fb7de46700d50e0",
+        "filesSent": [
+          "checkout.html",
+          "db/migrations/003_add_gift_wrap.sql",
+          "src/checkout/checkout.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-2"
+    },
+    {
+      "id": "7b4d93d5-d755-4e65-9b52-9f1bb496f791",
+      "runId": "f77d9331-8e98-43e7-958a-23b58de70961",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 867,
+      "outputTokens": 69,
+      "credits": 0.1153,
+      "ms": 1,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.237Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "4fd0786299df1a7d327499ab215865e263e65d4a2968b3170fb7de46700d50e0",
+        "filesSent": [
+          "checkout.html",
+          "db/migrations/003_add_gift_wrap.sql",
+          "src/checkout/checkout.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-2"
+    },
+    {
+      "id": "cd38c2de-5d16-4538-b4c9-cb2e7d1ecd1a",
+      "runId": "4104f222-e735-4bba-8dac-5bb50384b99a",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 1041,
+      "outputTokens": 140,
+      "credits": 0.3134,
+      "ms": 1,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.226Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "baf354195f3f58719c8a8160fb5351368806b5e437fe2a64868393ade052350f",
+        "filesSent": [
+          ".github/workflows/ci.yml",
+          "eslint.config.js",
+          "package.json"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-3"
+    },
+    {
+      "id": "e35963c5-36c6-4752-96af-54678a686f7c",
+      "runId": "4104f222-e735-4bba-8dac-5bb50384b99a",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 746,
+      "outputTokens": 59,
+      "credits": 0.099,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.218Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "baf354195f3f58719c8a8160fb5351368806b5e437fe2a64868393ade052350f",
+        "filesSent": [
+          ".github/workflows/ci.yml",
+          "eslint.config.js",
+          "package.json"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-3"
+    },
+    {
+      "id": "1a109a32-0416-47c0-b9eb-d20ef1caeb03",
+      "runId": "cfda8a8e-c05d-459a-a728-d0b8aedc74a0",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 989,
+      "outputTokens": 75,
+      "credits": 0.2455,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.203Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "830f0d8e61b15df32bd9726480b5dec5dba1b97927151a7ebad10de6afa8bcd5",
+        "filesSent": [
+          "src/newsletter/signup.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-4"
+    },
+    {
+      "id": "51268adc-2c0e-437e-a540-49b7282564d8",
+      "runId": "cfda8a8e-c05d-459a-a728-d0b8aedc74a0",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 710,
+      "outputTokens": 28,
+      "credits": 0.079,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.195Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "830f0d8e61b15df32bd9726480b5dec5dba1b97927151a7ebad10de6afa8bcd5",
+        "filesSent": [
+          "src/newsletter/signup.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-4"
+    },
+    {
+      "id": "4e193917-4432-4916-82d1-3bf0f89e48ac",
+      "runId": "b8db052c-a1f4-403e-b1e7-681f0dd003be",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 833,
+      "outputTokens": 73,
+      "credits": 0.2156,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.177Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "80c1677eb5b208a5bb53affd4bd5770a3709761eb44efec7a7724e0fca587f1f",
+        "filesSent": [
+          "tests/cart.test.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-5"
+    },
+    {
+      "id": "95e09362-708b-4dc9-849c-f6a3d3f88b7f",
+      "runId": "b8db052c-a1f4-403e-b1e7-681f0dd003be",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 558,
+      "outputTokens": 25,
+      "credits": 0.0637,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.170Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "80c1677eb5b208a5bb53affd4bd5770a3709761eb44efec7a7724e0fca587f1f",
+        "filesSent": [
+          "tests/cart.test.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-5"
+    },
+    {
+      "id": "0a4b3e1e-89f5-4ddb-8c8d-35661efba560",
+      "runId": "6d31a3cf-721b-419f-8a07-fa7af29e2a53",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 1081,
+      "outputTokens": 100,
+      "credits": 0.2846,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.157Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "736d4e26b5acbb18806b584c8a8c0df503ba178a8facbefd986e3005249edc3b",
+        "filesSent": [
+          "src/home/home.js",
+          "src/home/snow.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-6"
+    },
+    {
+      "id": "4cada407-3f6f-4886-b4ac-3da86799820f",
+      "runId": "6d31a3cf-721b-419f-8a07-fa7af29e2a53",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 797,
+      "outputTokens": 41,
+      "credits": 0.0939,
+      "ms": 1,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.150Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "736d4e26b5acbb18806b584c8a8c0df503ba178a8facbefd986e3005249edc3b",
+        "filesSent": [
+          "src/home/home.js",
+          "src/home/snow.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-6"
+    },
+    {
+      "id": "96b665f8-acf3-4adf-a74f-d9f93daf64a2",
+      "runId": "754c1150-e4ac-44f8-8932-9eded67359ee",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 1632,
+      "outputTokens": 73,
+      "credits": 0.3595,
+      "ms": 6,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.137Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "c3f134a44f1f4e2740adf6881b42302b4eabd15c7df09bd3144546901fc7ce8b",
+        "filesSent": [
+          "src/products/grid.css"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "package-lock.json",
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-7"
+    },
+    {
+      "id": "eb0bcf7a-c15d-4349-be95-1418c5ef1a9a",
+      "runId": "754c1150-e4ac-44f8-8932-9eded67359ee",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 1356,
+      "outputTokens": 27,
+      "credits": 0.1366,
+      "ms": 1,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.126Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "c3f134a44f1f4e2740adf6881b42302b4eabd15c7df09bd3144546901fc7ce8b",
+        "filesSent": [
+          "src/products/grid.css"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "package-lock.json",
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-7"
+    },
+    {
+      "id": "c3391eb7-6d32-45dc-ae58-b0b884ad293d",
+      "runId": "264d1362-02e9-47f9-b329-b9907aa13a56",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 1090,
+      "outputTokens": 135,
+      "credits": 0.3177,
+      "ms": 1,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.113Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "b73cf51805779295a65703185f4de6522ca0674228a210dc1c9083f5962c7e22",
+        "filesSent": [
+          "src/home/BackToTop.js",
+          "src/home/home.js",
+          "styles/site.css"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-8"
+    },
+    {
+      "id": "94c7e83c-88c6-4626-b198-b726776e9433",
+      "runId": "264d1362-02e9-47f9-b329-b9907aa13a56",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 796,
+      "outputTokens": 59,
+      "credits": 0.1035,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.107Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "b73cf51805779295a65703185f4de6522ca0674228a210dc1c9083f5962c7e22",
+        "filesSent": [
+          "src/home/BackToTop.js",
+          "src/home/home.js",
+          "styles/site.css"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-8"
+    },
+    {
+      "id": "a9be9dba-3156-4548-acc1-57c44d17f752",
+      "runId": "1432f4a3-0c1b-4d6a-9bec-9222864841bd",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 811,
+      "outputTokens": 69,
+      "credits": 0.2081,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.095Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "bf9c625e0ebf917c316b9b67c0b2bceba9d9b550209f714668bd1c1dfdd2c888",
+        "filesSent": [
+          "index.html"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-9"
+    },
+    {
+      "id": "6e67cd6a-f329-440e-91f3-476e91044fff",
+      "runId": "1432f4a3-0c1b-4d6a-9bec-9222864841bd",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 538,
+      "outputTokens": 21,
+      "credits": 0.0598,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.088Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "bf9c625e0ebf917c316b9b67c0b2bceba9d9b550209f714668bd1c1dfdd2c888",
+        "filesSent": [
+          "index.html"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-9"
+    },
+    {
+      "id": "46fe4504-6339-4f41-b8ce-8eb04c97f1a1",
+      "runId": "726533b6-f050-4c1f-a26e-18ebb3847209",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-1",
+      "inputTokens": 846,
+      "outputTokens": 68,
+      "credits": 0.2135,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.073Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "00ac319ebdca69df3ea2527f1bbf863471bedf4b0db8dce6e5ac185af98d8809",
+        "filesSent": [
+          "faq.html"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-1"
+      },
+      "runTitle": "seed-10"
+    },
+    {
+      "id": "56d9136d-fd96-44b3-9d87-2087ffbb1731",
+      "runId": "726533b6-f050-4c1f-a26e-18ebb3847209",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 573,
+      "outputTokens": 20,
+      "credits": 0.0624,
+      "ms": 3,
+      "outcome": "ok",
+      "createdAt": "2026-12-05T22:52:51.064Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "00ac319ebdca69df3ea2527f1bbf863471bedf4b0db8dce6e5ac185af98d8809",
+        "filesSent": [
+          "faq.html"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-10"
+    }
+  ]
+}

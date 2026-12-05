@@ -202,6 +202,7 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
           credits: typeof credits === "number" && Number.isFinite(credits) ? credits.toFixed(4) : null,
           deployUrl: cleanUrl(s.deploy_url),
           diffId,
+          rulesVersion: diff !== "none" ? RULES_VERSION : null,
           isSendBack: n > 1,
         })
         .returning({ id: sessions.id });

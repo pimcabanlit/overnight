@@ -222,7 +222,12 @@ and rethink the approach.").
 
 One card per gateway call: the purpose (summary, audit, note), the provider and model, the prompt
 version, the tokens and credits, the time and the outcome; then the exact data blocks sent, in an inset
-mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent".
+mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent". Above
+the cards (built Phase 3, task 4), **What this review read**: the session, the diff hash, the rules
+version, the writer and auditor, the cost, the files read by the rules and the models, those read by the
+rules only, "not fully read" in amber when it applies, and **Not checked**. A call refused by the budget
+says "Not sent: today's AI budget was spent" and shows no text. A call reused from the cache is marked
+"Reused". `/sent` lists the workspace's calls without their text, each linking to its run's page.
 
 ### How it works (a drawer from the top bar)
 
