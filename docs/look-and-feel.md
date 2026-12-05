@@ -7,8 +7,9 @@ doesn't merge.**
 **Status (Dec 5):** v1. Pim chose the direction on Dec 5 from a design exploration with the UI UX Pro
 Max skill: **A, First light**, in the **Indigo** palette, over B (Slate console, the skill's first
 suggestion) and C (Morning edition), and over the Ember, Daybreak and Blue ink palettes. The boards are
-on the design canvas "Overnight design directions". Nothing is built yet; Phase 2, task 1 builds the
-tokens, the fonts, the top bar and the frame first.
+on the design canvas "Overnight design directions". Phase 2, task 1 (Dec 5) built the tokens
+(`src/tokens.ts`, held to the Colour table by a test), the MUI theme, the fonts, the top bar, the "how it
+works" drawer and the dawn frame; the screens are placeholders until Phases 3 to 5.
 
 **The reference** is the clickable mockup in [mockup/index.html](mockup/index.html): open it in a
 browser. Where this page and the mockup differ, this page wins. The mockup's shortcuts are listed under
@@ -100,8 +101,9 @@ it is 6.0:1, but as text on the ground it is 3.0:1. Text set straight on the bri
 | Body | **Mulish** 400, 600 and 800 | Everything else, 15 to 18px; never below 13px |
 | Data | **JetBrains Mono** 400 and 500 | Diffs, file paths, rule IDs, agent names, times, hashes, counts of lines |
 
-All three are under the Open Font License, self-hosted from `public/fonts/` as WOFF2 with
-`font-display: swap` (the mockup loads them from Google Fonts). Line height 1.45 to 1.5 for body text,
+All three are under the Open Font License, self-hosted: bundled by Vite from the `@fontsource` packages
+(WOFF2, `font-display: swap`) and served from the app's own origin, never inlined, so the content security
+policy allows fonts from `'self'` only (the mockup loads them from Google Fonts). Line height 1.45 to 1.5 for body text,
 1.02 to 1.25 for headings. Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
 
 ## Shapes

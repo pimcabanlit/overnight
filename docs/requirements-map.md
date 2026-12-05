@@ -47,7 +47,7 @@ Work before Track 2 opens is allowed: the rule is that the app is created on or 
 | No harmful, offensive, adult or misleading content | In progress | The demo data is fictional and says so; planted risks are labelled as planted; a replayed send-back says it is a recording; every signal comes from data (REVIEW.md rule 10) | 4 |
 | Doesn't collect personal data without saying how it's used | Not started | The notice on home and in the "how it works" drawer: the visitor cookie, what is kept and until when, what is sent to which models, "what we sent" per run ([architecture.md](architecture.md), Privacy) | 4 |
 | No one else's trademarks, characters, music or content without permission | In progress | The sample shop, its people and products are invented; the look, fonts (Open Font License) and drawings are Overnight's own ([look-and-feel.md](look-and-feel.md)); REVIEW.md rule 13 | 1, 5 |
-| No malware, nothing unlawful | In progress | Diffs are shown as escaped text, never run; a content security policy on every page; secrets in diffs are redacted | 2 |
+| No malware, nothing unlawful | In progress | Diffs are shown as escaped text, never run; a content security policy on every page (`netlify.toml`, Phase 2: scripts from the site only, no framing); secrets in diffs are redacted before they are stored (Phase 2) | 2 |
 
 ## Who can enter (sections 2 and 5)
 
@@ -107,10 +107,10 @@ Things the judges did not ask for, built because they make a review tool safe to
 
 | Item | Status | Where |
 | --- | --- | --- |
-| Flags from deterministic rules only; models explain and audit, never flag or clear | Not started | [architecture.md](architecture.md), The scanner |
+| Flags from deterministic rules only; models explain and audit, never flag or clear | In progress: the 13 rules are built (Phase 2); no model is called yet | [architecture.md](architecture.md), The scanner |
 | Two providers: the auditor is never the writer's provider | Not started | [architecture.md](architecture.md), The AI Gateway calls |
 | Untrusted text quoted, delimited and capped for models, escaped for the page; team rules read from production, never the run's diff | Not started | [architecture.md](architecture.md), The scanner |
-| Secrets in diffs redacted before they are stored or sent | Not started | [data-dictionary.md](data-dictionary.md), Scanner rules |
+| Secrets in diffs redacted before they are stored or sent | Implemented (Phase 2): diffs, prompts and claims are redacted before they are stored, hashed or scanned | [data-dictionary.md](data-dictionary.md), Scanner rules |
 | Honest coverage: "not fully read", "audit unavailable", "what we sent" | Not started | [architecture.md](architecture.md), Tiers |
 | A daily gateway budget, caps per visitor, rate limits, send-backs off by default | Not started | [architecture.md](architecture.md), Caps and the cost guard |
 | A self-check that scores the reviewer against the planted risks | Not started (stretch) | [build-plan.md](build-plan.md), Phase 6 |
@@ -119,8 +119,8 @@ Things the judges did not ask for, built because they make a review tool safe to
 
 In order of risk to the submission:
 
-1. **No app yet, and Unwrap first.** Overnight's code starts after Unwrap ships on Mon Dec 7; Phases 2 to
-   5 have five days.
+1. **Unwrap first.** Phase 2 (collect and scan) is built against fakes (Dec 5); Phases 3 to 5 follow
+   once Unwrap ships on Mon Dec 7.
 2. **The seed runs.** The demo needs ten real runs and a recorded send-back on the sample site, each with
    Pim's go-ahead, while Unwrap may need the same three run slots.
 3. **Public access.** Team login protects every project today. Production and the sample site's

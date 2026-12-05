@@ -6,7 +6,9 @@ deployment and the cost plan. The tables, columns, settings and limits named her
 [data-dictionary.md](data-dictionary.md); why Overnight exists is in [concept.md](concept.md); the order
 of work is in [build-plan.md](build-plan.md).
 
-**Status (Dec 5):** v1, a design. No app code exists yet. Every operation, field and error code of the
+**Status (Dec 5):** v1.1. Phase 2 built the skeleton, the Agent Runners module, the collector and the
+scanner (tested against a fake of the API and a real Postgres in memory; no run, token or credit used).
+The summary, the audit, the tiers, the read routes and the decisions are still the design below. Every operation, field and error code of the
 Agent Runners API below was checked against Netlify's OpenAPI spec (v2.65.0) on Dec 5; every Netlify
 limit against the skills and docs listed under Sources in the build plan. The spikes (build plan, Phase
 1, task 4) can change this page; when they do, the change lands here in the same PR as the spike's
@@ -56,22 +58,34 @@ flowchart LR
    It inserts today's row in `collections` for the live workspace (unique per workspace and day, so a
    second trigger adds nothing), then calls the background function `collect-background` with the
    collection's ID and the internal key, and returns. Scheduled functions run only on the published
-   deploy and have 30 seconds, so the work is handed off.
+   deploy and have 30 seconds, so the work is handed off: a `POST` to `/api/collect/run` on the
+   request's own origin (netlify-setup.md, lesson 10) with the key in the `x-overnight-key` header. If
+   that doesn't answer `202`, the collection ends `failed` with `handover_unauthorized` (a `401`: team
+   login, spike 5) or `handover_failed`. Off unless `COLLECT_ON` is `true`.
 2. **List the runs.** For each site in `sites` of the live workspace, the module calls
    `listAgentRunners` with `site_id`, `account_id` and `from` (the last finished collection's `to`, or
-   24 hours back for the first). A run still `new` or `running` is stored with its state and picked up by
-   the next collection; `error` and `cancelled` are stored and shown as such, never dropped.
+   24 hours back for the first). The background function first claims the collection (`queued` to
+   `running`), so a retried call does nothing. A run still `new`, `running`, `await_input` or
+   `interrupted` is stored with its state, and the next collection reads it again by ID
+   (`getAgentRunner`) even though it was created before that window; `error` and `cancelled` are
+   stored and shown as such, never dropped, and their sessions aren't read.
 3. **Read each finished run.** For a run that is `done` and new or with new sessions:
    `listAgentRunnerSessions` (the `prompt`, the `result` that is the agent's own summary, `agent_config`,
    `usage`, `deploy_url`), then `getAgentRunnerDiff` with `strip_binary=true`. A `404` there means the
-   run made no changes, stored as an empty diff. For a later session (a send-back), the session's
-   `result_diff` is that session's own change (spike 1 confirms), which is what convergence reviews.
-4. **Trim, redact and hash.** The secret rule runs first and replaces anything that looks like a secret
-   with `[redacted: <rule>]`. Lock files and excluded paths are dropped from the text sent to models
-   (they are still listed and scanned). The diff is cut at `DIFF_MAX_BYTES` on a file boundary; the files
-   left out are listed and the run is stamped "not fully read". The SHA-256 of the stored text is the
-   diff hash.
-5. **Scan.** Every rule runs on the whole diff, with no AI, and writes `flags` with their file and lines.
+   run made no changes, stored as an empty diff. The first time a run is collected, its whole diff goes
+   on its latest session. For a later session (a send-back), the session's `result_diff` is that
+   session's own change (spike 1 confirms), which is what convergence reviews; when the API gives none,
+   the run's whole diff is used instead, never less. Sessions already stored are skipped, so collecting
+   the same night twice adds nothing. A run's sessions, diff and flags are written in one transaction.
+   The prompt and the claim are redacted like the diff, then capped.
+4. **Trim, redact and hash** (`netlify/lib/diff.mts`). Control characters are removed, then anything
+   that looks like a secret is replaced with `[redacted: secret]` on every line. Lock files and excluded
+   paths are marked `sentToModels: false` (they are still stored, listed and scanned). The diff is cut
+   at `DIFF_MAX_BYTES` on a file boundary, with lock files kept last so they never crowd out code; the
+   files left out are listed and the run is stamped "not fully read". The SHA-256 of the stored text is
+   the diff hash.
+5. **Scan.** Every rule runs on the whole redacted diff, with no AI, and writes `flags` with their file
+   and lines (at most `FLAGS_PER_DIFF_MAX`, those that need a person first).
 6. **Summarize and audit.** For each diff hash with no cached summary for the current writer model and
    prompt version: the summary call, then the audit call (both below). Before each call the budget is
    checked; at the cap the run is stored without them and shows "Explained tomorrow: today's AI budget
@@ -79,7 +93,7 @@ flowchart LR
 7. **Rank.** The tier is computed from the flags, the audit and coverage (Tiers, below) and stored with
    its reasons.
 8. **Close.** The collection row gets its counts and `finished_at`, and the CDN cache tag `live` is
-   purged so the live pages show the new morning. An error ends the collection as `failed` with its
+   purged so the live pages show the new morning (the purge arrives with the read routes, Phase 4). An error ends the collection as `failed` with its
    reason, which the live page shows ("Last night's collection failed: the token has expired").
 
 The demo workspace is not collected. Its runs, sessions, diffs, flags, summaries and audits are the
@@ -92,7 +106,9 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | --- | --- | --- |
 | The pages | `src/` (Vite, React, TypeScript 6) | Home, the morning, a run, trends, "what we sent", the "how it works" drawer. Read-only fetches plus the act and ai routes |
 | `collect` | `netlify/functions/collect.mts` | Scheduled, daily. Opens the collection and hands off |
-| `collect-background` | `netlify/functions/collect-background.mts` | Background (15 minutes). Steps 2 to 8 above |
+| `collect-background` | `netlify/functions/collect-background.mts` | Background (15 minutes), `POST /api/collect/run` with the internal key. Steps 2 to 8 above |
+| Collector | `netlify/lib/collector.mts`, `netlify/lib/collect-handlers.mts` | Opens, claims and runs a collection; the two functions' logic with their environment passed in, so tests run it |
+| Diff | `netlify/lib/diff.mts` | Parses, sanitizes, redacts, trims and hashes a diff |
 | Read routes | `netlify/functions/read.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN |
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited |
 | `ai` | `netlify/functions/ai.mts` | `POST` a drafted note (and "Try your own diff", if built). Rate limited, inside the budget |
@@ -112,6 +128,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `/live`, `/live/runs/:id` | The live workspace, read-only for everyone, actions for Pim when signed in |
 | `/trends` | Trends for the demo workspace (and live, with a switch) |
 | `/runs/:id/sent` | What we sent: every gateway call for a run |
+| `/sent` | What we sent for the whole morning (the top bar's link) |
 
 The API sits under `/api/` (`/api/morning`, `/api/runs/:id`, `/api/trends`, `/api/runs/:id/sent`,
 `/api/act`, `/api/ai/note`), each a function with a `config.path`.
@@ -139,13 +156,23 @@ retried. Errors are mapped to a code the page shows in plain words:
 | --- | --- | --- |
 | `401` | `token_expired` | "Overnight can't read the runs: the token has expired." The collection fails; the demo is untouched |
 | `403 plan_not_eligible`, `ai_credit_limit_disabled` | `not_allowed` | "Netlify won't start a session on this plan right now." |
-| `404` on the diff | `no_changes` | "The agent made no changes." |
+| `404` on the diff | (none) | Not an error: the run made no changes, stored as an empty diff ("The agent made no changes.") |
+| `404` elsewhere | `not_found` | "Netlify couldn't find that run." A stored run deleted since is kept with its last state |
 | `409 active_session_exists` | `busy` | "The agent is still working on this run. Send back when it's done." |
 | `409 follow_up_unavailable` | `no_follow_up` | "This run can't take a follow-up." |
 | `422 deploy_zip_unavailable` | `no_follow_up` | Same as above |
 | `429 concurrency_limit_reached` | `slots_full` | "All 3 of the team's agent slots are busy. Try again in a few minutes." |
 | `429 ai_credit_limit_exceeded`, `ai_credit_limit_reached` | `credits` | "The team's credit limit for agent runs is reached." |
-| Anything else | `api_error` | "Netlify's API answered with an error ({status})." and a log line without the token |
+| `429` with no code (the API's own rate limit, 500 requests a minute) | `rate_limited` | "Netlify's API is busy. Try again in a minute." |
+| `400`, or another `422` | `bad_request` | "Netlify didn't accept the request." |
+| No answer in `API_TIMEOUT_MS`, or no connection | `timeout`, `network` | "Netlify's API didn't answer in time." or "Overnight couldn't reach Netlify's API." |
+| No token set | `not_configured` | "Overnight has no Netlify token for this workspace." No request is made |
+| Anything else | `api_error` | "Netlify's API answered with an error." and a log line with the status, never the token or the body |
+
+Lists page with `page` and `per_page` (100) until a short page, at most `API_MAX_PAGES`. A diff is read
+as a stream and stops at `DIFF_DOWNLOAD_MAX_BYTES`. The module takes `fetch` and `sleep` as arguments,
+so `test/helpers/fake-agent-runners.mts`, a fake shaped like the spec, stands in for the API in every
+test.
 
 ## The scanner
 
@@ -288,8 +315,10 @@ Pim's go-ahead.
 - `overnight-pim` builds from `main` with the Netlify Vite plugin; Deploy Previews for every pull
   request, each with its own database branch copied from production (so previews never hold anything
   but the fictional demo and the sample site's runs).
-- Migrations apply on deploy, from `netlify/database/migrations`, written with
+- Migrations apply on deploy, from `netlify/database/migrations`: schema changes generated from
+  `netlify/lib/schema.mts` by `npm run db:generate`, data changes written with
   `netlify database migrations new`; never `drizzle-kit push` or `migrate` against a Netlify database.
+  With auto publishing locked, production's migrations apply only when a deploy is published by hand.
 - The sample site (`overnight-sample-pim`, a fictional shop) is a separate Netlify project deployed by
   Drop with no Git, its previews public and `noindex` (build plan, Open decisions).
 - `netlify.toml` keeps its `$schema` line; private routes are never exposed by a redirect; security
