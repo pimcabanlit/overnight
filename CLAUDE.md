@@ -75,6 +75,12 @@ The submission line must say that AI Gateway and Netlify Database power the core
 
 Run from the repo's root, with Node 24 or later (`.nvmrc`). Keep this list current. There is no app yet; the commands arrive with Phase 1 of `docs/build-plan.md`.
 
+```
+cd sample-site && npm test                   # the sample shop's own tests (node --test, no dependencies); the seed runs start from this shop (docs/seed-runs.md)
+```
+
+`sample-site/` is a separate Netlify project's source (`overnight-sample-pim`, by Drop, not yet created), not part of the app.
+
 ## Working with Pim
 
 Pim's standing instructions (Dec 5):

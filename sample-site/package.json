@@ -1,0 +1,13 @@
+{
+  "name": "pinecone-and-parol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A made-up holiday shop.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

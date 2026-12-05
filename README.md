@@ -13,6 +13,7 @@ Morning review of what AI coding agents did overnight: rules flag the risky line
 | [docs/look-and-feel.md](docs/look-and-feel.md) | How Overnight looks and moves, screen by screen; the clickable mockup is [docs/mockup/index.html](docs/mockup/index.html) |
 | [docs/build-plan.md](docs/build-plan.md) | The order of work: decisions, phases with "Done when" tests, the budget, risks, the judge's walkthrough, the submission checklist, the spike log |
 | [docs/netlify-setup.md](docs/netlify-setup.md) | The Netlify setup as it is, how to set it up again, lessons learned, follow-ups |
+| [docs/seed-runs.md](docs/seed-runs.md) | The exact prompts for the ten seed runs and the recorded send-back on the sample shop in `sample-site/` |
 
 The concept, build plan, architecture, data dictionary, requirements map and look and feel follow in `docs/` (listed in `CLAUDE.md`).
 

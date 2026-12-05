@@ -123,6 +123,9 @@ wait for a free run slot and Pim's go-ahead.
    Done when: every seed run is `done` with a diff and a public preview, the recorded send-back's
    session is `done`, and the credits each used are in [netlify-setup.md](netlify-setup.md), Observed
    cost.
+   Status (Dec 5): the shop's files are in `sample-site/` (10 tests pass) and the exact prompts are in
+   [seed-runs.md](seed-runs.md). Nothing is created on Netlify and no run has started; both wait for Pim's
+   go-ahead after Unwrap ships on Dec 7.
 4. **Spikes.** Answer each question in the Spike log at the end of this file, with what was run and a
    date. They decide the architecture before code depends on it.
    1. **Agent Runners from a function.** With a token Pim sets as a secret on a Deploy Preview, can a
