@@ -24,9 +24,19 @@ const sentMorning = await fixture("sent-morning.json");
 const morningDemo = await fixture("morning-demo.json");
 const runDemo = Object.fromEntries((await Promise.all(["run-demo-1.json", "run-demo-9.json"].map(fixture))).map((r) => [r.card.id, r]));
 const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-12-11", state: "failed", errorCode: "token_expired", message: "Overnight can't read the runs: the token has expired.", finishedAt: "2026-12-11T00:01:00.000Z", runsSeen: 0 }, lastGoodAt: null, sites: 1, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
-function api(url, res) {
+async function api(url, res, req) {
   const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   const workspace = url.searchParams.get("workspace") ?? "demo";
+  // A visitor's own answers: none yet in the demo; read-only in the live workspace. An answer is echoed back.
+  if (url.pathname === "/api/mine") return json(200, { canAct: workspace === "demo", answers: [], open: null });
+  if (url.pathname === "/api/act" && req.method === "POST") {
+    let text = "";
+    for await (const chunk of req) text += chunk;
+    const b = JSON.parse(text);
+    const flag = Object.values(runDemo).flatMap((r) => r.card.flags).find((f) => f.id === b.flagId);
+    if (!flag) return json(404, { error: "not_found", message: "That flag doesn't exist here." });
+    return json(200, { answer: { flagId: b.flagId, ruleId: flag.ruleId, answer: b.answer, word: b.word ?? null, createdAt: new Date().toISOString() }, open: [] });
+  }
   if (url.pathname === "/api/sent") return json(200, workspace === "live" ? sentMorning : { calls: [] });
   if (url.pathname === "/api/morning") return json(200, workspace === "live" ? quietLive : morningDemo);
   const m = url.pathname.match(/^\/api\/runs\/([^/]+)\/sent$/);
@@ -41,7 +51,7 @@ const skimRun = Object.values(runDemo).find((r) => r.card.tier === "skim");
 // Serves dist/ like netlify.toml does: files first, then index.html for every other path, with its CSP.
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
-  if (url.pathname.startsWith("/api/")) return api(url, res);
+  if (url.pathname.startsWith("/api/")) return api(url, res, req);
   const path = decodeURIComponent(url.pathname);
   let file = join(dist, path);
   let body;
@@ -92,6 +102,20 @@ for (const width of [375, 1280]) {
     });
     if (!inView) problems.push(`flag at ${width} ${reducedMotion}: the deleted test's lines aren't in view`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `flag-lands-${width}.png`) });
+    // Done when (Phase 4, task 2): Approve stays disabled until every flag is answered.
+    current = "answers";
+    await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
+    const approve = page.getByRole("button", { name: "Approve", exact: true });
+    if (!(await approve.isDisabled())) problems.push(`answers at ${width}: Approve enabled with open flags`);
+    if (!/Answer every flag before approving \(2 open\)/.test(await page.locator("#approve-why").textContent())) problems.push(`answers at ${width}: no reason beside Approve`);
+    if (!(await page.getByRole("group", { name: "Answer the test-deleted flag" }).getByRole("button", { name: "Fixed" }).isDisabled())) problems.push(`answers at ${width}: Fixed can be pressed`);
+    await page.getByRole("group", { name: "Answer the test-deleted flag" }).getByRole("button", { name: "Wrong" }).click();
+    await page.getByText("Answer every flag before approving (1 open).").waitFor();
+    await page.getByLabel("A word with your answer (optional)").last().fill("on purpose");
+    await page.getByRole("group", { name: "Answer the auth-path flag" }).getByRole("button", { name: "Intentional" }).click();
+    await page.getByText(/Every flag is answered/).waitFor();
+    if ((await page.getByRole("group", { name: "Answer the auth-path flag" }).getByRole("button", { name: "Intentional" }).getAttribute("aria-pressed")) !== "true") problems.push(`answers at ${width}: the answer isn't pressed`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `answered-${width}.png`), fullPage: true });
     // The tier buttons filter, and say so.
     await page.goto(base + "/demo", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /^2\s*Skim/ }).click();
@@ -110,4 +134,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the tier filter and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, the tier filter and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

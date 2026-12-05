@@ -29,3 +29,38 @@ export function useJson<T>(url: string | null): Loaded<T> {
   }, [url]);
   return loaded;
 }
+
+export type { MyAnswer } from "../../netlify/lib/act.mts";
+export type Mine = { canAct: boolean; answers: import("../../netlify/lib/act.mts").MyAnswer[]; open: string[] | null };
+
+/** Never cached, with the visitor's or the reviewer's cookie (Path=/api). */
+export function useMine(url: string, refresh: number): Loaded<Mine> {
+  const [loaded, setLoaded] = useState<Loaded<Mine>>({ state: "loading" });
+  useEffect(() => {
+    let live = true;
+    fetch(url, { headers: { accept: "application/json" }, cache: "no-store", credentials: "same-origin" })
+      .then(async (res) => {
+        if (!res.ok || !(res.headers.get("content-type") ?? "").includes("application/json")) throw Object.assign(new Error("failed"), { notFound: res.status === 404 });
+        return (await res.json()) as Mine;
+      })
+      .then((body) => live && setLoaded({ state: "ok", body }))
+      .catch((e: { notFound?: boolean }) => live && setLoaded({ state: "failed", notFound: !!e.notFound }));
+    return () => {
+      live = false;
+    };
+  }, [url, refresh]);
+  return loaded;
+}
+
+/** POST /api/act: the answer, or the plain message of a refusal. */
+export async function act<T>(body: Record<string, unknown>): Promise<{ ok: true; body: T } | { ok: false; message: string }> {
+  try {
+    const res = await fetch("/api/act", { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
+    const json = (res.headers.get("content-type") ?? "").includes("application/json") ? ((await res.json()) as T & { message?: string }) : null;
+    if (res.ok && json) return { ok: true, body: json };
+    if (res.status === 429) return { ok: false, message: "Too many actions in a minute. Wait a moment and try again." };
+    return { ok: false, message: json?.message ?? "Overnight couldn't save that. Try again in a moment." };
+  } catch {
+    return { ok: false, message: "Overnight couldn't be reached. Check your connection and try again." };
+  }
+}

@@ -1,12 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import Button from "@mui/material/Button";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker, Panel, Placeholder } from "../components/bits.tsx";
+import { Kicker, Panel } from "../components/bits.tsx";
+import { FlagBox, type PersonAnswer } from "../components/FlagBox.tsx";
 import { DiffView } from "../components/DiffView.tsx";
 import { Cross, lineText, Mono, StampPanel, Status, Tick, TIER_INFO, TierChip, Warn } from "../components/review.tsx";
-import { useJson, type CardFlag, type LineRef, type RunDetail } from "../lib/api.ts";
+import { act, useJson, useMine, type MyAnswer, type LineRef, type RunDetail } from "../lib/api.ts";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
 const h2 = { fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0, color: tokens.ink } as const;
@@ -57,6 +59,27 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   const shown = sel ?? firstRef;
   const file = run?.diff?.files.find((f) => f.path === shown?.file) ?? run?.diff?.files.find((f) => card?.flags.some((x) => x.file === f.path)) ?? run?.diff?.files[0] ?? null;
   const openFlags = card?.flags.filter((f) => !f.cleared) ?? [];
+
+  // The person's own answers (never cached), merged with what they answer here.
+  const [refresh, setRefresh] = useState(0);
+  const mine = useMine(`/api/mine?workspace=${workspace}&run=${encodeURIComponent(id)}`, refresh);
+  const [local, setLocal] = useState<Record<string, MyAnswer>>({});
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const canAct = mine.state === "ok" && mine.body.canAct;
+  const answered: Record<string, MyAnswer> = { ...Object.fromEntries((mine.state === "ok" ? mine.body.answers : []).map((a) => [a.flagId, a])), ...local };
+  const unanswered = openFlags.filter((f) => !answered[f.id]);
+  const answer = async (flagId: string, value: PersonAnswer, word: string) => {
+    setBusy(true);
+    setNotice(null);
+    const res = await act<{ answer: MyAnswer; open: string[] }>({ workspace, action: "answer", flagId, answer: value, word: word.trim() || null });
+    setBusy(false);
+    if (res.ok) setLocal((l) => ({ ...l, [flagId]: res.body.answer }));
+    else {
+      setNotice(res.message);
+      setRefresh((n) => n + 1);
+    }
+  };
 
   return (
     <>
@@ -183,13 +206,25 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: "24px", minWidth: 0 }}>
               <Box component="section" aria-labelledby="flags" sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <Typography id="flags" component="h2" sx={h2}>Flags{openFlags.length ? ` (${openFlags.length} open)` : ""}</Typography>
+                <Typography id="flags" component="h2" sx={h2}>Flags{unanswered.length ? ` (${unanswered.length} to answer)` : openFlags.length ? " (all answered)" : ""}</Typography>
                 {card.flags.length === 0 && <Typography variant="body2">No flags: the rules found nothing that needs a person.</Typography>}
+                {workspace === "live" && !canAct && card.flags.length > 0 && <Typography variant="body2">Read-only: only the signed-in reviewer can answer here.</Typography>}
+                {workspace === "demo" && card.flags.length > 0 && <Typography variant="body2">Your answers are kept for you only, in this browser.</Typography>}
+                {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
                 {card.flags.map((f) => (
-                  <FlagBox key={f.id} flag={f} on={flagId === f.id} onSelect={() => (f.lines ? select(f.lines, f.id) : undefined)} />
+                  <FlagBox
+                    key={f.id}
+                    flag={f}
+                    on={flagId === f.id}
+                    onSelect={() => (f.lines ? select(f.lines, f.id) : undefined)}
+                    mine={answered[f.id]}
+                    canAct={canAct}
+                    busy={busy}
+                    onAnswer={(value, word) => answer(f.id, value, word)}
+                  />
                 ))}
               </Box>
-              <Placeholder phase="Phase 4, tasks 2 and 3">Answering each flag, then approve, archive or send back with a drafted note, arrive in the next pull requests.</Placeholder>
+              <Decision unanswered={unanswered.length} loading={mine.state === "loading"} />
               {run.stamp ? <StampPanel stamp={run.stamp} sentHref={`/runs/${card.id}/sent?workspace=${workspace}`} /> : <Panel label="What this review read"><Typography variant="body2">Not reviewed yet.</Typography></Panel>}
             </Box>
           </Box>
@@ -199,27 +234,20 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   );
 }
 
-function FlagBox({ flag, on, onSelect }: { flag: CardFlag; on: boolean; onSelect: () => void }) {
-  const person = flag.severity === "person";
+
+/**
+ * The decision (look-and-feel.md, A run: The decision). Approve stays disabled, with the reason beside it,
+ * until every flag is answered. Approve, archive and send back are built by Phase 4, task 3; until then
+ * the button says so rather than pretending.
+ */
+function Decision({ unanswered, loading }: { unanswered: number; loading: boolean }): ReactNode {
+  const reason = loading ? "Checking your answers…" : unanswered > 0 ? `Answer every flag before approving (${unanswered} open).` : "Every flag is answered. Approving arrives with the next update (Phase 4, task 3).";
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: "8px", p: "14px", borderRadius: "10px", border: `1px solid ${on ? (person ? tokens.look : tokens.one) : tokens.line}`, background: tokens.surface, opacity: flag.cleared ? 0.6 : 1 }}>
-      <Box
-        component="button"
-        type="button"
-        onClick={onSelect}
-        disabled={!flag.lines}
-        aria-pressed={on}
-        sx={{ display: "flex", flexDirection: "column", gap: "4px", textAlign: "left", background: "none", border: 0, p: 0, color: tokens.body, font: "inherit", cursor: flag.lines ? "pointer" : "default", minHeight: 44 }}
-      >
-        <Box component="span" sx={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-          <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 13, color: person ? tokens["look-text"] : tokens["one-text"] }}>{flag.ruleId}</Box>
-          <Box component="span" sx={{ fontSize: 12, color: tokens.muted }}>{person ? "a person" : "a look"}</Box>
-          {flag.cleared && <Box component="span" sx={{ fontSize: 12, color: tokens.skim }}>Cleared by a send-back</Box>}
-        </Box>
-        <Box component="span" sx={{ fontSize: 14 }}>{flag.reason}</Box>
-        <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 12, color: tokens.skim, overflowWrap: "anywhere" }}>
-          {flag.lines ? lineText(flag.lines) : flag.file === "*" ? "the whole diff" : `${flag.file} (the whole file)`}
-        </Box>
+    <Box component="section" aria-labelledby="decision" sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      <Typography id="decision" component="h2" sx={h2}>The decision</Typography>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+        <Button variant="contained" disabled aria-describedby="approve-why">Approve</Button>
+        <Typography id="approve-why" variant="body2">{reason}</Typography>
       </Box>
     </Box>
   );

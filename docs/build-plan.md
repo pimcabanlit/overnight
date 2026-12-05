@@ -281,6 +281,14 @@ wait for a free run slot and Pim's go-ahead.
    is a row, which is how Overnight measures noise.
    Done when: a run with an open flag can't be approved, and each answer is stored with who, when and the
    flag's rule.
+   Status (Dec 6): built (`netlify/lib/act.mts`, `POST /api/act` and `GET /api/mine`, the answer
+   toggles on a run) and tested on the stand-in seed runs (`test/act.test.mts`): the approval gate
+   (`openFlags`) stays shut until every flag the run has reached is answered or cleared; each answer is
+   a row with the actor, the time and the flag (and so its rule); a changed answer is an
+   `answer_changed` decision with the old and new; "fixed" is refused from a person; two visitors are
+   kept apart; every refusal writes nothing and sets no cookie; the live workspace takes only a live
+   reviewer session. The page check presses the answers and sees Approve's reason change. The Approve
+   action itself is task 3, which reuses this gate.
 3. **Approve, archive, send back.** Approve and archive are rows in the audit trail (who, what, when,
    which session). An approval covers one session: if the agent adds a session after it, the approval
    no longer counts and the card comes back. Send back: AI Gateway drafts a note from the open flags,
