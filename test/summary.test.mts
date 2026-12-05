@@ -241,3 +241,11 @@ test("the collector's step 6: a night's runs are summarized when a gateway is se
     }
   }
 });
+
+test("a file renamed out of an excluded path doesn't show the old path to a model", () => {
+  const raw = "diff --git a/styles/vendor/brand.css b/src/brand.css\nsimilarity index 90%\nrename from styles/vendor/brand.css\nrename to src/brand.css\n--- a/styles/vendor/brand.css\n+++ b/src/brand.css\n@@ -1,1 +1,1 @@\n-a{}\n+b{}\n";
+  const diff = stored(raw);
+  const view = modelView(diff.text, diff.files);
+  assert.deepEqual(view.filesSent, ["src/brand.css"]);
+  assert.doesNotMatch(view.diff + view.files, /styles\/vendor/);
+});

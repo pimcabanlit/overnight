@@ -32,7 +32,8 @@ export type ModelView = {
 const path = (p: string) => JSON.stringify(p);
 
 function numbered(f: ParsedFile): string {
-  const out = [`=== file ${path(f.path)} (${f.status}${f.oldPath ? ` from ${path(f.oldPath)}` : ""}, +${f.added} -${f.removed})`];
+  // A rename's old path is never shown: it may be an excluded path.
+  const out = [`=== file ${path(f.path)} (${f.status}, +${f.added} -${f.removed})`];
   for (const h of f.hunks) {
     out.push(`@@ old ${h.oldStart},${h.oldLines} new ${h.newStart},${h.newLines} @@`);
     for (const l of h.lines) {
