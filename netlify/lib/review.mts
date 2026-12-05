@@ -81,13 +81,14 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
   });
   await db
     .update(runs)
-    .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null, reviewStamp: await stampFor(db, run.id, row ?? null, cover, summary, audited) })
+    .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null, reviewStamp: await stampFor(db, workspaceId, run.id, row ?? null, cover, summary, audited) })
     .where(and(eq(runs.id, run.id), eq(runs.workspaceId, workspaceId)));
 }
 
 /** The run's review stamp: what this review read, which models and prompts, and what its calls cost. */
 async function stampFor(
   db: Db,
+  workspaceId: string,
   runId: string,
   row: { session: typeof sessions.$inferSelect; diff: typeof diffs.$inferSelect | null } | null,
   cover: ReturnType<typeof coverage> | null,
@@ -100,7 +101,7 @@ async function stampFor(
     const c = calls.find((x) => x.id === id);
     return c ? { provider: c.provider, model: c.model } : null;
   };
-  const [spent] = await db.select({ credits: sum(gatewayCalls.credits) }).from(gatewayCalls).where(eq(gatewayCalls.runId, runId));
+  const [spent] = await db.select({ credits: sum(gatewayCalls.credits) }).from(gatewayCalls).where(and(eq(gatewayCalls.runId, runId), eq(gatewayCalls.workspaceId, workspaceId)));
   return buildStamp({
     now: new Date(),
     session: row ? { id: row.session.id, netlifySessionId: row.session.netlifySessionId, n: row.session.n } : null,
