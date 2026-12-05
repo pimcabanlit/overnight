@@ -21,7 +21,7 @@ Terms used throughout:
 | Item | Value |
 | --- | --- |
 | Team | `ephraim-cabanlit`. Pim is the only member and the Owner. Plan: **Personal** since Dec 5 (1,000 credits a month, 3 active agent runs, auto recharge off). **Every production deploy costs 15 credits**; Deploy Previews are free |
-| Project | `overnight-pim`, https://overnight-pim.netlify.app, admin at https://app.netlify.com/projects/overnight-pim, site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`. Linked to `pimcabanlit/overnight` (private); production branch `main`, auto publishing on, a Deploy Preview for every pull request against `main`, branch deploys off |
+| Project | `overnight-pim`, https://overnight-pim.netlify.app, admin at https://app.netlify.com/projects/overnight-pim, site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`. Linked to `pimcabanlit/overnight` (private); production branch `main`, auto publishing **locked** since Dec 5 (Pim: merges build but don't publish; publish by hand, 15 credits each), a Deploy Preview for every pull request against `main`, branch deploys off |
 | Build settings | Set in the UI: base `/`, no build command, no publish directory, functions directory `netlify/functions`, Node.js 24, build image Ubuntu Noble 24.04. `netlify.toml` holds only the `$schema` line until the framework is chosen; its settings will override the UI's |
 | Production deploy | `6b10efb08da5a9826bb7a62e` from `main@56e2d54`, Dec 3, 12:27 PM Manila (10 seconds). The next three pushes to `main` (`fcfe3a6`, `a4bc313`, `307c489`, Dec 3) failed with "Build blocked: Unrecognized Git contributor" (lesson 1) |
 | Regions | Functions `iad`, Blobs `us-east-2` (from the production deploy) |

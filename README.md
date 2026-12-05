@@ -6,6 +6,10 @@ Morning review of what AI coding agents did overnight: rules flag the risky line
 
 | Doc | What it holds |
 |---|---|
+| [docs/concept.md](docs/concept.md) | The problem, what Overnight does, the principles, the parts, positioning |
+| [docs/architecture.md](docs/architecture.md) | How one morning flows, the modules, the AI Gateway calls, tiers, send-backs, caps, privacy, deployment, cost |
+| [docs/data-dictionary.md](docs/data-dictionary.md) | Every table, setting, scanner rule and limit, and the seed runs with their planted risks |
+| [docs/requirements-map.md](docs/requirements-map.md) | Every hackathon rule and judging criterion against what is built |
 | [docs/build-plan.md](docs/build-plan.md) | The order of work: decisions, phases with "Done when" tests, the budget, risks, the judge's walkthrough, the submission checklist, the spike log |
 | [docs/netlify-setup.md](docs/netlify-setup.md) | The Netlify setup as it is, how to set it up again, lessons learned, follow-ups |
 
@@ -13,7 +17,7 @@ The concept, build plan, architecture, data dictionary, requirements map and loo
 
 ## Pull requests
 
-Every pull request follows `.github/pull_request_template.md` and states its risk tier from [REVIEW.md](REVIEW.md), which also tells the AI reviewer what to report as Important. Each merge to `main` is a production deploy, which costs 15 credits.
+Every pull request follows `.github/pull_request_template.md` and states its risk tier from [REVIEW.md](REVIEW.md), which also tells the AI reviewer what to report as Important. Auto publishing is locked, so a merge to `main` builds but doesn't publish; publishing production by hand costs 15 credits.
 
 ## Claude Code setup
 
