@@ -102,7 +102,7 @@ Pim's standing instructions (Dec 5):
 Where Netlify's tools come from depends on where Claude Code runs:
 
 - **Cloud sessions** (Claude Code Projects threads, Claude Code on the web): Pim's claude.ai **Netlify connector** provides the Netlify MCP tools, prefixed `mcp__Netlify__`. Cloud sessions do not install plugins from this repo or sign in to servers in `.mcp.json`. The 16 Netlify skills are not installed there, so get each skill's content from the connector's `get-netlify-coding-context` tool: pass the skill name below as `creationType` (for example `netlify-functions`), and a file such as `references/migrations.md` as `reference` for deeper detail.
-- **Local Claude Code** (terminal on Pim's computer): `.claude/settings.json` enables Netlify's official plugin (`netlify-skills@netlify-context-and-tools`), which installs the 16 skills, and the root `.mcp.json` adds Netlify's hosted MCP server as `netlify` (tools prefixed `mcp__netlify__`).
+- **Local Claude Code** (terminal on Pim's computer): `.claude/settings.json` enables Netlify's official plugin (`netlify-skills@netlify-context-and-tools`), which installs the 16 skills, and the root `.mcp.json` adds Netlify's hosted MCP server as `netlify` (tools prefixed `mcp__netlify__`) and MUI's docs server as `mui-mcp` (`@mui/mcp`, pinned to a version). Use `mui-mcp` for Material UI questions instead of working from memory.
 
 Either way the content is the same. Use it throughout development:
 
