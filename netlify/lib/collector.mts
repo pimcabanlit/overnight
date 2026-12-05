@@ -1,9 +1,11 @@
-// The collector: docs/architecture.md, How one morning flows, steps 1 to 5 and 8 (the summary, the
-// audit and the tier, steps 6 and 7, arrive in Phase 3). Every Agent Runners call goes through the
+// The collector: docs/architecture.md, How one morning flows, steps 1 to 5 and 8, with steps 6 and 7
+// (the summary, the audit and the tier) in netlify/lib/review.mts. Every Agent Runners call goes through the
 // module; every write is bounded (one row per run, session and diff, at most FLAGS_PER_DIFF_MAX flags).
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { AgentRunnersError, type AgentRunners, type ApiRun, type ApiSession } from "./agent-runners.mts";
 import type { Db } from "./db.mts";
+import type { Gateway } from "./gateway.mts";
+import { reviewWorkspace } from "./review.mts";
 import { prepareDiff, redactSecrets, sanitize } from "./diff.mts";
 import { CLAIM_MAX_CHARS, PROMPT_MAX_CHARS, TITLE_MAX_CHARS } from "./limits.mts";
 import { RULES_VERSION, scan } from "./scanner/index.mts";
@@ -58,10 +60,16 @@ export async function openCollection(db: Db, workspaceId: string, now: Date): Pr
 }
 
 /**
- * Steps 2 to 5 and 8 for one queued collection. Claims it first (queued to running), so a retried or
+ * Steps 2 to 8 for one queued collection. Claims it first (queued to running), so a retried or
  * repeated call does nothing. An Agent Runners error ends it as failed with the module's code.
  */
-export async function runCollection(db: Db, api: AgentRunners, collectionId: string, now: () => Date = () => new Date()): Promise<CollectionOutcome> {
+export async function runCollection(
+  db: Db,
+  api: AgentRunners,
+  collectionId: string,
+  now: () => Date = () => new Date(),
+  opts: { gateway?: Gateway | null } = {},
+): Promise<CollectionOutcome> {
   const [claimed] = await db
     .update(collections)
     .set({ state: "running", startedAt: now() })
@@ -72,6 +80,8 @@ export async function runCollection(db: Db, api: AgentRunners, collectionId: str
   const counts: Counts = { runsSeen: 0, runsNew: 0, sessionsNew: 0 };
   try {
     await collectWorkspace(db, api, claimed.workspaceId, claimed.from, claimed.to, counts);
+    // Steps 6 and 7. With no gateway (no budget or models set), nothing is sent to a model.
+    await reviewWorkspace(db, opts.gateway ?? null, claimed.workspaceId);
     await db.update(collections).set({ state: "done", finishedAt: now(), ...counts }).where(eq(collections.id, collectionId));
     return { state: "done", counts };
   } catch (error) {

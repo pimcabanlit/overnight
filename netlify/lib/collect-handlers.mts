@@ -3,6 +3,7 @@
 import type { AgentRunners } from "./agent-runners.mts";
 import { openCollection, runCollection, type CollectionOutcome } from "./collector.mts";
 import type { Db } from "./db.mts";
+import type { Gateway } from "./gateway.mts";
 import { keyMatches, UUID } from "./internal-key.mts";
 import { collections } from "./schema.mts";
 import { eq } from "drizzle-orm";
@@ -45,7 +46,10 @@ export async function handleScheduled(req: Request, deps: { env: Env; db: () => 
 }
 
 /** The background function (15 minutes): checks the internal key and the body, then runs the collection. */
-export async function handleBackground(req: Request, deps: { env: Env; db: () => Promise<Db>; api: () => AgentRunners }): Promise<CollectionOutcome | "refused"> {
+export async function handleBackground(
+  req: Request,
+  deps: { env: Env; db: () => Promise<Db>; api: () => AgentRunners; gateway?: (db: Db) => Gateway | null },
+): Promise<CollectionOutcome | "refused"> {
   if (!keyMatches(req.headers.get(KEY_HEADER), deps.env.get("OVERNIGHT_INTERNAL_KEY"))) return "refused";
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return "refused";
   const text = await req.text();
@@ -57,5 +61,6 @@ export async function handleBackground(req: Request, deps: { env: Env; db: () =>
     return "refused";
   }
   if (typeof collectionId !== "string" || !UUID.test(collectionId)) return "refused";
-  return runCollection(await deps.db(), deps.api(), collectionId);
+  const db = await deps.db();
+  return runCollection(db, deps.api(), collectionId, undefined, { gateway: deps.gateway?.(db) ?? null });
 }
