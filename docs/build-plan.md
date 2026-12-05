@@ -241,6 +241,11 @@ wait for a free run slot and Pim's go-ahead.
    never lower it.
    Done when: the seeded runs land in the tiers Phase 1, task 2 wrote down, and a test shows the model
    can raise a tier but not lower one.
+   Status (Dec 6): built (`netlify/lib/tiers.mts`, stored by the review step) and tested
+   (`test/tiers.test.mts`): the ten stand-in seed runs, collected end to end with scripted audits, land
+   in the data dictionary's tiers (4 look closely, 4 one look, 2 skim), and a test over every combination
+   of flags, coverage and audit shows the audit raises by one at most and never lowers. Waits on the real
+   seed runs (after Dec 7) and the real audits (spike 4) to be scored the same way.
 4. **Honest coverage.** Every run keeps a stamp of what was reviewed: the session, the diff hash, the
    rules version, the models, what was sent to each (with secrets redacted and excluded paths left out)
    and what it cost. A "what we sent" panel shows it, and each run says what these checks can't see

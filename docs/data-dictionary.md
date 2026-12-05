@@ -23,7 +23,7 @@ sentences; `gateway_calls.sent` has a fixed shape (below); `OVERNIGHT_MODELS` na
 sentence caps, and the runs reviewed per collection. **v0.5 (Dec 6), Phase 3, task 2:** the audit is
 built: its marks' shape is exact, a mark or finding whose lines don't check makes the answer malformed
 (retried, then `unavailable`) rather than being dropped, and the limits gained the audit's output,
-sentence and line caps.
+sentence and line caps. **v0.6 (Dec 6), Phase 3, task 3:** `runs.tier_reasons` has its exact shape.
 
 ## Conventions
 
@@ -105,8 +105,8 @@ The sites a workspace watches.
 | `preview_url` | `text` | `latest_session_deploy_url` |
 | `created_at`, `done_at` | `timestamptz` | From the API |
 | `latest_session_id` | `uuid` → `sessions` | |
-| `tier` | `text` | `look_closely`, `one_look`, `skim`, or null until reviewed |
-| `tier_reasons` | `jsonb` | The rules, audit marks or coverage gaps that set it; `raisedByAudit` with its reason and lines |
+| `tier` | `text` | `look_closely`, `one_look`, `skim`, or null until reviewed (and for a run still working or cancelled) |
+| `tier_reasons` | `jsonb` | `{ reasons: [{ kind, tier, … }], raisedByAudit: { from, reason, lines } or null }`. Each reason names the tier it asks for: `flag` (with `ruleId`, `flagId`, `file`, `lines`), `unsupported_claim` and `mismatch` (look closely, with lines), `unsupported_summary` (one look), `not_fully_read` (look closely, with the files left out), `audit_unavailable` (look closely), `not_audited` and `no_changes` (one look), `run_error` (look closely). Set by `netlify/lib/tiers.mts` at each collection |
 | `status` | `text` | `open`, `approved`, `archived` (the live workspace; the demo's per visitor is in `decisions`) |
 | `send_backs` | `integer` | 0 to 3 |
 

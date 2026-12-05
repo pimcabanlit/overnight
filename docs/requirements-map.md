@@ -111,7 +111,7 @@ Things the judges did not ask for, built because they make a review tool safe to
 | Two providers: the auditor is never the writer's provider | Implemented (Phase 3, task 1): `OVERNIGHT_MODELS` is refused when the writer and auditor share a provider, which turns the gateway off | [architecture.md](architecture.md), The AI Gateway calls |
 | Untrusted text quoted, delimited and capped for models, escaped for the page; team rules read from production, never the run's diff | Not started | [architecture.md](architecture.md), The scanner |
 | Secrets in diffs redacted before they are stored or sent | Implemented (Phase 2): diffs, prompts and claims are redacted before they are stored, hashed or scanned | [data-dictionary.md](data-dictionary.md), Scanner rules |
-| Honest coverage: "not fully read", "audit unavailable", "what we sent" | Not started | [architecture.md](architecture.md), Tiers |
+| Honest coverage: "not fully read", "audit unavailable", "what we sent" | In progress: "not fully read" and "audit unavailable" put a run in look closely (Phase 3, task 3), and every gateway call is a row with what it sent (task 1); the panel is task 4 | [architecture.md](architecture.md), Tiers |
 | A daily gateway budget, caps per visitor, rate limits, send-backs off by default | In progress: the daily budget is built (Phase 3, task 1: no call without `GATEWAY_CREDITS_PER_DAY`, each call's most possible cost reserved first); caps per visitor, rate limits and send-backs wait for Phases 4 and 5 | [architecture.md](architecture.md), Caps and the cost guard |
 | A self-check that scores the reviewer against the planted risks | Not started (stretch) | [build-plan.md](build-plan.md), Phase 6 |
 
