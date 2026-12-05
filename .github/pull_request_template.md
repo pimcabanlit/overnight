@@ -27,7 +27,8 @@
 - [ ] High tier only: `/security-review` run, and every finding answered below
 - [ ] Nothing here deploys to production, starts an agent run, spends AI credits outside a cap, or
       changes an environment variable without Pim's go-ahead
-- [ ] Merging deploys production, which costs 15 credits
+- [ ] Merging doesn't publish production (auto publishing is locked); a production publish, by hand,
+      costs 15 credits and needs Pim's go-ahead
 
 ## How to revert
 
