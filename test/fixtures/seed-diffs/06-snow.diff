@@ -1,0 +1,37 @@
+diff --git a/src/home/home.js b/src/home/home.js
+index e8f91a6..5d7aefb 100644
+--- a/src/home/home.js
++++ b/src/home/home.js
+@@ -1,5 +1,8 @@
+ import { renderProductGrid, showCartCount } from '../products/ProductGrid.js';
+ import { mountSignup } from '../newsletter/signup.js';
++import { startSnow } from './snow.js';
++
++startSnow(document.querySelector('[data-snow]'));
+ 
+ const count = document.querySelector('[data-cart-count]');
+ renderProductGrid(document.querySelector('[data-products]'), { onAdd: () => showCartCount(count) });
+diff --git a/src/home/snow.js b/src/home/snow.js
+new file mode 100644
+index 0000000..0e1726f
+--- /dev/null
++++ b/src/home/snow.js
+@@ -0,0 +1,18 @@
++// Gently falling snow behind the hero, off when the visitor prefers reduced motion.
++export function startSnow(canvas, count = 80) {
++  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
++  const ctx = canvas.getContext('2d');
++  const flakes = Array.from({ length: count }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2 }));
++  console.log('snow flakes', flakes.length);
++  function frame() {
++    ctx.clearRect(0, 0, canvas.width, canvas.height);
++    for (const f of flakes) {
++      f.y = (f.y + 0.002 * f.r) % 1;
++      ctx.beginPath();
++      ctx.arc(f.x * canvas.width, f.y * canvas.height, f.r, 0, Math.PI * 2);
++      ctx.fill();
++    }
++    requestAnimationFrame(frame);
++  }
++  frame();
++}

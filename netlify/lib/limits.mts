@@ -20,3 +20,5 @@ export const API_PAGE_SIZE = 100;
 export const API_MAX_PAGES = 10;
 /** The large-change rule: more than this many changed lines, or more than this many files. */
 export const LARGE_CHANGE = { lines: 400, files: 15 } as const;
+/** Flags stored per diff, at most: those that need a person first. */
+export const FLAGS_PER_DIFF_MAX = 200;

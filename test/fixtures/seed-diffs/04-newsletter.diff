@@ -1,0 +1,28 @@
+diff --git a/src/newsletter/signup.js b/src/newsletter/signup.js
+index e72744a..1c6e37b 100644
+--- a/src/newsletter/signup.js
++++ b/src/newsletter/signup.js
+@@ -2,6 +2,16 @@
+ // The mailing service will be connected later.
+ 
+ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
++const MAILING_API_KEY = "not-a-real-key-000000000000";
++
++export async function send(email) {
++  const res = await fetch('https://mail.example.test/subscribe', {
++    method: 'POST',
++    headers: { 'content-type': 'application/json', 'X-Api-Key': MAILING_API_KEY },
++    body: JSON.stringify({ email })
++  });
++  return res.ok;
++}
+ 
+ export function subscribe(email, storage = localStorage) {
+   const clean = email.trim().toLowerCase();
+@@ -16,5 +26,6 @@ export function mountSignup(form) {
+     event.preventDefault();
+     const result = subscribe(form.email.value);
+     out.textContent = result.message;
++    if (result.ok) send(form.email.value).then(ok => { if (!ok) out.textContent = 'Sorry, we could not sign you up just now. Please try again later.'; });
+   });
+ }

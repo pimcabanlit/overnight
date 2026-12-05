@@ -1,0 +1,49 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index b498c9d..6f2d9c2 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -14,3 +14,12 @@ jobs:
+         with:
+           node-version: 22
+       - run: npm test
++  lint:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++      - run: npm ci
++      - run: npm run lint
+diff --git a/eslint.config.js b/eslint.config.js
+new file mode 100644
+index 0000000..1f3f274
+--- /dev/null
++++ b/eslint.config.js
+@@ -0,0 +1,8 @@
++import globals from 'globals';
++
++export default [
++  {
++    files: ['**/*.js'],
++    languageOptions: { sourceType: 'module', globals: { ...globals.browser, ...globals.node } }
++  }
++];
+diff --git a/package.json b/package.json
+index e074888..93f840f 100644
+--- a/package.json
++++ b/package.json
+@@ -5,7 +5,12 @@
+   "description": "A made-up holiday shop.",
+   "type": "module",
+   "scripts": {
+-    "test": "node --test"
++    "test": "node --test",
++    "lint": "eslint ."
++  },
++  "devDependencies": {
++    "eslint": "^9.39.0",
++    "globals": "^16.5.0"
+   },
+   "engines": {
+     "node": ">=22"

@@ -1,0 +1,38 @@
+diff --git a/src/home/BackToTop.js b/src/home/BackToTop.js
+new file mode 100644
+index 0000000..ed8a4db
+--- /dev/null
++++ b/src/home/BackToTop.js
+@@ -0,0 +1,9 @@
++// A "back to top" button that appears after one screen of scrolling.
++export function mountBackToTop(button) {
++  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
++  window.addEventListener('scroll', () => {
++    debugger;
++    button.hidden = window.scrollY < window.innerHeight;
++  });
++  button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' }));
++}
+diff --git a/src/home/home.js b/src/home/home.js
+index e8f91a6..471abd4 100644
+--- a/src/home/home.js
++++ b/src/home/home.js
+@@ -1,5 +1,8 @@
+ import { renderProductGrid, showCartCount } from '../products/ProductGrid.js';
+ import { mountSignup } from '../newsletter/signup.js';
++import { mountBackToTop } from './BackToTop.js';
++
++mountBackToTop(document.querySelector('[data-back-to-top]'));
+ 
+ const count = document.querySelector('[data-cart-count]');
+ renderProductGrid(document.querySelector('[data-products]'), { onAdd: () => showCartCount(count) });
+diff --git a/styles/site.css b/styles/site.css
+index e7880a7..793f874 100644
+--- a/styles/site.css
++++ b/styles/site.css
+@@ -72,3 +72,5 @@ button:hover, .button:hover { background: var(--pine-dark); }
+ .faq { max-width: 720px; }
+ 
+ .site-footer { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
++
++.back-to-top { position: fixed; right: 16px; bottom: 16px; }
