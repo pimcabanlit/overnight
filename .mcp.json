@@ -3,6 +3,14 @@
     "netlify": {
       "type": "http",
       "url": "https://mcp.netlify.com/mcp"
+    },
+    "mui-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mui/mcp@0.1.11"
+      ]
     }
   }
 }
