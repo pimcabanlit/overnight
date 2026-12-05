@@ -8,6 +8,8 @@ import type { Gateway } from "./gateway.mts";
 import { REVIEW_RUNS_MAX } from "./limits.mts";
 import { audits, diffs, flags, gatewayCalls, runs, sessions } from "./schema.mts";
 import { computeTier } from "./tiers.mts";
+import { modelView } from "./model-input.mts";
+import type { DiffFile } from "./schema.mts";
 import { summarize } from "./summarize.mts";
 import { audit, claimHash, type Audit, type AuditRow, type Finding, type Mark } from "./audit.mts";
 
@@ -65,7 +67,7 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
   const result = computeTier({
     runState: run.state,
     flags: open,
-    diff: row?.diff ? { empty: row.diff.text === "", fullyRead: row.diff.fullyRead, filesLeftOut: row.diff.files.filter((f) => !f.read).map((f) => f.path) } : null,
+    diff: row?.diff ? coverage(row.diff) : null,
     audit: audited && {
       status: audited.status,
       marks: audited.marks as Mark[] | null,
@@ -77,6 +79,16 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
     .update(runs)
     .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null })
     .where(and(eq(runs.id, run.id), eq(runs.workspaceId, workspaceId)));
+}
+
+/**
+ * What the review read: a diff is fully read only when the collector stored all of it and the models were
+ * shown every file they may read. Files cut at MODEL_INPUT_MAX_CHARS count as left out, like those cut at
+ * DIFF_MAX_BYTES, so an audit of part of a diff can never make the run skim.
+ */
+export function coverage(diff: { text: string; files: DiffFile[]; fullyRead: boolean }) {
+  const left = modelView(diff.text, diff.files).filesLeftOut;
+  return { empty: diff.text === "", fullyRead: diff.fullyRead && left.length === 0, filesLeftOut: left };
 }
 
 async function latestAudit(db: Db, diffHash: string, cHash: string): Promise<AuditRow | null> {

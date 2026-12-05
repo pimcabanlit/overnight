@@ -252,7 +252,9 @@ open flags (not cleared by a send-back), its diff's coverage and its latest audi
 reasons, stored on the run (`tier`, `tier_reasons`) by the review step at every collection, with or
 without a gateway (with none, the latest stored audit for the same diff and claim still counts). Each
 reason is the tier it asks for, so the tier is the highest of them: the rules set the floor, and the
-audit can only add reasons or, through `needs_person`, raise one step. The morning ranks runs by tier
+audit can only add reasons or, through `needs_person`, raise one step. "Not fully read" counts files cut
+at `DIFF_MAX_BYTES` when stored and files cut at `MODEL_INPUT_MAX_CHARS` when shown to the models, so a
+clean audit of part of a diff never makes the run skim. The morning ranks runs by tier
 (look closely first), then by how many reasons need a person, then newest first (`rankRuns`).
 
 ## Decisions and send-backs

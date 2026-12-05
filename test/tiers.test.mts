@@ -210,3 +210,16 @@ test("with the gateway off from the start, no run is ever skim", async () => {
   assert.deepEqual((byId.clean!.tierReasons as { reasons: { kind: string }[] }).reasons.map((r) => r.kind), ["not_audited"]);
   assert.equal(byId.broken!.tier, "look_closely", "a run in error is shown, never hidden");
 });
+
+test("a diff stored whole but too long for the models to be shown whole is not fully read, so never skim", async () => {
+  const { coverage } = await import("../netlify/lib/review.mts");
+  const { prepareDiff } = await import("../netlify/lib/diff.mts");
+  const { fileDiff } = await import("./helpers/diffs.mts");
+  const { DIFF_MAX_BYTES } = await import("../netlify/lib/limits.mts");
+  const raw = fileDiff("a/data.txt", Array.from({ length: 30_001 }, () => "+x"), { status: "added" }) + fileDiff("z/util.js", ["+export const one = 1;"], { status: "added" });
+  const p = prepareDiff(raw, { bytesReceived: raw.length, complete: true });
+  assert.ok(p.fullyRead && Buffer.byteLength(p.text) < DIFF_MAX_BYTES, "the collector stored it all");
+  const c = coverage({ text: p.text, files: p.files, fullyRead: p.fullyRead });
+  assert.deepEqual([c.fullyRead, c.filesLeftOut], [false, ["a/data.txt"]]);
+  assert.equal(computeTier({ ...base, diff: c, audit: clean })!.tier, "look_closely", "a clean audit of part of the diff isn't clean");
+});
