@@ -24,7 +24,8 @@ sentence caps, and the runs reviewed per collection. **v0.5 (Dec 6), Phase 3, ta
 built: its marks' shape is exact, a mark or finding whose lines don't check makes the answer malformed
 (retried, then `unavailable`) rather than being dropped, and the limits gained the audit's output,
 sentence and line caps. **v0.6 (Dec 6), Phase 3, task 3:** `runs.tier_reasons` has its exact shape. **v0.7 (Dec 6), Phase 3,
-task 4:** migration `20261205224706_review_stamp` adds `runs.review_stamp` and `sessions.rules_version`.
+task 4:** migration `20261205224706_review_stamp` adds `runs.review_stamp` and `sessions.rules_version`. **v0.8 (Dec 6), Phase 4,
+task 1:** the limits gained `MORNING_RUNS_MAX`, the runs on one morning's page.
 
 ## Conventions
 
@@ -333,6 +334,7 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
 | `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
 | `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
+| `MORNING_RUNS_MAX` | 100 | Runs on one morning's page: the newest open runs, and those decided since the latest collection opened |
 | `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |
 | `LARGE_CHANGE` | More than 400 changed lines or more than 15 files | The `large-change` rule |
 | Rate limit on `ai` | 10 requests a minute per IP | Code-based rule, one of the two Personal allows |

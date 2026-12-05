@@ -9,7 +9,10 @@ Max skill: **A, First light**, in the **Indigo** palette, over B (Slate console,
 suggestion) and C (Morning edition), and over the Ember, Daybreak and Blue ink palettes. The boards are
 on the design canvas "Overnight design directions". Phase 2, task 1 (Dec 5) built the tokens
 (`src/tokens.ts`, held to the Colour table by a test), the MUI theme, the fonts, the top bar, the "how it
-works" drawer and the dawn frame; the screens are placeholders until Phases 3 to 5.
+works" drawer and the dawn frame; the screens are placeholders until Phases 3 to 5. Phase 4, task 1 (Dec 6) built the morning and a run's
+page from the read routes: on a card, flags of the same rule share one chip with a count ("payments-path ×2");
+in a diff, the selected lines carry a 6px `--one` edge and a stronger tint, and ligatures are off so the
+text is exactly the diff's.
 
 **The reference** is the clickable mockup in [mockup/index.html](mockup/index.html): open it in a
 browser. Where this page and the mockup differ, this page wins. The mockup's shortcuts are listed under

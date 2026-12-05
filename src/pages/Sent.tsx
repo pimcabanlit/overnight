@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker, Panel } from "../components/bits.tsx";
-import { fonts, tierTints, tokens } from "../tokens.ts";
+import { Kicker } from "../components/bits.tsx";
+import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
+import { useJson, type ReviewStamp } from "../lib/api.ts";
+import { fonts, tokens } from "../tokens.ts";
 
 // "What we sent" (look-and-feel.md, What we sent): one card per AI Gateway call, with exactly what it
 // carried, and the run's review stamp (Phase 3, task 4). Every value comes from /api/runs/:id/sent or
@@ -28,23 +29,8 @@ type Call = {
   runTitle?: string | null;
   sent: Sent;
 };
-type Stamp = {
-  reviewedAt: string;
-  session: { netlifySessionId: string; n: number } | null;
-  diffHash: string | null;
-  rulesVersion: string | null;
-  fullyRead: boolean;
-  filesRead: string[];
-  filesLeftOut: string[];
-  filesNotSent: string[];
-  writer: { provider: string; model: string } | null;
-  auditor: { provider: string; model: string } | null;
-  credits: number;
-  notChecked: string[];
-};
-type RunBody = { run: { id: string; title: string; state: string; tier: string | null }; stamp: Stamp | null; calls: Call[] };
+type RunBody = { run: { id: string; title: string; state: string; tier: string | null }; stamp: ReviewStamp | null; calls: Call[] };
 type MorningBody = { calls: Call[] };
-type Loaded<T> = { state: "loading" } | { state: "failed"; notFound: boolean } | { state: "ok"; body: T };
 
 const OUTCOMES: Record<string, string> = {
   ok: "Answered",
@@ -55,57 +41,11 @@ const OUTCOMES: Record<string, string> = {
 };
 const PURPOSES: Record<string, string> = { summary: "Summary", audit: "Audit", note: "Send-back note", selfcheck: "Self-check", try: "Try your own diff" };
 
-function useJson<T>(url: string): Loaded<T> {
-  const [loaded, setLoaded] = useState<Loaded<T>>({ state: "loading" });
-  useEffect(() => {
-    let live = true;
-    setLoaded({ state: "loading" });
-    fetch(url, { headers: { accept: "application/json" } })
-      .then(async (res) => {
-        const isJson = (res.headers.get("content-type") ?? "").includes("application/json");
-        if (!res.ok || !isJson) throw Object.assign(new Error("failed"), { notFound: res.status === 404 });
-        return (await res.json()) as T;
-      })
-      .then((body) => live && setLoaded({ state: "ok", body }))
-      .catch((e: { notFound?: boolean }) => live && setLoaded({ state: "failed", notFound: !!e.notFound }));
-    return () => {
-      live = false;
-    };
-  }, [url]);
-  return loaded;
-}
 
-const Mono = ({ children }: { children: ReactNode }) => (
-  <Box component="code" sx={{ fontFamily: fonts.mono, fontSize: 13, color: tokens.body, overflowWrap: "anywhere" }}>
-    {children}
-  </Box>
-);
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
-      <Box component="dt" sx={{ fontSize: 12, color: tokens.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</Box>
-      <Box component="dd" sx={{ m: 0, fontSize: 14, color: tokens.body, overflowWrap: "anywhere" }}>{children}</Box>
-    </Box>
-  );
-}
 
-const credits = (n: number | null) => (n === null ? "–" : `${n.toFixed(4)} credits`);
 const tokensOf = (c: Call) => (c.inputTokens === null ? "–" : `${c.inputTokens.toLocaleString()} in, ${(c.outputTokens ?? 0).toLocaleString()} out`);
 
-function FileList({ title, files, tone }: { title: string; files: string[]; tone?: string }) {
-  if (!files.length) return null;
-  return (
-    <Box>
-      <Typography variant="body2" sx={{ color: tone ?? tokens.muted, fontWeight: 600 }}>{title}</Typography>
-      <Box component="ul" sx={{ m: "4px 0 0", pl: "18px" }}>
-        {[...new Set(files)].map((f) => (
-          <li key={f}><Mono>{f}</Mono></li>
-        ))}
-      </Box>
-    </Box>
-  );
-}
 
 function CallCard({ call, withText, workspace }: { call: Call; withText: boolean; workspace: string }) {
   const refused = call.outcome === "refused_budget";
@@ -147,43 +87,7 @@ function CallCard({ call, withText, workspace }: { call: Call; withText: boolean
   );
 }
 
-function StampPanel({ stamp }: { stamp: Stamp }) {
-  return (
-    <Panel label="What this review read">
-      <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0 }}>What this review read</Typography>
-      <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "10px 18px" }}>
-        <Fact label="Session">{stamp.session ? <Mono>#{stamp.session.n} · {stamp.session.netlifySessionId}</Mono> : "–"}</Fact>
-        <Fact label="Diff">{stamp.diffHash ? <Mono>{stamp.diffHash.slice(0, 12)}</Mono> : "No changes"}</Fact>
-        <Fact label="Rules">{stamp.rulesVersion ? <Mono>version {stamp.rulesVersion}</Mono> : "–"}</Fact>
-        <Fact label="Writer">{stamp.writer ? <Mono>{stamp.writer.provider} · {stamp.writer.model}</Mono> : "Not yet"}</Fact>
-        <Fact label="Auditor">{stamp.auditor ? <Mono>{stamp.auditor.provider} · {stamp.auditor.model}</Mono> : "Not yet"}</Fact>
-        <Fact label="Cost">{credits(stamp.credits)}</Fact>
-      </Box>
-      {!stamp.fullyRead && (
-        <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "8px", p: "8px 12px" }}>
-          <Typography variant="body2" sx={{ color: tokens["one-text"] }}>Not fully read: some of this diff was over the size cap.</Typography>
-        </Box>
-      )}
-      <FileList title="Read by the rules and the models" files={stamp.filesRead} />
-      <FileList title="Read by the rules only (excluded paths and lock files)" files={stamp.filesNotSent} />
-      <FileList title="Left out (over the size cap)" files={stamp.filesLeftOut} tone={tokens["one-text"]} />
-      <Typography variant="body2" sx={{ color: tokens.muted, fontWeight: 600 }}>Not checked</Typography>
-      <Box component="ul" sx={{ m: 0, pl: "18px", color: tokens.body, fontSize: 14 }}>
-        {stamp.notChecked.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </Box>
-    </Panel>
-  );
-}
 
-function Status({ children }: { children: ReactNode }) {
-  return (
-    <Box role="status" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "10px", p: "14px 16px", background: tokens.inset }}>
-      <Typography variant="body2">{children}</Typography>
-    </Box>
-  );
-}
 
 export function Sent() {
   const { id } = useParams();

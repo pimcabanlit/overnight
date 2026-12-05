@@ -1,47 +1,162 @@
+import { useState } from "react";
+import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker, Panel, Placeholder, tiers } from "../components/bits.tsx";
-import { fonts, tokens } from "../tokens.ts";
+import { Kicker, Panel } from "../components/bits.tsx";
+import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
+import { RunCard } from "../components/RunCard.tsx";
+import { useJson, type Card, type Morning as MorningBody, type Tier } from "../lib/api.ts";
+import { useDawn } from "../lib/dawn.tsx";
+import { fonts, tierTints, tokens } from "../tokens.ts";
 
-/** The morning (/demo, /live). Phase 4 fills it from the Database; until then it shows no numbers. */
+const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** The morning (/demo, /live): the count by tier, the progress, then the cards by tier. Every number is a count of stored rows. */
 export function Morning({ workspace }: { workspace: "demo" | "live" }) {
+  const loaded = useJson<MorningBody>(`/api/morning?workspace=${workspace}`);
+  const [filter, setFilter] = useState<Tier | null>(null);
+  const m = loaded.state === "ok" ? loaded.body : null;
+  useDawn(m?.cleared ?? 0, m?.total ?? 0);
+  const base = `/${workspace}`;
+  const newest = m?.runs.map((r) => r.doneAt ?? r.createdAt).filter((t): t is string => !!t).sort().at(-1) ?? null;
+  const collectedAt = m?.collection?.finishedAt ?? m?.lastGoodAt ?? newest;
+  const waiting = m?.runs.filter((r) => r.kind === "waiting") ?? [];
+  const stopped = m?.runs.filter((r) => r.kind === "stopped") ?? [];
+  const allCleared = !!m && m.total > 0 && m.cleared === m.total;
+
   return (
     <>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: "28px", alignItems: "flex-end", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: "14px", flex: "999 1 520px", minWidth: 0 }}>
-          <Kicker>{workspace === "demo" ? "Demo workspace" : "Live workspace"}</Kicker>
-          <Typography variant="h1">Good morning.</Typography>
+          <Kicker>
+            {workspace === "demo" ? "Demo workspace" : "Live workspace"}
+            {collectedAt ? ` · ${when(collectedAt)}` : ""}
+          </Kicker>
+          <Typography variant="h1">
+            {!m ? "Good morning." : m.total === 0 && waiting.length === 0 ? "Quiet night: nothing to review." : allCleared ? `All ${m.total} cleared. Have a good day.` : `Good morning. ${m.total} ${m.total === 1 ? "run" : "runs"} came in overnight.`}
+          </Typography>
           <Typography sx={{ fontSize: 18, maxWidth: 620 }}>
             Each run is flagged by rules, explained by one model and checked by another, then ranked by what it changes.
           </Typography>
         </Box>
-        <Box sx={{ flex: "1 1 260px", maxWidth: 360 }}>
+        <Box sx={{ flex: "1 1 260px", maxWidth: 380, minWidth: 0 }}>
           <Panel label="What this morning read">
-            <Typography variant="body2">No collection yet. The first one arrives with the seed runs.</Typography>
+            <Box sx={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: tokens.faint }}>What this morning read</Box>
+            {!m ? (
+              <Typography variant="body2">Loading…</Typography>
+            ) : (
+              <>
+                <Typography variant="body2">
+                  {collectedAt ? `Collected ${when(collectedAt)}` : "Nothing collected yet"}
+                  {m.sites ? ` from ${m.sites} ${m.sites === 1 ? "site" : "sites"}` : ""}.
+                </Typography>
+                <Typography variant="body2">
+                  Rules version <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.rules.version}</Box>, {m.rules.count} rules, no AI.
+                </Typography>
+                <Typography variant="body2">
+                  {m.models.writer.length && m.models.auditor.length
+                    ? <>Writer <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.models.writer.join(", ")}</Box> and auditor <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.models.auditor.join(", ")}</Box>, two providers, through AI Gateway.</>
+                    : "No summary or audit made yet."}
+                </Typography>
+                <Typography variant="body2">
+                  <Link component={RouterLink} to={`/sent?workspace=${workspace}`}>What we sent, and what it cost</Link>
+                </Typography>
+              </>
+            )}
           </Panel>
         </Box>
       </Box>
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: "12px" }}>
-        {tiers.map((t) => (
-          <Box
-            key={t.id}
-            component="button"
-            type="button"
-            disabled
-            aria-pressed="false"
-            sx={{ display: "flex", alignItems: "baseline", gap: "14px", textAlign: "left", p: "18px 20px", borderRadius: "14px", border: `1px solid ${tokens.line}`, background: tokens.surface, color: tokens.ink, font: "inherit", cursor: "not-allowed" }}
-          >
-            <Box component="span" aria-label="no count yet" sx={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 44, lineHeight: 1, color: t.color }}>
-              –
-            </Box>
-            <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-              <Box component="b" sx={{ fontSize: 16, fontWeight: 600 }}>{t.name}</Box>
-              <Box component="span" sx={{ fontSize: 13, color: tokens.muted }}>{t.hint}</Box>
-            </Box>
+
+      {m?.collection?.state === "failed" && (
+        <Box role="alert" sx={{ border: `1px solid ${tierTints.lookLine}`, background: tierTints.lookFill, borderRadius: "10px", p: "12px 16px" }}>
+          <Typography sx={{ color: tokens["look-text"] }}>
+            Last night's collection failed: {m.collection.message ?? "something went wrong"}{" "}
+            {m.lastGoodAt ? `Below is the last good morning, from ${when(m.lastGoodAt)}.` : ""}
+          </Typography>
+        </Box>
+      )}
+      {loaded.state === "loading" && <Status>Loading this morning…</Status>}
+      {loaded.state === "failed" && <Status>Couldn't load this morning. Try again in a moment.</Status>}
+
+      {m && (
+        <>
+          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: "12px" }} role="group" aria-label="Filter by tier">
+            {TIER_ORDER.map((t) => {
+              const info = TIER_INFO[t];
+              const on = filter === t;
+              return (
+                <Box
+                  key={t}
+                  component="button"
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setFilter(on ? null : t)}
+                  sx={{ display: "flex", alignItems: "baseline", gap: "14px", textAlign: "left", p: "18px 20px", borderRadius: "14px", border: `1px solid ${on ? info.color : tokens.line}`, background: on ? info.fill : tokens.surface, color: tokens.ink, font: "inherit", cursor: "pointer", transition: "background-color 180ms ease, border-color 180ms ease", "&:hover": { borderColor: tokens.muted } }}
+                >
+                  <Box component="span" sx={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 44, lineHeight: 1, color: info.color }}>{m.counts[t]}</Box>
+                  <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                    <Box component="b" sx={{ fontSize: 16, fontWeight: 600 }}>{info.name}</Box>
+                    <Box component="span" sx={{ fontSize: 13, color: tokens.muted }}>{info.hint}</Box>
+                  </Box>
+                </Box>
+              );
+            })}
           </Box>
-        ))}
-      </Box>
-      <Placeholder phase="Phase 4">The count by tier, the progress of the morning and the cards come from stored runs, flags and decisions.</Placeholder>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+            <Box
+              role="progressbar"
+              aria-label="Runs cleared this morning"
+              aria-valuemin={0}
+              aria-valuemax={m.total}
+              aria-valuenow={m.cleared}
+              aria-valuetext={`${m.cleared} of ${m.total} cleared`}
+              sx={{ flex: "1 1 300px", height: 6, borderRadius: "999px", background: tokens.raised, overflow: "hidden" }}
+            >
+              <Box sx={{ height: "100%", width: `${m.total ? (100 * m.cleared) / m.total : 0}%`, background: `linear-gradient(90deg, ${tokens.primary}, ${tokens.skim} 60%, ${tokens["first-light"]})`, borderRadius: "999px", transition: "width 600ms ease" }} />
+            </Box>
+            <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 13, color: tokens.muted }}>{m.cleared} of {m.total} cleared</Box>
+          </Box>
+
+          {TIER_ORDER.filter((t) => !filter || filter === t).map((t) => (
+            <Group key={t} title={TIER_INFO[t].name} why={TIER_INFO[t].why} dot={TIER_INFO[t].color} cards={m.runs.filter((r) => r.tier === t)} base={base} />
+          ))}
+          {!filter && waiting.length > 0 && (
+            <Group title="Still working" why="Picked up at the next collection, when the agent is done." dot={tokens.muted} cards={waiting} base={base} plain />
+          )}
+          {!filter && stopped.length > 0 && (
+            <Group title="Stopped" why="Cancelled before it changed anything: listed, never hidden." dot={tokens.muted} cards={stopped} base={base} plain />
+          )}
+        </>
+      )}
     </>
+  );
+}
+
+function Group({ title, why, dot, cards, base, plain }: { title: string; why: string; dot: string; cards: Card[]; base: string; plain?: boolean }) {
+  if (cards.length === 0) return null;
+  return (
+    <Box component="section" aria-label={title} sx={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+        <Box component="span" aria-hidden="true" sx={{ width: 10, height: 10, borderRadius: "50%", background: dot }} />
+        <Typography variant="h2" component="h2">{title}</Typography>
+        <Typography variant="body2" component="span">{why}</Typography>
+      </Box>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))", gap: "16px" }}>
+        {cards.map((c) => (plain ? <PlainCard key={c.id} card={c} /> : <RunCard key={c.id} card={c} base={base} />))}
+      </Box>
+    </Box>
+  );
+}
+
+/** A run with no tier: still working, or cancelled. Shown with its state, muted. */
+function PlainCard({ card }: { card: Card }) {
+  return (
+    <Box component="article" sx={{ display: "flex", flexDirection: "column", gap: "8px", p: "18px 20px", borderRadius: "10px", border: `1px dashed ${tokens.line}`, background: tokens.inset, minWidth: 0 }}>
+      <Box sx={{ fontFamily: fonts.mono, fontSize: 13, color: tokens.muted }}>{card.state}{card.agent ? ` · ${card.agent}` : ""}</Box>
+      <Typography component="h3" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 17, color: tokens.body, m: 0, overflowWrap: "anywhere" }}>{card.title || "Untitled run"}</Typography>
+      <Typography variant="body2">{card.kind === "waiting" ? "Still working, picked up next morning." : "Stopped before it changed anything."}</Typography>
+    </Box>
   );
 }

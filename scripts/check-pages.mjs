@@ -14,20 +14,29 @@ const shotsAt = process.argv.includes("--shots") ? process.argv[process.argv.ind
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff" };
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
 
-// The API the pages read, mocked from scripts/fixtures (written from a real review against the fakes by
-// `WRITE_SENT_FIXTURES=1 node --test test/sent.test.mts`): the live workspace has run 1's calls, the
-// demo has none yet.
+// The API the pages read, mocked from scripts/fixtures, each written from a real review of the stand-in
+// seed runs against the fakes: `WRITE_SENT_FIXTURES=1 node --test test/sent.test.mts` (the live
+// workspace's "what we sent") and `WRITE_MORNING_FIXTURES=1 node --test test/read.test.mts` (the demo
+// morning, and runs 1 and 9). The live morning is a quiet night with a failed collection.
 const fixture = async (name) => JSON.parse(await readFile(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
 const sentRun = await fixture("sent-run.json");
 const sentMorning = await fixture("sent-morning.json");
+const morningDemo = await fixture("morning-demo.json");
+const runDemo = Object.fromEntries((await Promise.all(["run-demo-1.json", "run-demo-9.json"].map(fixture))).map((r) => [r.card.id, r]));
+const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-12-11", state: "failed", errorCode: "token_expired", message: "Overnight can't read the runs: the token has expired.", finishedAt: "2026-12-11T00:01:00.000Z", runsSeen: 0 }, lastGoodAt: null, sites: 1, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
 function api(url, res) {
   const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   const workspace = url.searchParams.get("workspace") ?? "demo";
   if (url.pathname === "/api/sent") return json(200, workspace === "live" ? sentMorning : { calls: [] });
+  if (url.pathname === "/api/morning") return json(200, workspace === "live" ? quietLive : morningDemo);
   const m = url.pathname.match(/^\/api\/runs\/([^/]+)\/sent$/);
   if (m && workspace === "live" && m[1] === sentRun.run.id) return json(200, sentRun);
+  const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
+  if (r && workspace === "demo" && runDemo[r[1]]) return json(200, runDemo[r[1]]);
   return json(404, { error: "not_found" });
 }
+const demoMoment = Object.values(runDemo).find((r) => r.card.flags.some((f) => f.ruleId === "test-deleted"));
+const skimRun = Object.values(runDemo).find((r) => r.card.tier === "skim");
 
 // Serves dist/ like netlify.toml does: files first, then index.html for every other path, with its CSP.
 const server = createServer(async (req, res) => {
@@ -48,7 +57,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = [["home", "/"], ["morning", "/demo"], ["run", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["missing", "/nope"]];
+const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["missing", "/nope"]];
 const browser = await chromium.launch();
 const problems = [];
 if (shotsAt) await mkdir(shotsAt, { recursive: true });
@@ -57,7 +66,7 @@ for (const width of [375, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
     let current = "";
     // The browser logs a 404 it fetched as a console error; on the page that tests the "no such run" state, that one is expected.
-    page.on("console", (m) => m.type() === "error" && !(current === "sent-missing" && /status of 404/.test(m.text())) && problems.push(`${width} ${reducedMotion}: ${m.text()}`));
+    page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && problems.push(`${width} ${reducedMotion}: ${m.text()}`));
     page.on("pageerror", (e) => problems.push(`${width} ${reducedMotion}: ${e.message}`));
     for (const [name, path] of pages) {
       current = name;
@@ -68,7 +77,27 @@ for (const width of [375, 1280]) {
       if (wide) problems.push(`${name} at ${width}: sideways scroll`);
       if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `${name}-${width}.png`), fullPage: true });
     }
-    await page.goto(base + "/demo");
+    // Done when (Phase 4, task 1): on the demo morning, the demo moment's flag lands on the deleted test's lines.
+    current = "flag";
+    await page.goto(base + "/demo", { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: /^test-deleted flag/ }).first().click();
+    await page.waitForURL(/\/demo\/runs\/.+\?flag=/);
+    const region = page.getByRole("region", { name: /The diff of tests\/login\.test\.js, at removed lines 1 to 40/ });
+    await region.waitFor();
+    const hit = region.locator("[data-selected='true']").first();
+    const inView = await hit.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const box = el.closest("[role=region]").getBoundingClientRect();
+      return r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.top >= 0 && r.bottom <= window.innerHeight && /test\(|describe\(|it\(/.test(el.closest("[role=region]").textContent) && el.textContent.includes("removed");
+    });
+    if (!inView) problems.push(`flag at ${width} ${reducedMotion}: the deleted test's lines aren't in view`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `flag-lands-${width}.png`) });
+    // The tier buttons filter, and say so.
+    await page.goto(base + "/demo", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /^2\s*Skim/ }).click();
+    const shown = await page.locator("article").count();
+    if (shown !== 2) problems.push(`filter at ${width}: ${shown} cards shown for skim, not 2`);
+    if ((await page.getByRole("button", { name: /^2\s*Skim/ }).getAttribute("aria-pressed")) !== "true") problems.push(`filter at ${width}: aria-pressed not set`);
     await page.getByRole("button", { name: "How it works" }).click();
     await page.getByRole("dialog").waitFor();
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `how-it-works-${width}.png`) });
@@ -81,4 +110,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the tier filter and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

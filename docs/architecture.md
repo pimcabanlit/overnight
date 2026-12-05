@@ -10,7 +10,7 @@ of work is in [build-plan.md](build-plan.md).
 scanner (tested against a fake of the API and a real Postgres in memory; no run, token or credit used).
 Phase 3 (Dec 6) built the gateway module, the summary, the audit, the tiers and "what we sent" (the review
 stamp, its read route and page), tested through the providers' real SDKs against a fake AI Gateway (no call
-has reached the real gateway yet). The the read routes and the decisions are still the design below. Every operation, field and error code of the
+has reached the real gateway yet). Phase 4, task 1 built the morning's and a run's read routes and pages; the decisions are still the design below. Every operation, field and error code of the
 Agent Runners API below was checked against Netlify's OpenAPI spec (v2.65.0) on Dec 5; every Netlify
 limit against the skills and docs listed under Sources in the build plan. The spikes (build plan, Phase
 1, task 4) can change this page; when they do, the change lands here in the same PR as the spike's
@@ -95,7 +95,7 @@ flowchart LR
 7. **Rank.** The tier is computed from the flags, the audit and coverage (Tiers, below) and stored with
    its reasons.
 8. **Close.** The collection row gets its counts and `finished_at`, and the CDN cache tag `live` is
-   purged so the live pages show the new morning (the purge arrives with the read routes, Phase 4). An error ends the collection as `failed` with its
+   purged so the live pages show the new morning (not built yet: `purgeCache` needs the `@netlify/cache` package, a new dependency for Pim to approve; until then the live morning is at most 60 seconds stale, its CDN lifetime). An error ends the collection as `failed` with its
    reason, which the live page shows ("Last night's collection failed: the token has expired").
 
 The demo workspace is not collected. Its runs, sessions, diffs, flags, summaries and audits are the
@@ -111,7 +111,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `collect-background` | `netlify/functions/collect-background.mts` | Background (15 minutes), `POST /api/collect/run` with the internal key. Steps 2 to 8 above |
 | Collector | `netlify/lib/collector.mts`, `netlify/lib/collect-handlers.mts` | Opens, claims and runs a collection; the two functions' logic with their environment passed in, so tests run it |
 | Diff | `netlify/lib/diff.mts` | Parses, sanitizes, redacts, trims and hashes a diff |
-| Read routes | `netlify/functions/read.mts`, `netlify/functions/sent.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN. `sent.mts` is built (Phase 3, task 4): `GET /api/runs/:id/sent?workspace=` (a run's calls, oldest first, with exactly what each sent, and its review stamp) and `GET /api/sent?workspace=` (the workspace's latest 100 calls, without their text), logic in `netlify/lib/sent.mts`; a run outside the workspace named is `404`; the demo is cached with `public, durable, s-maxage=3600` and the tag `demo`, the live workspace for 60 seconds with the tag `live` |
+| Read routes | `netlify/functions/read.mts`, `netlify/functions/sent.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN. `read.mts` is built (Phase 4, task 1): `GET /api/morning?workspace=` (the latest collection and the last good one, what the morning read, the count by tier, cleared out of total, and the cards ranked by tier: the agent, the site, the claim with the audit's marks, the mismatch, the flags with their lines, the summary, the line counts and the preview) and `GET /api/runs/:id?workspace=` (one card, the task, the review stamp, and the latest session's diff parsed into files and lines, so a flag or an audit mark opens it at its lines), logic in `netlify/lib/read.mts`. A morning is the open runs plus those decided since the latest collection opened, at most `MORNING_RUNS_MAX`. No response depends on a cookie, so both are cached like `sent.mts` (demo `public, durable, s-maxage=3600`, tag `demo`; live 60 seconds, tag `live`); a visitor's own answers and decisions come from their own uncached request (Phase 4, tasks 2 and 3). `sent.mts` is built (Phase 3, task 4): `GET /api/runs/:id/sent?workspace=` (a run's calls, oldest first, with exactly what each sent, and its review stamp) and `GET /api/sent?workspace=` (the workspace's latest 100 calls, without their text), logic in `netlify/lib/sent.mts`; a run outside the workspace named is `404`; the demo is cached with `public, durable, s-maxage=3600` and the tag `demo`, the live workspace for 60 seconds with the tag `live` |
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited |
 | `ai` | `netlify/functions/ai.mts` | `POST` a drafted note (and "Try your own diff", if built). Rate limited, inside the budget |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |

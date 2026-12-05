@@ -36,3 +36,5 @@ export const AUDIT_MAX_OUTPUT_TOKENS = 4_000;
 export const AUDIT_SENTENCES_MAX = 30;
 /** Line ranges kept per mark, mismatch or "needs a person". */
 export const LINES_PER_MARK_MAX = 10;
+/** Runs on one morning's page, at most: the newest open ones and those decided since the collection. */
+export const MORNING_RUNS_MAX = 100;
