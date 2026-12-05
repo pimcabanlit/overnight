@@ -12,18 +12,22 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"test/**/*.test.mts\"",
     "check": "npm run typecheck && npm test && npm run build",
+    "embed:prompts": "node scripts/embed-prompts.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@fontsource/jetbrains-mono": "5.3.0",
     "@fontsource/mulish": "5.3.0",
     "@fontsource/sora": "5.3.0",
+    "@google/genai": "3.7.0",
     "@mui/material": "9.6.0",
     "@netlify/database": "2.0.4",
     "@netlify/functions": "6.1.2",
     "drizzle-orm": "1.0.0-beta.22",
+    "openai": "7.71.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.3"

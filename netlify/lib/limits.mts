@@ -22,3 +22,11 @@ export const API_MAX_PAGES = 10;
 export const LARGE_CHANGE = { lines: 400, files: 15 } as const;
 /** Flags stored per diff, at most: those that need a person first. */
 export const FLAGS_PER_DIFF_MAX = 200;
+/** The most characters of data (the diff and the agent's text) in one model call: far below the gateway's 200k-token input. */
+export const MODEL_INPUT_MAX_CHARS = 200_000;
+/** The most tokens a summary may write (thinking included); the budget reserves this much before each call. */
+export const SUMMARY_MAX_OUTPUT_TOKENS = 2_000;
+/** One sentence of a summary, or its "what it didn't touch". */
+export const SUMMARY_SENTENCE_MAX_CHARS = 500;
+/** Runs reviewed (summary, audit, tier) per collection, at most: the newest open ones. */
+export const REVIEW_RUNS_MAX = 100;

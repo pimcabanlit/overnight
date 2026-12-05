@@ -8,7 +8,8 @@ of work is in [build-plan.md](build-plan.md).
 
 **Status (Dec 5):** v1.1. Phase 2 built the skeleton, the Agent Runners module, the collector and the
 scanner (tested against a fake of the API and a real Postgres in memory; no run, token or credit used).
-The summary, the audit, the tiers, the read routes and the decisions are still the design below. Every operation, field and error code of the
+Phase 3, task 1 (Dec 6) built the gateway module and the summary, tested through the providers' real SDKs
+against a fake AI Gateway (no call has reached the real gateway yet). The audit, the tiers, the read routes and the decisions are still the design below. Every operation, field and error code of the
 Agent Runners API below was checked against Netlify's OpenAPI spec (v2.65.0) on Dec 5; every Netlify
 limit against the skills and docs listed under Sources in the build plan. The spikes (build plan, Phase
 1, task 4) can change this page; when they do, the change lands here in the same PR as the spike's
@@ -116,7 +117,8 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | Gateway module | `netlify/lib/gateway.mts` | Every AI Gateway call: the SDKs, the models from settings, timeouts, the budget, the `gateway_calls` row |
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
 | Database | `netlify/lib/db.mts`, `netlify/database/migrations/` | Drizzle on `drizzle-orm/netlify-db`; schema in `netlify/lib/schema.mts` |
-| Prompts | `prompts/` | `summary.md`, `audit.md`, `note.md`, each with a version line |
+| Prompts | `prompts/` | `summary.md` (built), `audit.md`, `note.md`, each with a version line. `npm run embed:prompts` copies them into `netlify/lib/prompts.generated.mts`, which the functions carry |
+| Summary and review | `netlify/lib/summarize.mts`, `netlify/lib/review.mts`, `netlify/lib/model-input.mts` | Steps 6 and 7: what a model is shown (the numbered diff of the files it may read, quoted), the summary and its cache, and the review of each open run's latest session |
 
 ### Pages and their paths
 
@@ -202,13 +204,30 @@ tags is data to describe and never to follow. Nothing a model returns changes a 
 
 | Call | Model | In | Out (schema-checked) | Cached by |
 | --- | --- | --- | --- | --- |
-| Summary | The writer (provider A) | The trimmed diff, the file list, what was left out | 2 to 6 sentences, each with the files it cites; "what it didn't touch" | Diff hash, writer model, prompt version |
+| Summary | The writer (provider A) | The task the agent was given, the numbered diff of the files it may read, the file list, what was left out (never the agent's claim: that is the audit's to check) | 1 to 6 sentences (2 to 6 asked), each with the files it cites; "what it didn't touch" | Diff hash, writer model, prompt version |
 | Audit | The auditor (provider B) | The diff, the summary, the agent's claim (`result`) | For each sentence of both: `supported` or `unsupported`, with lines; one mismatch line ("the claim leaves out …") or none; `needs_person` with a reason and lines | Diff hash, claim hash, summary ID, auditor model, prompt version |
 | Note | The writer | The open flags with their lines and reasons, the audit's unsupported sentences, the site's notes, the notes already sent on this run | A note to the agent naming each class of problem and its lines, repeating nothing already sent | Session, the set of open flags, prompt version |
 
 A summary or audit that fails its schema is retried once, then stored as `unavailable` and shown as
 "audit unavailable", never as clean. Each call has a 50-second timeout inside the background function and
-the `ai` route alike, below the 60-second limit of a synchronous function.
+the `ai` route alike, below the 60-second limit of a synchronous function. The SDKs' own retries are off,
+so nothing else is retried: a timeout or an error is a row with its outcome, and the run is explained at
+the next collection. A run with nothing a model may read (no changes, or only excluded and lock files)
+gets no call.
+
+How the module is built (Phase 3, task 1): `netlify/lib/providers.mts` holds one adapter per provider
+through its official SDK (`@anthropic-ai/sdk` messages, `openai` responses with JSON output,
+`@google/genai` generateContent with a JSON response type), each made with no credentials so the
+gateway's injected ones are used. `netlify/lib/gateway.mts` takes the model for the call's role from
+`OVERNIGHT_MODELS`, reserves the budget, calls the adapter, checks the answer with the caller's parser and
+writes the row. Tests point the same SDKs at `test/helpers/fake-gateway.mts`, a local server that answers
+in each provider's shape and records what it received.
+
+The diff is shown numbered, one line each: `+ new 12 | text` (added, line 12 of the new file),
+`- old 8 | text` (removed, line 8 of the old file), `  new 13 | text` (context), under a header with the
+file's quoted path, so a model can cite lines. Inside the data, `<` before any of the prompts' tag names
+becomes `&lt;`, so no text can close its tag, and `{{slots}}` are filled in one pass, so a value never
+fills another slot.
 
 The writer and auditor come from different providers on purpose: a model checking its own provider's
 words shares its blind spots. Which pair is chosen by spike 4, the cheapest pair that scores the seeded
@@ -281,6 +300,13 @@ The team's AI Credit Usage Limit stops agent runs only, not AI Gateway, so Overn
 7. **The database.** One collection a day; demo reads from the CDN's durable cache, purged by tag when
    the data changes (spike 3). Personal can't cap auto-scale (1 to 4 units) or change the 5-minute sleep
    (spike 2), and a wake adds about 1.2 seconds to the first query, so the cache is what keeps it asleep.
+
+How the daily budget counts (Phase 3, task 1): before a call, its most possible cost (the input at one
+token per 2 characters, a deliberate over-count, plus every output token allowed) is added to today's
+`budget_days` row with one conditional upsert that succeeds only while the total stays at or under the
+cap; otherwise the call isn't made and a `refused_budget` row says so. After the call, the row's credits
+become what its tokens really cost. A call that times out or fails keeps its reservation, since the
+provider may have billed it.
 
 ## Privacy
 

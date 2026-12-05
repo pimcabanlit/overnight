@@ -17,7 +17,10 @@ Phase 2:** the first migration (`20261205130557_initial_schema`, made by `npm ru
 `20261205130600_seed_workspaces` adds the two workspaces. Where the code had to be more exact than v0.2,
 this page now says so: a flag about a whole file or the whole diff has no lines, collections can fail on
 the handover, and the limits gained the download cap, the title cap, the API's paging and timeout and the
-flags per diff.
+flags per diff. **v0.4 (Dec 6), Phase 3, task 1:** the summary is built. `summaries.sentences` holds 1 to 6
+sentences; `gateway_calls.sent` has a fixed shape (below); `OVERNIGHT_MODELS` names its providers
+`anthropic`, `openai` or `gemini`; the limits gained the model input cap, the summary's output and
+sentence caps, and the runs reviewed per collection.
 
 ## Conventions
 
@@ -172,8 +175,8 @@ kept in `decisions`.
 | `diff_hash` | `text` | |
 | `model`, `prompt_version` | `text` | Unique with `diff_hash` |
 | `status` | `text` | `ok` or `unavailable` |
-| `sentences` | `jsonb` | `[{ text, files: [path] }]` |
-| `untouched` | `text` | "What it didn't touch" |
+| `sentences` | `jsonb` | `[{ text, files: [path] }]`, 1 to 6 sentences, each citing at least one file that was sent, each at most `SUMMARY_SENTENCE_MAX_CHARS`; null when `unavailable` |
+| `untouched` | `text` | "What it didn't touch", at most `SUMMARY_SENTENCE_MAX_CHARS`, or empty |
 | `call_id` | `uuid` → `gateway_calls` | |
 
 ### `audits`
@@ -201,11 +204,11 @@ A mark or a mismatch with no lines is dropped before it is stored (concept.md, P
 | `workspace_id`, `run_id` | | `run_id` null for a call not about one run |
 | `purpose` | `text` | `summary`, `audit`, `note`, `selfcheck`, `try` |
 | `provider`, `model`, `prompt_version` | `text` | |
-| `sent` | `jsonb` | Exactly what was sent: the prompt's version and the data blocks (the diff by hash with the files sent, the claim, the summary, the flags), all already redacted |
+| `sent` | `jsonb` | Exactly what was sent: `{ promptVersion, user, diffHash, filesSent, filesLeftOut, filesNotSent }`. `user` is the data message exactly as the model received it (the quoted, redacted, capped data blocks); the system message is the prompt's, named by `promptVersion`. `filesNotSent` (excluded paths and lock files) are recorded here and never sent, not even by name. A call refused by the budget is `{ promptVersion, refused: true }` |
 | `input_tokens`, `output_tokens` | `integer` | From the response's usage |
 | `credits` | `numeric` | From the tokens and `OVERNIGHT_MODELS` prices |
 | `ms` | `integer` | |
-| `outcome` | `text` | `ok`, `schema_failed`, `timeout`, `error`, `refused_budget` |
+| `outcome` | `text` | `ok`, `schema_failed`, `timeout`, `error`, `refused_budget`. Each attempt is its own row, so a retried call shows both |
 | `created_at` | `timestamptz` | |
 
 ### `decisions`
@@ -284,7 +287,7 @@ never put in `netlify.toml`, the repo or a `VITE_` variable. A change takes effe
 | `OVERNIGHT_NETLIFY_TOKEN` | Yes | None | A personal access token for the live workspace's reads and send-backs, expiring after Dec 31. Production (and Deploy Previews only for spike 1) |
 | `OVERNIGHT_INTERNAL_KEY` | Yes | None | The scheduled function's key for calling the background function |
 | `OVERNIGHT_REVIEWER_PASSPHRASE` | Yes | None | Pim's passphrase for the live workspace; unset means no one can act there |
-| `OVERNIGHT_MODELS` | No | None | JSON: `{ "writer": { "provider", "model", "usdPerMTokIn", "usdPerMTokOut" }, "auditor": { … } }`. Model IDs from the AI Gateway's live list; the writer and auditor must be different providers (checked at start) |
+| `OVERNIGHT_MODELS` | No | None | JSON: `{ "writer": { "provider", "model", "usdPerMTokIn", "usdPerMTokOut" }, "auditor": { … } }`, `provider` one of `anthropic`, `openai`, `gemini`, prices in USD per million tokens. Model IDs from the AI Gateway's live list; the writer and auditor must be different providers (checked at start: a bad value turns the gateway off and logs its code, never the value) |
 | `GATEWAY_CREDITS_PER_DAY` | No | None | The daily gateway budget. Unset or 0: no gateway call is made |
 | `COLLECT_ON` | No | `false` | The daily collection of the live workspace |
 | `SENDBACKS_ON` | No | `false` | Real send-backs in the live workspace |
@@ -313,6 +316,10 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `RULES_FILE_MAX_BYTES` | 16 KB | A site's rules file; each list at most 50 entries of 200 characters |
 | `SENDBACKS_PER_RUN_MAX` | 3 | Then "step back and rethink" |
 | `MODEL_TIMEOUT_MS` | 50,000 | Below a synchronous function's 60 seconds |
+| `MODEL_INPUT_MAX_CHARS` | 200,000 | The numbered diff in one model call; files past it are left out and listed. Far below the gateway's 200k-token input |
+| `SUMMARY_MAX_OUTPUT_TOKENS` | 2,000 | A summary's answer, thinking included; the budget reserves this much before the call |
+| `SUMMARY_SENTENCE_MAX_CHARS` | 500 | One sentence of a summary, or its "what it didn't touch" |
+| `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
 | `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |
 | `LARGE_CHANGE` | More than 400 changed lines or more than 15 files | The `large-change` rule |
 | Rate limit on `ai` | 10 requests a minute per IP | Code-based rule, one of the two Personal allows |

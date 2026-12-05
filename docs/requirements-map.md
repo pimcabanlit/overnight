@@ -107,12 +107,12 @@ Things the judges did not ask for, built because they make a review tool safe to
 
 | Item | Status | Where |
 | --- | --- | --- |
-| Flags from deterministic rules only; models explain and audit, never flag or clear | In progress: the 13 rules are built (Phase 2); no model is called yet | [architecture.md](architecture.md), The scanner |
-| Two providers: the auditor is never the writer's provider | Not started | [architecture.md](architecture.md), The AI Gateway calls |
+| Flags from deterministic rules only; models explain and audit, never flag or clear | In progress: the 13 rules are built (Phase 2); the summary (Phase 3, task 1) only explains, and nothing it returns touches a flag | [architecture.md](architecture.md), The scanner |
+| Two providers: the auditor is never the writer's provider | Implemented (Phase 3, task 1): `OVERNIGHT_MODELS` is refused when the writer and auditor share a provider, which turns the gateway off | [architecture.md](architecture.md), The AI Gateway calls |
 | Untrusted text quoted, delimited and capped for models, escaped for the page; team rules read from production, never the run's diff | Not started | [architecture.md](architecture.md), The scanner |
 | Secrets in diffs redacted before they are stored or sent | Implemented (Phase 2): diffs, prompts and claims are redacted before they are stored, hashed or scanned | [data-dictionary.md](data-dictionary.md), Scanner rules |
 | Honest coverage: "not fully read", "audit unavailable", "what we sent" | Not started | [architecture.md](architecture.md), Tiers |
-| A daily gateway budget, caps per visitor, rate limits, send-backs off by default | Not started | [architecture.md](architecture.md), Caps and the cost guard |
+| A daily gateway budget, caps per visitor, rate limits, send-backs off by default | In progress: the daily budget is built (Phase 3, task 1: no call without `GATEWAY_CREDITS_PER_DAY`, each call's most possible cost reserved first); caps per visitor, rate limits and send-backs wait for Phases 4 and 5 | [architecture.md](architecture.md), Caps and the cost guard |
 | A self-check that scores the reviewer against the planted risks | Not started (stretch) | [build-plan.md](build-plan.md), Phase 6 |
 
 ## Gaps to close

@@ -4,9 +4,15 @@ import type { Config } from "@netlify/functions";
 import { agentRunnersFromEnv } from "../lib/agent-runners.mts";
 import { handleBackground } from "../lib/collect-handlers.mts";
 import { getDb } from "../lib/db.mts";
+import { gatewayFromEnv } from "../lib/gateway.mts";
 
 export default async (req: Request) => {
-  const outcome = await handleBackground(req, { env: Netlify.env, db: getDb, api: () => agentRunnersFromEnv(Netlify.env) });
+  const outcome = await handleBackground(req, {
+    env: Netlify.env,
+    db: getDb,
+    api: () => agentRunnersFromEnv(Netlify.env),
+    gateway: (db) => gatewayFromEnv(Netlify.env, db),
+  });
   console.log(`collect-background: ${typeof outcome === "string" ? outcome : outcome.state}`);
 };
 

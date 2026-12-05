@@ -218,6 +218,10 @@ wait for a free run slot and Pim's go-ahead.
    Done when: tests against a fake gateway show the prompt's shape, the cache hit on a second run, and
    the cap on input; and on the seeded runs (with Pim's go-ahead, credits recorded) every summary names
    the files it covers.
+   Status (Dec 6): built and tested against the fake gateway (`test/summary.test.mts`,
+   `test/gateway.test.mts`): the prompt's shape, the cache hit, the input cap, the budget, and every
+   stand-in seed diff getting a summary whose sentences name their files. Waits on the real seed runs
+   (after Dec 7) and Pim's go-ahead for spike 4's measured calls on them.
 2. **The audit.** The second model, from another provider, gets the diff, the summary and the agent's
    own `result`, and marks each sentence `supported` or `unsupported` with the lines that show it, plus a
    mismatch line when the agent's claim leaves something out ("the agent says it only restyled the login
