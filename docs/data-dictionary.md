@@ -23,7 +23,8 @@ sentences; `gateway_calls.sent` has a fixed shape (below); `OVERNIGHT_MODELS` na
 sentence caps, and the runs reviewed per collection. **v0.5 (Dec 6), Phase 3, task 2:** the audit is
 built: its marks' shape is exact, a mark or finding whose lines don't check makes the answer malformed
 (retried, then `unavailable`) rather than being dropped, and the limits gained the audit's output,
-sentence and line caps. **v0.6 (Dec 6), Phase 3, task 3:** `runs.tier_reasons` has its exact shape.
+sentence and line caps. **v0.6 (Dec 6), Phase 3, task 3:** `runs.tier_reasons` has its exact shape. **v0.7 (Dec 6), Phase 3,
+task 4:** migration `20261205224706_review_stamp` adds `runs.review_stamp` and `sessions.rules_version`.
 
 ## Conventions
 
@@ -108,6 +109,7 @@ The sites a workspace watches.
 | `tier` | `text` | `look_closely`, `one_look`, `skim`, or null until reviewed (and for a run still working or cancelled) |
 | `tier_reasons` | `jsonb` | `{ reasons: [{ kind, tier, … }], raisedByAudit: { from, reason, lines } or null }`. Each reason names the tier it asks for: `flag` (with `ruleId`, `flagId`, `file`, `lines`), `unsupported_claim` and `mismatch` (look closely, with lines), `unsupported_summary` (one look), `not_fully_read` (look closely, with the files left out), `audit_unavailable` (look closely), `not_audited` and `no_changes` (one look), `run_error` (look closely). Set by `netlify/lib/tiers.mts` at each collection |
 | `status` | `text` | `open`, `approved`, `archived` (the live workspace; the demo's per visitor is in `decisions`) |
+| `review_stamp` | `jsonb` | What the last review read and sent (`netlify/lib/stamp.mts`): `{ reviewedAt, session: { id, netlifySessionId, n }, diffHash, rulesVersion, fullyRead, filesRead, filesLeftOut, filesNotSent, writer: { provider, model }, auditor, summary: { status, promptVersion, callId }, audit, credits, notChecked: [text] }`. `filesRead` are read by the rules and the models, `filesNotSent` by the rules only; `credits` sums the run's own gateway calls; `notChecked` always names behaviour at run time and the preview's look, plus anything left out, not sent or not audited. Null until reviewed |
 | `send_backs` | `integer` | 0 to 3 |
 
 ### `sessions`
@@ -127,6 +129,7 @@ The sites a workspace watches.
 | `diff_id` | `uuid` → `diffs` | The diff this session is reviewed on. When a run is first collected: the run's whole diff, on its latest session (earlier sessions have none). A session collected later (a send-back): its own `result_diff` (spike 1 confirms it holds only that session's changes), or the run's whole diff when the API gives none, so a session is never reviewed on less than it changed |
 | `is_send_back` | `boolean` | True for every session after the first |
 | `recorded` | `boolean` | `true` for the demo's recorded send-back |
+| `rules_version` | `text` | `RULES_VERSION` when the scanner read this session's diff; null for a session with no diff |
 
 ### `diffs`
 

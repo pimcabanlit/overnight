@@ -252,6 +252,11 @@ wait for a free run slot and Pim's go-ahead.
    (behaviour at run time, the preview's look, anything over the size cap).
    Done when: for each seeded run the panel shows exactly what the fake gateway received, and nothing
    from an excluded path or a redacted secret appears in it.
+   Status (Dec 6): done against the stand-in seed diffs (`test/sent.test.mts`): each run's panel shows,
+   byte for byte, every request the fake gateway received, and no excluded file, lock file or planted
+   key appears in a request, a panel or a stored row. Every run keeps its stamp (`runs.review_stamp`),
+   shown on `/runs/:id/sent` with what the checks can't see. The read route and page are built and
+   checked at 375px and 1280px. To repeat on the real seed runs after Dec 7, with the real models.
 
 ### Phase 4: The morning page and decisions (Fri Dec 11 to Sat Dec 12)
 
