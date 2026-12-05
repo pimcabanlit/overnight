@@ -1,0 +1,252 @@
+# Look and feel
+
+How Overnight looks and moves, and the rules that keep every screen in that style. The pages of
+`overnight-pim` follow this page. **A screen that departs from it changes this page in the same PR, or
+doesn't merge.**
+
+**Status (Dec 5):** v1. Pim chose the direction on Dec 5 from a design exploration with the UI UX Pro
+Max skill: **A, First light**, in the **Indigo** palette, over B (Slate console, the skill's first
+suggestion) and C (Morning edition), and over the Ember, Daybreak and Blue ink palettes. The boards are
+on the design canvas "Overnight design directions". Nothing is built yet; Phase 2, task 1 builds the
+tokens, the fonts, the top bar and the frame first.
+
+**The reference** is the clickable mockup in [mockup/index.html](mockup/index.html): open it in a
+browser. Where this page and the mockup differ, this page wins. The mockup's shortcuts are listed under
+"Mockup only" below.
+
+## The idea
+
+**The night shift hands over to the morning.** Overnight opens at the end of a night of agent work: a
+dark, quiet page. Each run the reviewer clears brings the morning a little closer: a progress bar fills
+from blue toward first light, and the page's ground warms from graphite toward indigo. When the last run
+is cleared, the page is as bright as it gets and says so.
+
+It is a work tool first. The look never slows a reviewer down: the risk is read in a second (three
+tiers, three colours), every claim is one click from its lines, and the only motion is the light
+changing.
+
+| Screen | What it is | What makes it Overnight |
+| --- | --- | --- |
+| The morning | The count by tier, the progress of the morning, the cards grouped by tier | Three big tier buttons that filter; the ground brightening as runs are cleared |
+| A run | The agent's story checked sentence by sentence, the flags, the lines, the decision | Unsupported sentences struck through in the "look closely" colour; Approve locked until every flag is answered |
+| Send back | Three steps: the note, the follow-up, the decision | Only the new diff is checked, against three named checks |
+| Trends | What the mornings teach: tiers by morning, flagged paths, noisy rules, send-backs by agent | Every number is a count of rows, and says so |
+| What we sent | Every AI Gateway call for a run | The exact text, the model, the tokens and the credits |
+| How it works | A drawer on every page | Names the primitive behind each part of the screen |
+
+## Rules
+
+1. **Every signal is real.** The counts, tiers, flags, audit marks, progress, the brightening ground and
+   every trend come from the Database and the runs' state, never a timer, a random number or a script.
+   The ground brightens only when a decision row is written. Where the demo replays a recording, the
+   screen says "Recorded replay" (REVIEW.md rule 10).
+2. **Risk first, in three colours.** Look closely (coral), one look (amber), skim (blue). Each colour
+   means its tier and nothing else. Colour is never the only sign: every tier also has its word, and
+   every audit mark its icon and its word ("Supported", "Not supported").
+3. **Every claim lands on its lines.** A flag, an audit mark and a "leaves out" note each show their
+   file and lines and open the diff there in one click.
+4. **A person decides, visibly.** Approve, archive and send back are buttons a person presses; nothing
+   happens on its own. Approve stays disabled, with the reason beside it, until every flag is answered.
+5. **Honest coverage on every run.** "What this review read" sits beside every decision: the diff hash,
+   the files read, the rules version, the two models, what isn't checked, and a link to what was sent.
+6. **Untrusted text looks like data.** Diffs, the agent's claim and file names are set in the mono font
+   inside an inset panel, escaped, and never styled by their own content.
+7. **Phone first.** Designed at 375px, checked at 1280px. No sideways scroll at any width; a diff
+   scrolls inside its own box.
+8. **Our own look.** The palette is inspired by the colours of Netlify's developer guides; no Netlify
+   logo, mark or proprietary font is used, and no other company's design is copied. Fonts are under the
+   Open Font License.
+
+## Colour
+
+Dark ground, cool light, two warm warnings. One meaning per colour. Tokens are CSS custom properties on
+`:root` and the same values in the MUI theme (`createTheme`); components use the theme's semantic names,
+never raw hex.
+
+| Token | Hex | Meaning |
+| --- | --- | --- |
+| `--ground` | `#12181F` | The page at the start of the morning (graphite) |
+| `--dawn` | `#262B78` | The page when every run is cleared (indigo); the ground moves between the two |
+| `--surface` | `#1E242C` | Cards, panels, the top bar's pills |
+| `--raised` | `#272F38` | Hover, the current nav item, pressed toggles; the header's rule |
+| `--inset` | `#171D24` | Data panels: the agent's claim, diffs, what we sent |
+| `--line` | `#3B434C` | Borders |
+| `--ink` | `#FFFFFF` | Headings, key numbers |
+| `--body` | `#F0F0F0` | Body text |
+| `--muted` | `#9DA7B2` | Secondary text, meta |
+| `--faint` | `#8A949F` | Labels on `--ground`, `--surface` and `--inset` only |
+| `--skim` (also links) | `#80ABFA` | The skim tier, links, focus rings, "supported", added lines |
+| `--primary` | `#2E51ED` | Filled primary buttons (white text), the start of the progress bar |
+| `--first-light` | `#00FFD9` | Only at the end of the progress bar |
+| `--look` | `#FF8A65` | The look closely tier, "not supported", removed lines |
+| `--look-text` | `#FFB5A0` | Struck-through claims and text in look-closely panels |
+| `--one` | `#F2C94C` | The one look tier, "what the claim leaves out" |
+| `--one-text` | `#F6DA85` | Text in one-look chips |
+
+Tier fills are the tier colour at 13 to 15% opacity, and tier borders at 40 to 45%.
+
+**Contrast (checked Dec 5, WCAG 2.2):** `--ink`, `--body`, `--muted`, `--skim`, `--look`, `--one` and
+their `-text` shades pass 4.5:1 on every surface, the brightest ground included (`--muted` on `--dawn`
+5.1:1). `--faint` passes on `--ground` (5.8:1), `--surface` (5.1:1) and `--inset` (5.5:1) but not on
+`--raised` (4.4:1) or `--dawn` (4.0:1), so it is never used there. `--primary` is a fill only: white on
+it is 6.0:1, but as text on the ground it is 3.0:1. Text set straight on the brightening ground uses
+`--ink`, `--body` or `--muted`.
+
+## Type
+
+| Role | Font | Use |
+| --- | --- | --- |
+| Headings | **Sora** 600 and 700 | Page titles (36 to 60px, `clamp`), section titles 20 to 22px, the tier counts (44px) |
+| Body | **Mulish** 400, 600 and 800 | Everything else, 15 to 18px; never below 13px |
+| Data | **JetBrains Mono** 400 and 500 | Diffs, file paths, rule IDs, agent names, times, hashes, counts of lines |
+
+All three are under the Open Font License, self-hosted from `public/fonts/` as WOFF2 with
+`font-display: swap` (the mockup loads them from Google Fonts). Line height 1.45 to 1.5 for body text,
+1.02 to 1.25 for headings. Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
+
+## Shapes
+
+- Radius 10px for cards and panels, 8px for nav items, 999px for pills and the progress bar.
+- Borders 1px `--line`. Cards lift 2px and their border brightens to `--muted` on hover.
+- Touch targets at least 44px tall; buttons have 18px side padding.
+- Icons are simple inline stroke SVGs (2px stroke): a tick, a cross, a warning circle. No emoji.
+- The mark: a half sun rising over a horizon line (amber arc, blue horizon), with "Overnight" in Sora
+  700.
+
+## Motion
+
+- The ground's colour moves over 700ms when a decision is stored; the progress bar's width over 600ms.
+- Hover and press: 180ms colour and lift.
+- A new section (the follow-up, the approved state) rises 8px and fades in over 300ms.
+- With `prefers-reduced-motion: reduce`, nothing moves: colours and widths change at once.
+- No animation blocks a click, and nothing moves on its own.
+
+## The top bar
+
+On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, How it
+works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
+`aria-current="page"`. At 375px the nav wraps under the mark.
+
+## Screen by screen
+
+### The morning (`/demo`, `/live`)
+
+- **The greeting.** The date and time of the collection in mono caps, then the headline: "Good
+  morning. 10 runs came in overnight." or "Quiet night: nothing to review." and one line on how the
+  review was made.
+- **The coverage box** beside it: collected when and from how many sites, the rules version and count,
+  "writer and auditor from two providers, through AI Gateway", and a link to what was sent and what it
+  cost.
+- **The tier buttons.** Three buttons, one per tier: the count in Sora 44px in the tier's colour, the
+  tier's name, a hint ("a person reads every flag", "a glance at each flag", "approve in a few
+  seconds"). Pressing one filters the cards to that tier (`aria-pressed`); pressing it again shows all.
+- **The progress bar.** Runs cleared out of the morning's total, `role="progressbar"`, filling from
+  `--primary` through `--skim` to `--first-light`, with "4 of 10 cleared" in mono beside it.
+- **The cards**, grouped under a heading per tier (a dot in the tier colour, the tier's name and why
+  runs land there). Each card: the tier chip, the agent and the time; the ask as the card's title; "The
+  agent says" in an inset panel, struck through in `--look-text` with "Audit: not supported" and the
+  reason when the audit disagrees, or a tick and "Audit: every sentence supported"; the flags as mono
+  chips in the tier colour, or "No flags"; the line counts (+ in `--skim`, − in `--look`) and file
+  count; then **Approve** on a skim card, or **Review** on any card with flags. A cleared card dims to
+  60%.
+- **States.** Quiet night (no runs: the headline says so and the tier buttons show 0); waiting (a run
+  still working: a muted card "Still working, picked up next morning"); failed or cancelled runs (a card
+  with the run's state and no tier); collection failed (a banner with the reason, for example "the token
+  has expired", above the last good morning); explained tomorrow (the day's AI budget spent: the card has
+  its flags and tier, and "Summary and audit tomorrow" in place of the audit line); all cleared (the
+  ground at `--dawn`, the bar full, and "All 10 cleared. Have a good day.").
+
+### A run (`/demo/runs/:id`)
+
+- **The head.** The tier chip, the agent, the file count and line counts, and the ask as the page's
+  `h1`.
+- **The agent's story, checked line by line.** An ordered list of the claim's sentences, each with a
+  tick ("Supported") or a cross ("Not supported"), the sentence, and its files and lines in mono.
+  Unsupported sentences are struck through in `--look-text`. Under it, when the audit found one, **what
+  the claim leaves out** in an amber-ringed panel, with the files and values in code. Then **in plain
+  words**: the writer's summary.
+- **Lines.** The diff of the selected flag in an inset, scrollable box: line number, sign and text in
+  mono; removed lines with a coral edge and tint, added lines with a blue edge and tint.
+- **Flags** (beside on wide screens, below on phones): each flag is a button with its rule, "person" or
+  "look", and its reason, which shows its lines; under it the four answers as toggle buttons: Fixed,
+  Wrong, Intentional, Doesn't matter ("Fixed" only after a send-back's checks pass). The heading counts
+  the open flags.
+- **The decision.** "Send back with a note" and **Approve**, disabled with "Answer every flag before
+  approving" beside it until every flag is answered. Archive is a quiet text button.
+- **What this review read.** The diff hash, the files read (or "not fully read" with the files left
+  out), the rules version, the two models, "Not checked: behaviour at run time, how the preview looks",
+  and the link to what was sent.
+- **States.** Audit unavailable (the story shows "Audit unavailable: the second model's answer didn't
+  check out", and the run is look closely); not fully read (an amber banner naming the files left out);
+  an approval voided by a new session ("A new session arrived after your approval. Look again.").
+
+### Send back (`/demo/runs/:id/send-back`)
+
+Three numbered steps across the top: Draft the note, Review the follow-up, Decide.
+
+1. **The note.** A labelled textarea with the drafted note ("Drafted through AI Gateway from the 2 open
+   flags. Yours to edit."), chips for the flags it cites, and a character count out of 2,000. The button
+   "Send back to Claude", with "In the demo this plays a recorded real session. Nothing is billed." In
+   the live workspace: the day's remaining send-backs and the round ("Round 1 of 3").
+2. **The follow-up session.** "Recorded replay" in the demo, the size of its own diff, and the three
+   checks, each with a tick or a cross: **Fixed**, **No new flags**, **Nothing else**. Then the flags it
+   cleared.
+3. **Decide.** "Approve the run", with "Overnight never merges or publishes. Approving records your
+   decision." Then the approved state: the mark, "Approved. 1 of 10 cleared." and what trends will
+   count, with a link to the next run.
+
+States: refused (the plain message for `busy`, `slots_full`, the daily cap or `credits`, with nothing
+sent); a check failed (the card stays open, naming what failed); round 3 used ("Three rounds: step back
+and rethink the approach.").
+
+### Trends (`/trends`)
+
+- The heading "What the mornings are teaching you" and one line: every decision and answer is a row in
+  Netlify Database, counted here.
+- A range toggle (7 or 14 mornings), shown only when there are that many mornings.
+- Four totals: runs reviewed, send-backs (and how many converged in one round), flags answered, audit
+  catches.
+- Four panels: runs by tier for each morning (stacked bars in the tier colours), paths that keep getting
+  flagged (bars), which rules are noise (each rule's answers as a stacked bar of fixed, intentional,
+  doesn't matter and wrong, tagged "Likely noise" when more than half are "doesn't matter"), and
+  send-backs by agent, with "Patterns, not a ranking".
+- Every chart has a text equivalent (a table or the numbers beside the bars) and a title on each bar.
+- **Only real rows.** In the demo workspace the trends count the demo morning and this visitor's own
+  answers and decisions, and say so; a panel with too little data says "Not enough mornings yet" instead
+  of drawing a chart.
+
+### What we sent (`/runs/:id/sent`)
+
+One card per gateway call: the purpose (summary, audit, note), the provider and model, the prompt
+version, the tokens and credits, the time and the outcome; then the exact data blocks sent, in an inset
+mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent".
+
+### How it works (a drawer from the top bar)
+
+A side drawer (a bottom sheet at 375px) with one short section per part of the screen: what the rules
+do, what the writer and the auditor do and through which primitive (AI Gateway), where every row lives
+(Netlify Database), where the runs come from (Agent Runners, the data source), what is fictional (the
+shop, its people and the planted risks, which were planted on purpose), and the privacy notice.
+
+## Accessibility
+
+- One `h1` per page; sections have headings; the skip link comes first.
+- Real `<button>`, `<a href>`, `<label>` and `<textarea>`; toggles use `aria-pressed`; the progress bar
+  has its value and label; icon-only controls have `aria-label`.
+- Focus rings: 2px `--skim`, offset 2px, on every interactive element.
+- Contrast as in Colour above; tier meaning never by colour alone.
+- Reduced motion respected (Motion above). No sound.
+- Diffs are announced by line number and sign ("line 3, removed").
+
+## Mockup only
+
+The mockup is one static file for checking the look by eye, not the app:
+
+- Its data is fixed and fictional (the ten seed runs as [data-dictionary.md](data-dictionary.md)
+  expects them), and its trends use made-up numbers for 14 mornings so the charts have something to
+  draw. The app shows only real rows (Rule 1).
+- Its buttons change only what the page shows; nothing is stored, and the "send back" plays a scripted
+  stand-in for the recorded session.
+- It loads the fonts from Google Fonts; the app self-hosts them.
+- Its models are named "model A" and "model B" until spike 4 picks them.

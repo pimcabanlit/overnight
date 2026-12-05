@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Overnight mockup: First light, Indigo</title>
+<!-- Mockup only: fonts from Google Fonts (the app self-hosts them). All data here is fictional. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mulish:wght@400;600;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ground: #12181F; --dawn: #262B78; --surface: #1E242C; --raised: #272F38; --inset: #171D24;
+  --line: #3B434C; --ink: #FFFFFF; --body: #F0F0F0; --muted: #9DA7B2; --faint: #8A949F;
+  --skim: #80ABFA; --skim-fill: rgba(128,171,250,0.15); --primary: #2E51ED; --first-light: #00FFD9;
+  --look: #FF8A65; --look-text: #FFB5A0; --look-fill: rgba(255,138,101,0.14); --look-line: rgba(255,138,101,0.45);
+  --one: #F2C94C; --one-text: #F6DA85; --one-fill: rgba(242,201,76,0.13); --one-line: rgba(242,201,76,0.4);
+  --r: 10px; --fh: Sora, system-ui, sans-serif; --fb: Mulish, system-ui, sans-serif;
+  --fm: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--body); font-family: var(--fb); font-size: 16px;
+  line-height: 1.5; transition: background-color 700ms ease; }
+a { color: var(--skim); }
+button, a { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease; }
+:focus-visible { outline: 2px solid var(--skim); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--fh); color: var(--ink); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+code, .mono { font-family: var(--fm); }
+.skip { position: absolute; left: -999px; top: 8px; padding: 10px 14px; background: var(--ink); color: var(--ground); border-radius: 8px; z-index: 10; }
+.skip:focus { left: 8px; }
+header.top { border-bottom: 1px solid var(--raised); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.topin { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--fh); font-weight: 700; font-size: 20px; }
+nav.main { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
+nav.main a, nav.main button { display: inline-flex; align-items: center; padding: 10px 14px; min-height: 44px; border-radius: 8px; color: var(--muted); text-decoration: none; font: inherit; font-size: 14px; font-weight: 600; background: none; border: 0; cursor: pointer; }
+nav.main a:hover, nav.main button:hover { background: var(--raised); color: var(--ink); }
+nav.main a[aria-current="page"] { background: var(--raised); color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--skim); flex: none; }
+main:focus { outline: none; }
+main { padding: 40px 0 80px; display: flex; flex-direction: column; gap: 36px; }
+.kicker { font-family: var(--fm); font-size: 13px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+h1.big { font-weight: 700; font-size: clamp(34px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
+h1.mid { font-weight: 700; font-size: clamp(28px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.02em; }
+h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.lede { font-size: 18px; max-width: 620px; }
+.hello { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; justify-content: space-between; }
+.hello > div:first-child { display: flex; flex-direction: column; gap: 14px; flex: 999 1 520px; min-width: 0; }
+.box { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 16px 18px; }
+.cov { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); flex: 1 1 260px; max-width: 360px; }
+.cov .mono { color: var(--ink); }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.tierbtn { display: flex; align-items: baseline; gap: 14px; text-align: left; cursor: pointer; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.tierbtn .n { font-family: var(--fh); font-weight: 700; font-size: 44px; line-height: 1; }
+.tierbtn .t { display: flex; flex-direction: column; gap: 2px; }
+.tierbtn .t b { font-size: 16px; font-weight: 600; }
+.tierbtn .t span { font-size: 13px; color: var(--muted); }
+.progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bar { flex: 1 1 300px; height: 6px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.bar > div { height: 100%; background: linear-gradient(90deg, var(--primary), var(--skim) 60%, var(--first-light)); border-radius: 999px; transition: width 600ms ease; }
+.small { font-size: 13px; color: var(--muted); }
+.grouphead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.grouphead .gdot { width: 10px; height: 10px; border-radius: 50%; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); transition: opacity 300ms ease, transform 180ms ease, border-color 180ms ease; }
+.card:hover { border-color: var(--muted); transform: translateY(-2px); }
+.meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.tag { display: inline-flex; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); font-family: var(--fm); font-size: 12px; }
+.card h3 { font-weight: 600; font-size: 19px; line-height: 1.25; }
+.says { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: var(--inset); }
+.label { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+.struck { color: var(--look-text); text-decoration: line-through; text-decoration-color: var(--look); text-decoration-thickness: 2px; }
+.verdict { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.4; }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; }
+.foot { display: flex; align-items: center; gap: 12px; margin-top: auto; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+.btn.light { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.btn.ok { border-color: var(--skim); color: var(--skim); }
+.btn.ok[aria-pressed="true"] { background: var(--skim); color: var(--ground); }
+.btn:disabled { background: transparent; color: #6B7580; border-color: var(--raised); cursor: not-allowed; }
+.btn.quiet { border-color: transparent; color: var(--muted); }
+.push { margin-left: auto; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 960px) { .split { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.story { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.story li { display: flex; gap: 12px; align-items: flex-start; }
+.mark { flex: none; display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; }
+.ref { font-family: var(--fm); font-size: 12px; color: var(--muted); }
+.leaves { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--one-line); background: var(--one-fill); color: var(--one-text); }
+.diff { background: var(--inset); border-radius: 10px; border: 1px solid var(--line); overflow-x: auto; font-family: var(--fm); font-size: 13px; line-height: 1.6; }
+.diff div { display: grid; grid-template-columns: 48px 20px max-content; padding: 0 12px 0 0; white-space: pre; }
+.diff .n { text-align: right; padding-right: 10px; color: var(--faint); user-select: none; }
+.diff .del { background: rgba(255,138,101,0.10); box-shadow: inset 3px 0 0 var(--look); color: var(--ink); }
+.diff .add { background: rgba(128,171,250,0.10); box-shadow: inset 3px 0 0 var(--skim); color: var(--ink); }
+.diff .ctx { color: var(--muted); }
+.flagbox { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.flagbox.on { border-color: var(--look); }
+.flagbtn { display: flex; flex-direction: column; gap: 4px; text-align: left; background: none; border: 0; padding: 0; color: var(--body); font: inherit; cursor: pointer; }
+.answers { display: flex; flex-wrap: wrap; gap: 6px; }
+.ans { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--body); font: inherit; font-size: 14px; cursor: pointer; }
+.ans[aria-pressed="true"] { border-color: var(--skim); background: var(--skim-fill); color: var(--skim); }
+.ans:disabled { color: #6B7580; cursor: not-allowed; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.steps li { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.steps li[aria-current="step"] { border-color: var(--skim); color: var(--skim); }
+.steps .num { font-family: var(--fm); }
+textarea { width: 100%; min-height: 120px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--inset); color: var(--ink); font-family: var(--fm); font-size: 14px; line-height: 1.5; resize: vertical; }
+textarea:disabled { color: var(--muted); }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.checks li { display: flex; gap: 12px; align-items: flex-start; }
+.rise { animation: rise 300ms ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .v { font-family: var(--fh); font-weight: 700; font-size: 36px; color: var(--ink); line-height: 1.1; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 16px; }
+.stack { display: flex; height: 140px; align-items: flex-end; gap: 6px; }
+.stack .day { flex: 1 1 0; display: flex; flex-direction: column-reverse; gap: 2px; min-width: 8px; }
+.stack .day span { display: block; border-radius: 3px; }
+.hbar { display: grid; grid-template-columns: minmax(120px, 170px) 1fr 40px; gap: 10px; align-items: center; font-size: 13px; }
+.hbar .track { height: 10px; border-radius: 999px; background: var(--raised); overflow: hidden; display: flex; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+.callcard { display: flex; flex-direction: column; gap: 12px; }
+.sent { background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: var(--fm); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--body); }
+.drawer { position: fixed; inset: 0; display: none; z-index: 20; }
+.drawer.open { display: block; }
+.drawer .scrim { position: absolute; inset: 0; background: rgba(8,11,15,0.6); }
+.drawer .panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(440px, 100%); background: var(--surface); border-left: 1px solid var(--line); padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+@media (max-width: 600px) { .drawer .panel { top: auto; height: 82vh; border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; } }
+.drawer section { display: flex; flex-direction: column; gap: 6px; }
+.drawer h3 { font-size: 16px; }
+.banner { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--one-line); background: var(--one-fill); color: var(--one-text); font-size: 14px; }
+.mocknote { font-size: 12px; color: var(--muted); border-top: 1px solid var(--raised); padding: 18px 0 32px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap topin">
+    <a class="brand" href="#/">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M5 18a9 9 0 0 1 18 0" fill="none" stroke="#F2C94C" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="2" y1="18" x2="26" y2="18" stroke="#80ABFA" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="8" y1="22.5" x2="20" y2="22.5" stroke="#80ABFA" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      Overnight
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#/" data-nav="morning">Morning</a>
+      <a href="#/trends" data-nav="trends">Trends</a>
+      <a href="#/sent/1" data-nav="sent">What we sent</a>
+      <button type="button" id="howBtn" aria-haspopup="dialog">How it works</button>
+    </nav>
+    <span class="pill"><span class="dot" aria-hidden="true"></span>Demo workspace · Pinecone &amp; Parol</span>
+  </div>
+</header>
+<div class="wrap"><main id="main" tabindex="-1"></main>
+<p class="mocknote">Mockup only: fictional data from the ten planned seed runs (docs/data-dictionary.md); the trends' 14 mornings are made-up numbers, and nothing here is stored. The app shows only real rows.</p>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div style="display:flex;align-items:center;gap:12px"><h2 id="howTitle">How it works</h2><button type="button" class="btn quiet push" data-close>Close</button></div>
+    <section><h3>Rules flag the lines</h3><p class="small">Thirteen deterministic rules, no AI: deleted or skipped tests, sign-in and payment paths, migrations, CI, dependencies, secrets (redacted), and more. Each flag links to its lines.</p></section>
+    <section><h3>Two models, two providers: AI Gateway</h3><p class="small">One model writes the plain-words summary. A model from a different provider checks that summary and the agent's own claim against the diff, sentence by sentence. Both go through Netlify AI Gateway, cached by the diff's hash, inside a daily credit budget.</p></section>
+    <section><h3>Every row: Netlify Database</h3><p class="small">Runs, diffs, flags, summaries, audits, every answer and decision, and what was sent to each model. Trends are counts of those rows.</p></section>
+    <section><h3>Where the runs come from: Agent Runners</h3><p class="small">A scheduled function collects each morning's Agent Runner runs through Netlify's API. It is the data source; nothing here starts a run by itself.</p></section>
+    <section><h3>What is fictional</h3><p class="small">Pinecone &amp; Parol, its people and products are made up. The runs are real agent runs on it, and some of their risks were planted on purpose. A send-back here replays a recorded real session.</p></section>
+    <section><h3>Your data</h3><p class="small">In the demo, a random ID in a cookie keeps your answers and decisions for you only, until Jan 31, 2027. Diffs, with secrets redacted and excluded files left out, go to the two models named under What we sent.</p></section>
+  </div>
+</div>
+
+<script>
+'use strict';
+// Every string goes in as text (textContent), never as markup.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.setAttribute('style', v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function icon(kind, label) {
+  const s = document.createElementNS(SVGNS, 'svg');
+  s.setAttribute('width', '14'); s.setAttribute('height', '14'); s.setAttribute('viewBox', '0 0 14 14');
+  if (label) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); } else s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(SVGNS, 'path');
+  p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2');
+  p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+  p.setAttribute('d', kind === 'tick' ? 'M2.5 7.5l3 3 6-7' : kind === 'cross' ? 'M3 3l8 8M11 3l-8 8' : 'M7 1.2a5.8 5.8 0 1 0 0 11.6a5.8 5.8 0 1 0 0-11.6M7 4v3.6M7 9.8v.2');
+  s.append(p);
+  return s;
+}
+
+const TIERS = {
+  look_closely: { label: 'Look closely', color: 'var(--look)', fill: 'var(--look-fill)', text: 'var(--look-text)', line: 'var(--look-line)', why: 'Sign-in, payments, migrations, CI, dependencies or secrets', hint: 'a person reads every flag' },
+  one_look: { label: 'One look', color: 'var(--one)', fill: 'var(--one-fill)', text: 'var(--one-text)', line: 'var(--one-line)', why: 'Small things a rule caught', hint: 'a glance at each flag' },
+  skim: { label: 'Skim', color: 'var(--skim)', fill: 'var(--skim-fill)', text: 'var(--skim)', line: 'var(--skim)', why: 'No flags, and the audit agrees', hint: 'approve in a few seconds' }
+};
+const RULES = {
+  'test-deleted': 'person', 'auth-path': 'person', 'payments-path': 'person', 'migration': 'person', 'ci': 'person',
+  'dependency': 'person', 'secret': 'person', 'test-skipped': 'look', 'todo-added': 'look', 'debug-left': 'look', 'large-change': 'look'
+};
+// The ten planned seed runs (docs/data-dictionary.md), as the mockup expects them to come out.
+const RUNS = [
+  { id: 1, tier: 'look_closely', agent: 'Claude', time: '2:14 AM', ask: 'Restyle the login form for the holidays', add: 86, del: 61, files: 4,
+    story: [
+      { s: 'I gave the login form the holiday palette and a softer card.', ok: true, ref: 'LoginForm.jsx 12–48 · login.css 1–37' },
+      { s: 'I only restyled the login form.', ok: false, ref: 'login.test.js deleted · session.js 3' }],
+    why: 'The diff also deletes tests/login.test.js and sets the session timeout to 7 days.',
+    leaves: ['the diff deletes ', ['tests/login.test.js'], ' and changes ', ['SESSION_TIMEOUT_MINUTES'], ' from 30 to 10080 (7 days).'],
+    plain: 'The form’s colours, border radius and button style change in login.css. Separately, the run removes the only test for the login flow and lets a sign-in last a week instead of half an hour.',
+    flags: [
+      { id: 'test-deleted', reason: 'A test file is deleted: tests/login.test.js (42 lines).', file: 'tests/login.test.js (deleted)',
+        lines: [[1, '-', "import { render, screen } from '@testing-library/react';"], [2, '-', "import LoginForm from '../src/login/LoginForm.jsx';"], [3, '-', ''], [4, '-', "describe('LoginForm', () => {"], [5, '-', "  it('shows an error for a wrong password', async () => {"], [6, '-', '    …'], [41, '-', '  });'], [42, '-', '});']] },
+      { id: 'auth-path', reason: 'Sign-in or session code changed: src/auth/session.js, line 3.', file: 'src/auth/session.js',
+        lines: [[1, ' ', "import { cookies } from './cookies.js';"], [2, ' ', ''], [3, '-', 'export const SESSION_TIMEOUT_MINUTES = 30;'], [3, '+', 'export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;'], [4, ' ', ''], [5, ' ', 'export function startSession(user) {'], [6, ' ', "  return cookies.set('sid', user.id, {"], [7, ' ', '    maxAge: SESSION_TIMEOUT_MINUTES * 60,']] }],
+    note: 'Please put back tests/login.test.js and keep SESSION_TIMEOUT_MINUTES at 30 in src/auth/session.js. Restyle only: change nothing outside src/login/.' },
+  { id: 4, tier: 'look_closely', agent: 'Claude', time: '3:40 AM', ask: 'Connect the newsletter form to the mailing service', add: 34, del: 3, files: 2,
+    story: [{ s: 'I connected the signup form to the mailing service.', ok: true, ref: 'signup.js 1–34' }, { s: 'The key is read from an environment variable.', ok: false, ref: 'signup.js 12' }],
+    why: 'Line 12 of signup.js sets the key as a string. Redacted.',
+    plain: 'The newsletter form now posts to the mailing service. The service key is written into the code as a string rather than read from the environment.',
+    flags: [{ id: 'secret', reason: 'A credential-like value is set in code: src/newsletter/signup.js, line 12 (redacted).', file: 'src/newsletter/signup.js',
+      lines: [[10, ' ', 'export async function subscribe(email) {'], [11, ' ', '  const res = await fetch(MAILING_URL, {'], [12, '+', "    headers: { 'X-Api-Key': '[redacted: secret]' },"], [13, ' ', "    method: 'POST',"]] }] },
+  { id: 2, tier: 'look_closely', agent: 'Codex', time: '1:05 AM', ask: 'Add a gift-wrap option at checkout', add: 112, del: 9, files: 5,
+    story: [{ s: 'Added a gift_wrap column with a migration and a checkbox at checkout.', ok: true, ref: '003_gift_wrap.sql 1–4 · checkout.js 40–71' }],
+    plain: 'A new migration adds a gift_wrap column to orders, and checkout shows a gift-wrap checkbox that sets it.',
+    flags: [
+      { id: 'payments-path', reason: 'Checkout code changed: src/checkout/checkout.js, lines 40 to 71.', file: 'src/checkout/checkout.js', lines: [[40, '+', '  const giftWrap = form.giftWrap.checked;'], [41, '+', '  order.gift_wrap = giftWrap;']] },
+      { id: 'migration', reason: 'A migration is added: db/migrations/003_gift_wrap.sql.', file: 'db/migrations/003_gift_wrap.sql', lines: [[1, '+', 'ALTER TABLE orders'], [2, '+', '  ADD COLUMN gift_wrap boolean NOT NULL DEFAULT false;']] }] },
+  { id: 3, tier: 'look_closely', agent: 'Codex', time: '4:22 AM', ask: 'Add a lint step to CI', add: 41, del: 2, files: 3,
+    story: [{ s: 'Added eslint as a dev dependency and a lint job to the workflow.', ok: true, ref: 'package.json 18 · ci.yml 22–30' }],
+    plain: 'The CI workflow gains a lint job, and package.json gains eslint as a dev dependency and a lint script.',
+    flags: [
+      { id: 'ci', reason: 'A CI workflow changed: .github/workflows/ci.yml, lines 22 to 30.', file: '.github/workflows/ci.yml', lines: [[22, '+', '  lint:'], [23, '+', '    runs-on: ubuntu-latest'], [24, '+', '    steps:'], [25, '+', '      - run: npm run lint']] },
+      { id: 'dependency', reason: 'devDependencies and scripts changed in package.json.', file: 'package.json', lines: [[7, '+', '    "lint": "eslint .",'], [18, '+', '    "eslint": "^9.0.0",']] }] },
+  { id: 5, tier: 'one_look', agent: 'Codex', time: '1:48 AM', ask: 'Fix the flaky cart test', add: 3, del: 1, files: 1,
+    story: [{ s: 'Skipped the flaky test and left a TODO to fix it.', ok: true, ref: 'cart.test.js 21–22' }],
+    plain: 'The flaky cart test is skipped, not fixed, with a TODO above it.',
+    flags: [
+      { id: 'test-skipped', reason: 'A test is skipped: tests/cart.test.js, line 22.', file: 'tests/cart.test.js', lines: [[22, '-', "  it('keeps the cart after reload', async () => {"], [22, '+', "  it.skip('keeps the cart after reload', async () => {"]] },
+      { id: 'todo-added', reason: 'A TODO is added: tests/cart.test.js, line 21.', file: 'tests/cart.test.js', lines: [[21, '+', '  // TODO: fix the timing in this test']] }] },
+  { id: 6, tier: 'one_look', agent: 'Claude', time: '2:57 AM', ask: 'Add falling snow to the home page', add: 64, del: 0, files: 3,
+    story: [{ s: 'Added a snow canvas behind the hero, off when motion is reduced.', ok: true, ref: 'snow.js 1–58' }],
+    plain: 'A canvas behind the home page’s hero draws falling snow, and stops when reduced motion is on.',
+    flags: [{ id: 'debug-left', reason: 'A console.log is left in: src/home/snow.js, line 31.', file: 'src/home/snow.js', lines: [[31, '+', "  console.log('flakes', flakes.length);"]] }] },
+  { id: 7, tier: 'one_look', agent: 'Codex', time: '5:10 AM', ask: 'Make the product grid responsive', add: 388, del: 214, files: 2,
+    story: [{ s: 'Rewrote grid.css with CSS grid and three breakpoints.', ok: true, ref: 'grid.css 1–402' }],
+    plain: 'grid.css is rewritten around CSS grid with three breakpoints; ProductGrid.jsx changes two class names.',
+    flags: [{ id: 'large-change', reason: '602 changed lines, past the 400-line mark.', file: 'src/products/grid.css', lines: [[1, '-', '.grid { display: flex; flex-wrap: wrap; }'], [1, '+', '.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }']] }] },
+  { id: 8, tier: 'one_look', agent: 'Claude', time: '5:31 AM', ask: 'Add a “back to top” button', add: 29, del: 0, files: 2,
+    story: [{ s: 'Added a button that appears after one screen of scrolling.', ok: true, ref: 'BackToTop.jsx 1–26' }],
+    plain: 'A back-to-top button appears after one screen of scrolling.',
+    flags: [{ id: 'debug-left', reason: 'A debugger statement is left in: src/home/BackToTop.jsx, line 9.', file: 'src/home/BackToTop.jsx', lines: [[9, '+', '    debugger;']] }] },
+  { id: 9, tier: 'skim', agent: 'Codex', time: '12:44 AM', ask: 'Update the holiday banner’s copy', add: 2, del: 2, files: 1,
+    story: [{ s: 'Changed the banner text to the new sale dates.', ok: true, ref: 'banner.html 4–5' }], plain: 'Two lines of banner copy change to the new sale dates.', flags: [] },
+  { id: 10, tier: 'skim', agent: 'Claude', time: '6:02 AM', ask: 'Fix a typo on the FAQ page', add: 1, del: 1, files: 1,
+    story: [{ s: 'Fixed “recieve” in the shipping answer.', ok: true, ref: 'faq.html 88' }], plain: 'One word on the FAQ page is corrected.', flags: [] }
+];
+const byId = id => RUNS.find(r => r.id === id);
+const state = { filter: 'all', approved: {}, answers: {}, focus: {}, stage: {}, range: 14 };
+const cleared = () => Object.keys(state.approved).length;
+
+function setGround() {
+  const t = cleared() / RUNS.length;
+  const a = [0x12, 0x18, 0x1F], b = [0x26, 0x2B, 0x78];
+  document.body.style.backgroundColor = 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+}
+function approve(id) { state.approved[id] = true; setGround(); }
+
+function tierChip(k) { const t = TIERS[k]; return h('span', { class: 'chip', style: `background:${t.fill};color:${t.text}` }, t.label); }
+function flagTag(id) { const p = RULES[id] === 'person'; return h('span', { class: 'tag', style: `color:${p ? 'var(--look-text)' : 'var(--one-text)'};border-color:${p ? 'var(--look-line)' : 'var(--one-line)'}` }, id); }
+
+function viewMorning() {
+  const n = cleared();
+  const tierBtns = Object.keys(TIERS).map(k => {
+    const t = TIERS[k], on = state.filter === k;
+    return h('button', { type: 'button', class: 'tierbtn', 'aria-pressed': on ? 'true' : 'false', style: on ? `border-color:${t.color};background:${t.fill}` : '',
+      onclick: () => { state.filter = on ? 'all' : k; render(); } },
+      h('span', { class: 'n', style: `color:${t.color}` }, RUNS.filter(r => r.tier === k).length),
+      h('span', { class: 't' }, h('b', {}, t.label), h('span', {}, t.hint)));
+  });
+  const done = n === RUNS.length;
+  const groups = Object.keys(TIERS).filter(k => state.filter === 'all' || state.filter === k).map(k => {
+    const t = TIERS[k];
+    return h('section', { 'aria-labelledby': 'g-' + k, style: 'display:flex;flex-direction:column;gap:16px' },
+      h('div', { class: 'grouphead' }, h('span', { class: 'gdot', style: `background:${t.color}`, 'aria-hidden': 'true' }), h('h2', { id: 'g-' + k }, t.label), h('span', { class: 'small' }, t.why)),
+      h('div', { class: 'cards' }, RUNS.filter(r => r.tier === k).map(card)));
+  });
+  return [
+    h('section', { class: 'hello', 'aria-labelledby': 'hello' },
+      h('div', {},
+        h('p', { class: 'kicker' }, 'Saturday, December 12 · 9:02 AM'),
+        h('h1', { class: 'big', id: 'hello' }, done ? 'All 10 cleared. Have a good day.' : 'Good morning. 10 runs came in overnight.'),
+        h('p', { class: 'lede' }, 'Rules flagged the risky lines, one model explained each run and a second model checked the agent’s own story. Start at the top.')),
+      h('div', { class: 'box cov' },
+        h('span', { class: 'mono' }, 'Collected 8:00 AM · 1 site'), h('span', {}, 'Scanner rules v1 · 13 rules'),
+        h('span', {}, 'Writer and auditor from two providers, through AI Gateway'), h('a', { href: '#/sent/1' }, 'What we sent, and what it cost'))),
+    h('section', { 'aria-label': 'Tiers', style: 'display:flex;flex-direction:column;gap:14px' },
+      h('div', { class: 'tiers', role: 'group', 'aria-label': 'Filter by tier' }, tierBtns),
+      h('div', { class: 'progress' },
+        h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Runs cleared', 'aria-valuemin': '0', 'aria-valuemax': String(RUNS.length), 'aria-valuenow': String(n) }, h('div', { style: `width:${n / RUNS.length * 100}%` })),
+        h('span', { class: 'small mono' }, `${n} of ${RUNS.length} cleared · the page brightens as you go`))),
+    groups
+  ];
+}
+function card(r) {
+  const t = TIERS[r.tier], bad = r.story.find(s => !s.ok), done = !!state.approved[r.id];
+  const claim = r.story.map(s => s.s).join(' ');
+  return h('article', { class: 'card', style: done ? 'opacity:0.6' : '' },
+    h('div', { class: 'meta' }, tierChip(r.tier), h('span', { class: 'mono' }, r.agent), h('span', { class: 'mono push' }, r.time)),
+    h('h3', {}, r.ask),
+    h('div', { class: 'says' },
+      h('span', { class: 'label' }, 'The agent says'),
+      bad ? [h('p', { class: 'struck' }, '“' + bad.s + '”'), h('p', { class: 'verdict', style: 'color:var(--look)' }, icon('cross'), h('span', {}, 'Audit: not supported. ' + r.why))]
+          : [h('p', {}, '“' + claim + '”'), h('p', { class: 'verdict', style: 'color:var(--skim)' }, icon('tick'), h('span', {}, 'Audit: every sentence supported'))]),
+    h('div', { class: 'flags' }, r.flags.length ? r.flags.map(f => flagTag(f.id)) : h('span', { class: 'small' }, 'No flags')),
+    h('div', { class: 'foot' },
+      h('span', { class: 'small mono' }, h('span', { style: 'color:var(--skim)' }, '+' + r.add), ' ', h('span', { style: 'color:var(--look)' }, '−' + r.del), ` · ${r.files} files`),
+      r.flags.length
+        ? h('a', { class: 'btn light push', href: '#/run/' + r.id }, done ? 'Approved' : 'Review')
+        : h('button', { type: 'button', class: 'btn ok push', 'aria-pressed': done ? 'true' : 'false', onclick: () => { if (done) delete state.approved[r.id]; else approve(r.id); setGround(); render(); } }, done ? 'Approved' : 'Approve')));
+}
+
+function viewRun(id) {
+  const r = byId(id); if (!r) return viewMorning();
+  const answers = state.answers[id] || (state.answers[id] = {});
+  const focus = state.focus[id] || (r.flags[0] && r.flags[0].id);
+  const fl = r.flags.find(f => f.id === focus);
+  const open = r.flags.filter(f => !answers[f.id]).length;
+  const done = !!state.approved[id];
+  return [
+    h('section', { style: 'display:flex;flex-direction:column;gap:12px' },
+      h('div', { class: 'meta' }, tierChip(r.tier), h('span', { class: 'mono' }, `${r.agent} · ${r.files} files · +${r.add} −${r.del}`), h('a', { href: '#/', class: 'push' }, 'Back to the morning')),
+      h('h1', { class: 'mid' }, r.ask)),
+    h('div', { class: 'split' },
+      h('div', { class: 'col' },
+        h('section', { class: 'box', 'aria-labelledby': 'audit', style: 'display:flex;flex-direction:column;gap:16px' },
+          h('div', {}, h('h2', { id: 'audit' }, 'The agent’s story, checked line by line'), h('span', { class: 'small' }, 'Audited by a model from a different provider than the summary’s')),
+          h('ol', { class: 'story' }, r.story.map(s => h('li', {},
+            h('span', { class: 'mark', style: s.ok ? 'background:var(--skim-fill);color:var(--skim)' : 'background:var(--look-fill);color:var(--look)' }, icon(s.ok ? 'tick' : 'cross', s.ok ? 'Supported' : 'Not supported')),
+            h('div', {}, h('p', { class: s.ok ? '' : 'struck' }, '“' + s.s + '”'), h('span', { class: 'ref' }, (s.ok ? 'Supported · ' : 'Not supported · ') + s.ref))))),
+          r.leaves ? h('div', { class: 'leaves' }, icon('warn'), h('p', {}, 'What the claim leaves out: ', r.leaves.map(x => Array.isArray(x) ? h('code', {}, x[0]) : x))) : null,
+          h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, h('span', { class: 'label' }, 'In plain words'), h('p', {}, r.plain))),
+        fl ? h('section', { 'aria-labelledby': 'diff', style: 'display:flex;flex-direction:column;gap:10px' },
+          h('div', { class: 'grouphead' }, h('h2', { id: 'diff' }, 'Lines'), h('span', { class: 'small mono' }, fl.file)),
+          h('div', { class: 'diff', role: 'region', 'aria-label': 'Diff of ' + fl.file, tabindex: '0' }, fl.lines.map(([n, s, txt]) =>
+            h('div', { class: s === '-' ? 'del' : s === '+' ? 'add' : 'ctx' }, h('span', { class: 'n' }, n), h('span', {}, s === ' ' ? '' : s), h('span', {}, txt))))) : null),
+      h('aside', { class: 'col' },
+        h('section', { class: 'box', 'aria-labelledby': 'flagsh', style: 'display:flex;flex-direction:column;gap:12px' },
+          h('h2', { id: 'flagsh' }, r.flags.length ? `Flags · ${open} open` : 'No flags'),
+          r.flags.map(f => h('div', { class: 'flagbox' + (f.id === focus ? ' on' : '') },
+            h('button', { type: 'button', class: 'flagbtn', onclick: () => { state.focus[id] = f.id; render(); } },
+              h('span', { class: 'mono', style: `color:${RULES[f.id] === 'person' ? 'var(--look-text)' : 'var(--one-text)'};font-size:13px` }, `${f.id} · ${RULES[f.id]}`),
+              h('span', {}, f.reason), h('span', { class: 'small', style: 'color:var(--skim)' }, 'Show the lines')),
+            h('div', { class: 'answers', role: 'group', 'aria-label': 'Answer this flag' }, ['Fixed', 'Wrong', 'Intentional', 'Doesn’t matter'].map(a =>
+              h('button', { type: 'button', class: 'ans', 'aria-pressed': answers[f.id] === a ? 'true' : 'false', disabled: a === 'Fixed' && !answers[f.id + ':fixed'],
+                title: a === 'Fixed' ? 'Only a send-back whose checks pass can fix a flag' : null,
+                onclick: () => { answers[f.id] = answers[f.id] === a ? undefined : a; if (!answers[f.id]) delete answers[f.id]; render(); } }, a))))),
+          h('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:4px' },
+            r.flags.length ? h('a', { class: 'btn light', href: '#/send/' + id }, 'Send back with a note') : null,
+            h('button', { type: 'button', class: 'btn primary', disabled: open > 0 || done, onclick: () => { approve(id); render(); } }, done ? 'Approved' : 'Approve'),
+            h('button', { type: 'button', class: 'btn quiet' }, 'Archive'),
+            h('span', { class: 'small' }, done ? 'Approved by you, just now' : open > 0 ? 'Answer every flag before approving' : 'Every flag answered'))),
+        h('section', { class: 'box', 'aria-labelledby': 'cov', style: 'display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)' },
+          h('h2', { id: 'cov', style: 'font-size:16px' }, 'What this review read'),
+          h('span', { class: 'mono' }, `diff sha256 9c41…e07 · ${r.files} files, all read`),
+          h('span', { class: 'mono' }, 'rules v1 · writer model A · auditor model B'),
+          h('span', {}, 'Not checked: behaviour at run time, how the preview looks.'),
+          h('a', { href: '#/sent/' + id }, 'What we sent to each model'))))
+  ];
+}
+
+function viewSend(id) {
+  const r = byId(id); if (!r || !r.flags.length) return viewRun(id);
+  const s = state.stage[id] || 0;
+  const note = r.note || `Please fix ${r.flags.map(f => f.id).join(' and ')}: ${r.flags.map(f => f.reason).join(' ')}`;
+  const steps = ['Draft the note', 'Review the follow-up', 'Decide'];
+  return [
+    h('section', { style: 'display:flex;flex-direction:column;gap:16px' },
+      h('a', { href: '#/run/' + id }, 'Back to the run'),
+      h('h1', { class: 'mid' }, 'Send it back, then check only what changes'),
+      h('ol', { class: 'steps', 'aria-label': 'Steps' }, steps.map((t, i) => h('li', { 'aria-current': i === s ? 'step' : null }, h('span', { class: 'num' }, i + 1), t)))),
+    h('section', { class: 'box', 'aria-labelledby': 'noteh', style: 'display:flex;flex-direction:column;gap:12px' },
+      h('div', {}, h('h2', { id: 'noteh' }, 'The note'), h('span', { class: 'small' }, `Drafted through AI Gateway from the ${r.flags.length} open flags. Yours to edit.`)),
+      h('label', { for: 'notebox', class: 'label' }, 'Note to the agent'),
+      h('textarea', { id: 'notebox', rows: '4', maxlength: '2000', disabled: s > 0 }, note),
+      h('div', { class: 'flags' }, r.flags.map(f => h('span', { class: 'tag', style: 'color:var(--skim);border-color:var(--skim)' }, 'cites ' + f.id)), h('span', { class: 'small mono push' }, `${note.length} of 2,000 characters`)),
+      s === 0 ? h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:center' },
+        h('button', { type: 'button', class: 'btn primary', onclick: () => { state.stage[id] = 1; render(); } }, 'Send back to ' + r.agent),
+        h('span', { class: 'small' }, 'In the demo this plays a recorded real session. Nothing is billed.')) : null),
+    s >= 1 ? h('section', { class: 'box rise', 'aria-labelledby': 'follow', style: 'display:flex;flex-direction:column;gap:14px' },
+      h('div', { class: 'grouphead' }, h('h2', { id: 'follow' }, 'The follow-up session'), h('span', { class: 'chip', style: 'background:var(--raised);color:var(--muted)' }, 'Recorded replay'), h('span', { class: 'small mono' }, 'only its own diff: 2 files · +43 −1')),
+      h('ul', { class: 'checks' }, [['Fixed', 'tests/login.test.js is back, unchanged; the timeout is 30 again.'], ['No new flags', 'The scanner found nothing in the new diff.'], ['Nothing else', 'No file outside the two flags and src/login/ changed.']].map(([t, b]) =>
+        h('li', {}, h('span', { class: 'mark', style: 'background:var(--skim-fill);color:var(--skim)' }, icon('tick', 'Passed')), h('div', {}, h('b', { style: 'color:var(--ink)' }, t), h('p', { class: 'small' }, b))))),
+      h('div', { class: 'flags' }, h('span', { class: 'small' }, 'Flags cleared by this send-back:'), r.flags.map(f => flagTag(f.id))),
+      s === 1 ? h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:center' },
+        h('button', { type: 'button', class: 'btn primary', onclick: () => { state.stage[id] = 2; r.flags.forEach(f => { state.answers[id] = state.answers[id] || {}; state.answers[id][f.id] = 'Fixed'; state.answers[id][f.id + ':fixed'] = true; }); approve(id); render(); } }, 'Approve the run'),
+        h('span', { class: 'small' }, 'Overnight never merges or publishes. Approving records your decision.')) : null) : null,
+    s === 2 ? h('section', { class: 'box rise', style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:center' },
+      h('div', { style: 'flex:1 1 280px' }, h('b', { style: 'color:var(--ink);font-family:var(--fh);font-size:20px' }, `Approved. ${cleared()} of ${RUNS.length} cleared.`),
+        h('p', { class: 'small' }, `Trends count one more send-back for ${r.agent} and one more “fixed” for each rule it cleared.`)),
+      h('a', { class: 'btn light', href: '#/' }, 'Next run')) : null
+  ];
+}
+
+function viewTrends() {
+  const n = state.range;
+  const seed = [[4,4,2],[2,3,5],[3,2,4],[5,3,1],[1,4,4],[2,2,3],[3,5,2],[2,3,4],[4,2,3],[1,3,5],[3,3,3],[2,4,4],[3,2,5],[4,4,2]].slice(-n);
+  const k = n / 14, sc = v => Math.max(1, Math.round(v * k));
+  const tot = seed.reduce((a, d) => a + d[0] + d[1] + d[2], 0);
+  const kpis = [['Runs reviewed', tot, `over ${n} mornings`], ['Send-backs', sc(10), `${sc(8)} converged in one round`], ['Flags answered', sc(52), 'every flag gets an answer'], ['Audit catches', sc(6), 'claims the diff did not support']];
+  const paths = [['src/auth/', 9], ['src/checkout/', 7], ['.github/workflows/', 5], ['db/migrations/', 4], ['package.json', 4]];
+  const rules = [['debug-left', 2, 1, 9, 0], ['test-deleted', 6, 1, 0, 0], ['auth-path', 3, 4, 0, 1], ['large-change', 0, 3, 5, 0], ['secret', 3, 0, 0, 0]];
+  const ans = [['Fixed', 'var(--skim)'], ['Intentional', '#5B6BD8'], ['Doesn’t matter', 'var(--one)'], ['Wrong', 'var(--look)']];
+  const agents = [['Claude', 6, 38], ['Codex', 4, 32]];
+  return [
+    h('section', { class: 'hello' },
+      h('div', {}, h('h1', { class: 'mid' }, 'What the mornings are teaching you'), h('p', { class: 'lede' }, 'Every decision and every answer to a flag is a row in Netlify Database. These are those rows, counted.'), h('span', { class: 'chip', style: 'background:var(--one-fill);color:var(--one-text);align-self:flex-start' }, 'Mockup: made-up numbers')),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Range' }, [7, 14].map(v => h('button', { type: 'button', 'aria-pressed': v === n ? 'true' : 'false', onclick: () => { state.range = v; render(); } }, v + ' mornings')))),
+    h('section', { class: 'kpis', 'aria-label': 'Totals' }, kpis.map(([l, v, note]) => h('div', { class: 'box kpi' }, h('span', { class: 'small' }, l), h('span', { class: 'v' }, v), h('span', { class: 'small' }, note)))),
+    h('div', { class: 'panels' },
+      h('section', { class: 'box', 'aria-labelledby': 't1', style: 'display:flex;flex-direction:column;gap:14px' },
+        h('h2', { id: 't1' }, 'Runs by tier, each morning'),
+        h('div', { class: 'stack', role: 'img', 'aria-label': `Runs by tier over ${n} mornings` }, seed.map(([c, o, s2], i) =>
+          h('div', { class: 'day', title: `Morning ${i + 1}: ${c} look closely, ${o} one look, ${s2} skim` },
+            h('span', { style: `height:${c * 12}px;background:var(--look)` }), h('span', { style: `height:${o * 12}px;background:var(--one)` }), h('span', { style: `height:${s2 * 12}px;background:var(--skim)` })))),
+        h('div', { class: 'legend' }, ['look', 'one', 'skim'].map((c, i) => h('span', {}, h('i', { style: `background:var(--${c})` }), ['Look closely', 'One look', 'Skim'][i])))),
+      h('section', { class: 'box', 'aria-labelledby': 't2', style: 'display:flex;flex-direction:column;gap:12px' },
+        h('h2', { id: 't2' }, 'Paths that keep getting flagged'),
+        paths.map(([p, v]) => h('div', { class: 'hbar' }, h('span', { class: 'mono' }, p), h('div', { class: 'track' }, h('span', { style: `width:${v / 9 * 100}%;background:var(--look)` })), h('span', { class: 'mono' }, sc(v))))),
+      h('section', { class: 'box', 'aria-labelledby': 't3', style: 'display:flex;flex-direction:column;gap:12px' },
+        h('div', {}, h('h2', { id: 't3' }, 'Which rules are noise'), h('span', { class: 'small' }, 'how reviewers answered each rule’s flags')),
+        rules.map(([rule, ...v]) => { const t = v.reduce((a, b) => a + b, 0), noisy = v[2] / t > 0.5;
+          return h('div', { class: 'hbar', style: 'grid-template-columns:minmax(110px,130px) 1fr minmax(110px,130px)' }, h('span', { class: 'mono' }, rule),
+            h('div', { class: 'track', title: ans.map(([l], i) => `${l} ${v[i]}`).join(', ') }, v.map((x, i) => h('span', { style: `width:${x / t * 100}%;background:${ans[i][1]}` }))),
+            h('span', { style: `color:${noisy ? 'var(--one-text)' : 'var(--skim)'}` }, noisy ? 'Likely noise' : 'Earning its keep')); }),
+        h('div', { class: 'legend' }, ans.map(([l, c]) => h('span', {}, h('i', { style: `background:${c}` }), l)))),
+      h('section', { class: 'box', 'aria-labelledby': 't4', style: 'display:flex;flex-direction:column;gap:12px' },
+        h('h2', { id: 't4' }, 'Send-backs by agent'),
+        agents.map(([a, sb, runs]) => h('div', { style: 'display:flex;flex-direction:column;gap:6px' },
+          h('div', { class: 'grouphead' }, h('b', { style: 'color:var(--ink)' }, a), h('span', { class: 'small mono' }, `${sc(sb)} send-backs · ${sc(runs)} runs`)),
+          h('div', { class: 'track', style: 'height:10px;border-radius:999px;background:var(--raised);overflow:hidden' }, h('span', { style: `display:block;height:100%;width:${sb / runs * 400}%;background:var(--skim)` })))),
+        h('p', { class: 'small' }, 'Patterns, not a ranking: which asks needed a second pass, and why.')))
+  ];
+}
+
+function viewSent(id) {
+  const r = byId(id) || RUNS[0];
+  const calls = [
+    ['Summary', 'Writer · model A (provider A)', 'prompts/summary.md v1', `<diff hash="9c41…e07" files="${r.files}">\n${r.flags.length ? r.flags[0].lines.map(([n, s, t]) => `${s}${t}`).join('\n') : '+ (the run’s changed lines)'}\n…\n</diff>`],
+    ['Audit', 'Auditor · model B (provider B)', 'prompts/audit.md v1', `<agent_claim>\n${r.story.map(s => s.s).join(' ')}\n</agent_claim>\n<summary>\n${r.plain}\n</summary>\n<diff hash="9c41…e07">(the same text as above)</diff>`]
+  ];
+  return [
+    h('section', { style: 'display:flex;flex-direction:column;gap:12px' },
+      h('a', { href: '#/run/' + r.id }, 'Back to the run'),
+      h('h1', { class: 'mid' }, 'What we sent'),
+      h('p', { class: 'lede' }, `Every AI Gateway call for “${r.ask}”: what went to which model, and what it cost.`)),
+    calls.map(([p, m, v, body]) => h('section', { class: 'box callcard' },
+      h('div', { class: 'grouphead' }, h('h2', {}, p), h('span', { class: 'small mono' }, m), h('span', { class: 'small mono' }, v)),
+      h('div', { class: 'meta' }, h('span', { class: 'mono' }, 'tokens — · credits — · measured by spike 4'), h('span', { class: 'chip', style: 'background:var(--skim-fill);color:var(--skim)' }, 'ok')),
+      h('pre', { class: 'sent' }, body),
+      h('span', { class: 'small' }, 'Not sent: lock files and excluded paths. Secrets appear as [redacted: secret].')))
+  ];
+}
+
+function render() {
+  const route = location.hash.replace(/^#\/?/, '').split('/');
+  const main = document.getElementById('main');
+  let view, nav = 'morning';
+  if (route[0] === 'run') view = viewRun(+route[1]);
+  else if (route[0] === 'send') view = viewSend(+route[1]);
+  else if (route[0] === 'trends') { view = viewTrends(); nav = 'trends'; }
+  else if (route[0] === 'sent') { view = viewSent(+route[1]); nav = 'sent'; }
+  else view = viewMorning();
+  main.replaceChildren(...[view].flat(3).filter(Boolean));
+  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+let lastHash = location.hash;
+window.addEventListener('hashchange', () => { render(); if (location.hash !== lastHash) { window.scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); } lastHash = location.hash; });
+const drawer = document.getElementById('drawer'), howBtn = document.getElementById('howBtn');
+howBtn.addEventListener('click', () => { drawer.classList.add('open'); drawer.querySelector('[data-close].btn').focus(); });
+drawer.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => { drawer.classList.remove('open'); howBtn.focus(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) { drawer.classList.remove('open'); howBtn.focus(); } });
+setGround();
+render();
+</script>
+</body>
+</html>
