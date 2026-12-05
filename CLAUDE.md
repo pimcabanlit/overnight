@@ -46,8 +46,8 @@ The submission line must say that AI Gateway and Netlify Database power the core
 
 ## Account state (checked December 5)
 
-- Team `ephraim-cabanlit`, on the **Personal** plan since Dec 5 (3 active agent runs, 1,000 credits a month, auto recharge off). The AI Credit Usage Limit is enforced at 500 credits for agent runs. **Every production deploy costs 15 credits.** Auto publishing on `overnight-pim` is locked (Pim, Dec 5), so a merge to `main` builds but doesn't publish and costs nothing; publishing production is a separate step by hand that needs Pim's go-ahead. Check work on the free Deploy Preview.
-- `overnight-pim` (site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`) is linked to this repo and builds `main` (publishing is by hand). Its only production deploy is from Dec 3 (commit `56e2d54`, a static page with no build settings); the next three pushes that day were blocked as an "Unrecognized Git contributor" before Pim's GitHub account was linked (`docs/netlify-setup.md`, lesson 1). AI Gateway needs one production deploy to turn on, so it should be on; the first gateway call confirms it. **Team login protects all of the team's projects**, so Pim makes `overnight-pim` public before launch.
+- Team `ephraim-cabanlit`, on the **Personal** plan since Dec 5 (3 active agent runs, 1,000 credits a month, auto recharge off). The AI Credit Usage Limit is enforced at 500 credits for agent runs. **Every production deploy costs 15 credits**, so every merge to `main` costs 15: say so before asking Pim to merge, batch small PRs, and check work on the free Deploy Preview.
+- `overnight-pim` (site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`) is linked to this repo and deploys `main` to production. Its only production deploy is from Dec 3 (commit `56e2d54`, a static page with no build settings); the next three pushes that day were blocked as an "Unrecognized Git contributor" before Pim's GitHub account was linked (`docs/netlify-setup.md`, lesson 1). AI Gateway needs one production deploy to turn on, so it should be on; the first gateway call confirms it. **Team login protects all of the team's projects**, so Pim makes `overnight-pim` public before launch.
 - Details, and how to set it all up again, are in `docs/netlify-setup.md`.
 
 ## Agent Runner rules for this repo
@@ -94,7 +94,7 @@ Pim's standing instructions (Dec 5):
 - `REVIEW.md` tells Claude Code Review what to report as Important here (secrets, spend without a limit, untrusted text reaching a model or the page, a team's code and tokens, migrations, and more). Code Review reads it from `main`, never from the PR that changes it, so merge a `REVIEW.md` change before relying on it. The local `/code-review` command reads `CLAUDE.md`, not `REVIEW.md`.
 - For a High-tier PR, run `/security-review` before asking Pim to merge, and answer every finding in the PR. In a fresh cloud clone it needs `git remote set-head origin main` first.
 - A change to a prompt sent through AI Gateway, the scanner's rules, or the code that calls the gateway or starts a send-back needs a measured call pasted in the PR (model, credits or tokens, time, result). Ask Pim before anything that spends credits.
-- Ship in small PRs, one build-plan task or less each, and remember that publishing production (by hand, since auto publishing is locked) costs 15 credits.
+- Ship in small PRs, one build-plan task or less each, and remember each merge to `main` costs 15 credits.
 - Keep the prompts sent to AI Gateway in `prompts/`, so the submission can show how each summary and audit is made.
 
 ## Netlify AI development toolkit (use it, don't work from memory)
