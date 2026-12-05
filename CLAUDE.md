@@ -2,19 +2,19 @@
 
 Netlify Unwrapped hackathon, Week 2 (work tools). Due Tuesday, December 15, 2026, 3:59 PM Manila time (UTC+8), which is Monday, December 14, 11:59 PM PT. After that, no production deploys until winners are announced on December 18, and the site stays live and free through December 31. Overnight has its own repo and Netlify project; do not share code, env vars or a Netlify project with Unwrap (Pim's Week 1 entry, `pimcabanlit/unwrap`). Reading Unwrap's docs for lessons about Netlify is fine; copying its code is not.
 
-The concept comes from Pim's use-case recommendation of December 3 (the top pick). Until `docs/concept.md` exists, that document, as Pim shared it in the project thread, is the plan.
+The concept comes from Pim's use-case recommendation of December 3 (the top pick). `docs/concept.md` is now the plan, written from it.
 
 ## Key documents (read before changing behaviour)
 
 The docs in `docs/` are the source of truth, and code follows them. If code and a doc disagree, raise it, and update the doc in the same PR once agreed. They are written in this order, before any app code:
 
 - `docs/netlify-setup.md`: the Netlify setup as it is, how to set it up again, what was verified, lessons learned, observed cost, follow-ups. No secrets. **Exists.**
-- `docs/concept.md`: the problem, what Overnight does, the principles, the parts, positioning. To write.
+- `docs/concept.md`: the problem, what Overnight does, the principles, the parts, positioning. **Exists.**
 - `docs/build-plan.md`: decisions made and still open, phases with a "Done when" test for each task, the budget, stretch goals, risks, the judge's walkthrough, the submission checklist and the spike log. **Exists.**
-- `docs/architecture.md`: how one morning's review flows, the collector, the scanner, the AI Gateway calls (summary, audit, send-back note), caps, privacy, deployment, the cost plan. To write.
-- `docs/data-dictionary.md`: the data contract: every table, column and migration, every setting, every rule the scanner applies and every limit. To write.
-- `docs/requirements-map.md`: every Netlify Unwrapped rule and judging criterion against what is built. To write.
-- `docs/look-and-feel.md`: how Overnight looks and moves, screen by screen. To write.
+- `docs/architecture.md`: how one morning's review flows, the collector, the scanner, the AI Gateway calls (summary, audit, send-back note), caps, privacy, deployment, the cost plan. **Exists.**
+- `docs/data-dictionary.md`: the data contract: every table, column and migration, every setting, every rule the scanner applies and every limit, and the seed runs with their planted risks. **Exists.**
+- `docs/requirements-map.md`: every Netlify Unwrapped rule and judging criterion against what is built. **Exists.**
+- `docs/look-and-feel.md`: how Overnight looks and moves, screen by screen, with a clickable mockup. To write after Pim's design exploration with the UI UX Pro Max skill.
 
 ## The concept in brief
 

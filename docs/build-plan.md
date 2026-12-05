@@ -13,12 +13,14 @@ done, the budget, the risks and their fallbacks, the judge's walkthrough and the
   production deploys** of `overnight-pim` until Dec 18, and the app stays **public, working and free
   through Dec 31**.
 - **Where it stands (Dec 5, 7 PM Manila):** the repo has the Claude Code and Netlify setup, `CLAUDE.md`,
-  `REVIEW.md`, the PR template and [netlify-setup.md](netlify-setup.md) (PR #1, merged), and this plan.
-  `overnight-pim` exists, is linked to the repo, builds Deploy Previews (PR #1's built in 10 seconds) and
-  has one production deploy (a static page from Dec 3), so AI Gateway should already be on. No app code,
-  no database, no environment variables, no sample site and no agent run yet. Team login protects every
-  project on the team. **Unwrap (Week 1) has priority until it is submitted on Mon Dec 7**, so until then
-  Overnight work is docs and spikes that spend nothing.
+  `REVIEW.md`, the PR template and [netlify-setup.md](netlify-setup.md) (PR #1, merged), this plan (PR
+  #2), and the concept, architecture, data dictionary and requirements map (Dec 5). The look waits on
+  Pim's design exploration. `overnight-pim` exists, is linked to the repo, builds Deploy Previews (PR
+  #1's built in 10 seconds) and has one production deploy (a static page from Dec 3; auto publishing
+  locked since Dec 5), so AI Gateway should already be on. No app code, no database, no environment
+  variables, no sample site and no agent run yet. Team login protects every project on the team.
+  **Unwrap (Week 1) has priority until it is submitted on Mon Dec 7**, so until then Overnight work is
+  docs and spikes that spend nothing.
 
 What Overnight is and why goes in `concept.md`; how it fits together, the modules, caps and the cost
 plan in `architecture.md`; the tables, settings, scanner rules and limits in `data-dictionary.md`; how
@@ -57,7 +59,7 @@ morning, where only Pim can act.
 | Separate from Unwrap (Dec 3) | Its own repo and Netlify project; no shared code, environment variables or project. Reading Unwrap's docs for Netlify lessons is fine; copying its code is not (REVIEW.md rule 14) |
 | Commits (Dec 3) | Authored as Pim with the Claude co-author trailer. `pimcabanlit` is a linked Git contributor, so they build (confirmed by PR #1, Dec 5) |
 | Spending needs a yes (Dec 3) | Every agent run Claude starts, every production deploy, every environment variable and every database reset or migration outside a Deploy Preview needs Pim's go-ahead, with the agent and model named for a run |
-| Plan and credits (Dec 5) | The team is on **Personal** (1,000 credits from Dec 5 to Jan 4, 3 active agent runs) and shares one balance with Unwrap. **777 credits were left on Dec 5, 7 PM Manila.** The AI Credit Usage Limit (500) stops agent runs only, never AI Gateway, so Overnight caps its own spend (Budget, below). Each merge to `main` is a 15-credit production deploy |
+| Plan and credits (Dec 5) | The team is on **Personal** (1,000 credits from Dec 5 to Jan 4, 3 active agent runs) and shares one balance with Unwrap. **777 credits were left on Dec 5, 7 PM Manila.** The AI Credit Usage Limit (500) stops agent runs only, never AI Gateway, so Overnight caps its own spend (Budget, below). Auto publishing on `overnight-pim` is locked (Pim, Dec 5), so merges to `main` build but don't publish; each production publish, done by hand, costs 15 credits |
 | Repo setup (Dec 5, PR #1) | `CLAUDE.md`, `REVIEW.md`, the PR template, `.nvmrc` (Node 24), `.gitattributes` (LF), Database permissions in `.claude/settings.json`, and [netlify-setup.md](netlify-setup.md) |
 
 ## Open decisions (Pim)
@@ -74,7 +76,7 @@ decides.
 | Models | Which model writes and which audits, from two providers | **Measured, not guessed** (spike 4): two or three pairs over the seeded runs, the cheapest pair that catches every planted risk. Candidates from the gateway's list (Dec 5): `gemini-3.8-flash` or `gpt-6-luna` to write, `claude-haiku-5-5` or `claude-sonnet-5-5` to audit | Phase 3, task 1 |
 | App stack | Any framework the Netlify Vite plugin supports | **Vite and React** for the pages, **Netlify Functions** (scheduled and background ones too) for the API, **Netlify Database with Drizzle** (`drizzle-orm@beta`) for the data, TypeScript 6 (Unwrap's lesson: 7 breaks the Vite plugin) | Phase 2, task 1 |
 | Ideas from Code Review (Pim's Dec 5 ask) | Adopt them or not: risk tiers set by the change, every flag answered, review that converges, an approval per session, the self-check, honest coverage | **Adopt all six**, built into Phases 3 to 5 below, with the self-check as the first stretch goal. They turn the dashboard into a review system, and each one stores its evidence in the Database | Phase 1, task 1 |
-| Look and feel | The world the app lives in | **The night shift handing over to the morning**: a dark, quiet page at dawn that brightens as runs are cleared, with a light holiday touch. Written in `look-and-feel.md` with a clickable mockup before any page is built | Phase 1, task 1 |
+| Look and feel | The world the app lives in | **From a design exploration with the UI UX Pro Max skill (Pim, Dec 5)**, then written in `look-and-feel.md` before any page is built. One starting idea for it: the night shift handing over to the morning, a dark, quiet page at dawn that brightens as runs are cleared. Material UI is a candidate for components (its docs server is set up) | Phase 2, task 1 |
 
 ## Phases
 
@@ -87,8 +89,8 @@ The rules for every phase:
 
 - **Fakes first.** Every module that calls the Agent Runners API or AI Gateway is built and tested
   against a fake of it, so no test needs a token, a run or a credit.
-- **Merges are batched.** Each merge to `main` costs 15 credits, so each phase aims for one merge,
-  checked on its free Deploy Preview first.
+- **Production is published by hand.** Auto publishing is locked, so merges cost nothing; each
+  production publish costs 15 credits and needs Pim's go-ahead. Work is checked on free Deploy Previews.
 - **The page never waits on a model.** Summaries and audits are made when runs are collected, in a
   background function, and read from the Database. A page view calls the gateway only for an action a
   person clicks (a drafted note), under the caps.
@@ -98,9 +100,10 @@ The rules for every phase:
 Unwrap ships first: until Mon Dec 7 this phase is docs and spikes that cost nothing, and the seed runs
 wait for a free run slot and Pim's go-ahead.
 
-1. **Docs and decisions.** This plan, then `concept.md`, `architecture.md`, `data-dictionary.md`,
-   `requirements-map.md` and `look-and-feel.md` with a clickable mockup in `docs/mockup/`, reviewed and
-   merged, with `CLAUDE.md` and the README pointing to them. The open decisions above are answered.
+1. **Docs and decisions.** This plan, then `concept.md`, `architecture.md`, `data-dictionary.md` and
+   `requirements-map.md` (Dec 5), and `look-and-feel.md` with a clickable mockup in `docs/mockup/` once
+   Pim's design exploration settles the look, reviewed and merged, with `CLAUDE.md` and the README
+   pointing to them. The open decisions above are answered.
    Done when: the PRs are merged, every open decision has Pim's answer or a dated "assumed", and
    `CLAUDE.md` lists the docs as the source of truth.
 2. **The planted risks.** A written list, in `data-dictionary.md`, of the 8 to 10 seed runs: for each,
@@ -209,7 +212,7 @@ wait for a free run slot and Pim's go-ahead.
 
 ### Phase 4: The morning page and decisions (Fri Dec 11 to Sat Dec 12)
 
-1. **The morning page.** The headline count first ("3 look closely, 5 one look, 2 skim", or "Quiet
+1. **The morning page.** The headline count first ("4 look closely, 4 one look, 2 skim", or "Quiet
    night, nothing to review" when that is true), then the cards by tier: the agent, the site, the
    agent's claim with the audit's marks (unsupported sentences struck through), the flags, the summary
    and the preview link. A flag opens the diff at its lines.
@@ -306,7 +309,7 @@ on Dec 5. The estimates are replaced by measured numbers as the spikes answer.
 
 | Use | Estimate | How it is held down |
 | --- | --- | --- |
-| Production deploys (15 each) | 6 merges, 90 credits | One merge a phase, work checked on free Deploy Previews |
+| Production deploys (15 each) | Up to 6 publishes, 90 credits | Auto publishing locked (Dec 5): merges don't publish; publish by hand only when production must change |
 | Seed runs and the recorded send-back (agent inference, counts toward the 500 AI limit) | 10 runs at about 4 credits, 40 | Cheapest models that make a realistic diff; Pim's go-ahead per batch |
 | Database compute (about 10 credits per compute-unit hour, sleeps after 5 idle minutes) | 50 | One collection a day, demo pages from the CDN cache, auto-scale capped at 1 unit if allowed (spike 2) |
 | AI Gateway (summaries, audits, notes, the self-check) | 40 | Made once per diff hash, capped input, a daily credit budget in the app, rate limits |
@@ -343,7 +346,7 @@ This is the path the home page leads a judge through.
 
 | Time | What the judge sees | What it proves |
 | --- | --- | --- |
-| 0:00–0:15 | "It's 9 AM. Your agents opened 10 previews overnight. Which ones can you trust?" The headline count: 3 look closely, 5 one look, 2 skim | The idea in one line, and a ritual worth opening every morning |
+| 0:00–0:15 | "It's 9 AM. Your agents opened 10 previews overnight. Which ones can you trust?" The headline count: 4 look closely, 4 one look, 2 skim | The idea in one line, and a ritual worth opening every morning |
 | 0:15–0:45 | Skim two clean runs in a few seconds each: the summary, the audit's ticks, nothing flagged | Attention goes where the risk is |
 | 0:45–1:30 | The top card: the agent says it only restyled the login form. The audit strikes that sentence out: the diff also deletes a test and changes the session timeout. One click lands on the line | AI Gateway's two providers, one writing and one checking, catching what a summary hid |
 | 1:30–2:10 | Send back: the drafted note cites the two lines; edit one word; the recorded follow-up plays, the new diff is reviewed alone, and the flags clear. Approve | A person decides, and the loop converges |
