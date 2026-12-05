@@ -12,3 +12,6 @@
 # Dependencies and build output
 node_modules/
 dist/
+
+# Python bytecode (the ui-ux-pro-max skill runs Python)
+__pycache__/
