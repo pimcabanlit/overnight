@@ -41,6 +41,7 @@ export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => vo
       open={open}
       onClose={onClose}
       slotProps={{
+        backdrop: { sx: { backgroundColor: "rgba(8, 11, 15, 0.6)" } },
         paper: {
           role: "dialog",
           "aria-labelledby": "how-title",

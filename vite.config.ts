@@ -6,5 +6,6 @@ import netlify from "@netlify/vite-plugin";
 // (the netlify-frameworks skill, references/vite.md).
 export default defineConfig({
   plugins: [react(), netlify()],
-  build: { sourcemap: false },
+  // No inlined assets: fonts stay files served from this origin, so the CSP can say font-src 'self'.
+  build: { sourcemap: false, assetsInlineLimit: 0 },
 });
