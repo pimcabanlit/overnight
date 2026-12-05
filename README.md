@@ -21,8 +21,8 @@ Morning review of what AI coding agents did overnight: rules flag the risky line
 |---|---|
 | `src/` | The pages: Vite, React and Material UI, themed from `src/tokens.ts` |
 | `netlify/functions/` | `collect` (scheduled, daily) and `collect-background` (the collection itself) |
-| `netlify/lib/` | The Agent Runners module (the only caller of Netlify's API), the gateway module (the only caller of AI Gateway, through the providers' own SDKs), the collector, the diff's parse and redaction, the scanner's rules, the summary, the Drizzle schema and the limits |
-| `prompts/` | The prompts sent through AI Gateway (`summary.md`), each with a version line; `npm run embed:prompts` copies them into the functions |
+| `netlify/lib/` | The Agent Runners module (the only caller of Netlify's API), the gateway module (the only caller of AI Gateway, through the providers' own SDKs), the collector, the diff's parse and redaction, the scanner's rules, the summary and the audit, the Drizzle schema and the limits |
+| `prompts/` | The prompts sent through AI Gateway (`summary.md`, `audit.md`), each with a version line; `npm run embed:prompts` copies them into the functions |
 | `netlify/database/migrations/` | The migrations Netlify applies on deploy |
 | `test/` | `npm test`: every test runs against fakes (of the Agent Runners API and of AI Gateway) and an in-memory Postgres, with no network, token or credit |
 

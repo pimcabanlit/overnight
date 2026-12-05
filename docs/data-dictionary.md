@@ -20,7 +20,10 @@ the handover, and the limits gained the download cap, the title cap, the API's p
 flags per diff. **v0.4 (Dec 6), Phase 3, task 1:** the summary is built. `summaries.sentences` holds 1 to 6
 sentences; `gateway_calls.sent` has a fixed shape (below); `OVERNIGHT_MODELS` names its providers
 `anthropic`, `openai` or `gemini`; the limits gained the model input cap, the summary's output and
-sentence caps, and the runs reviewed per collection.
+sentence caps, and the runs reviewed per collection. **v0.5 (Dec 6), Phase 3, task 2:** the audit is
+built: its marks' shape is exact, a mark or finding whose lines don't check makes the answer malformed
+(retried, then `unavailable`) rather than being dropped, and the limits gained the audit's output,
+sentence and line caps.
 
 ## Conventions
 
@@ -187,12 +190,16 @@ kept in `decisions`.
 | `diff_hash`, `claim_hash`, `summary_id` | | Unique with `model` and `prompt_version` |
 | `model`, `prompt_version` | `text` | |
 | `status` | `text` | `ok` or `unavailable` |
-| `marks` | `jsonb` | `[{ source: "claim" or "summary", sentence, verdict: "supported" or "unsupported", lines: [{ file, start, end, side }] }]` |
-| `mismatch` | `jsonb` | `{ text, lines }` or null |
-| `needs_person` | `jsonb` | `{ reason, lines }` or null |
+| `marks` | `jsonb` | `[{ source: "claim" or "summary", sentence, verdict: "supported" or "unsupported", lines: [{ file, start, end, side }] }]`: one mark per sentence of the claim (split by `sentences()`, at most `AUDIT_SENTENCES_MAX`) and of the summary, in order, each with 1 to `LINES_PER_MARK_MAX` line ranges that exist in the diff on their side; null when `unavailable` |
+| `mismatch` | `jsonb` | `{ text, lines }` or null: what the claim leaves out, at most `SUMMARY_SENTENCE_MAX_CHARS` |
+| `needs_person` | `jsonb` | `{ reason, lines }` or null: the audit's one question, which can raise a tier, never lower it |
 | `call_id` | `uuid` | |
 
-A mark or a mismatch with no lines is dropped before it is stored (concept.md, Principles 2).
+Every mark, mismatch and "needs a person" links to lines (concept.md, Principles 2). Cited lines that
+don't exist in the diff are dropped; a mark or finding left with none makes the whole answer malformed,
+so it is retried once and then stored as `unavailable` ("audit unavailable", never clean), because
+dropping it could hide an unsupported sentence. `summary_id` is null when the claim was audited with no
+summary (the summary unavailable or not yet made).
 
 ### `gateway_calls`
 
@@ -319,6 +326,9 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `MODEL_INPUT_MAX_CHARS` | 200,000 | The numbered diff in one model call; files past it are left out and listed. Far below the gateway's 200k-token input |
 | `SUMMARY_MAX_OUTPUT_TOKENS` | 2,000 | A summary's answer, thinking included; the budget reserves this much before the call |
 | `SUMMARY_SENTENCE_MAX_CHARS` | 500 | One sentence of a summary, or its "what it didn't touch" |
+| `AUDIT_MAX_OUTPUT_TOKENS` | 4,000 | An audit's answer, thinking included; the budget reserves this much before the call |
+| `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
+| `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
 | `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
 | `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |
 | `LARGE_CHANGE` | More than 400 changed lines or more than 15 files | The `large-change` rule |

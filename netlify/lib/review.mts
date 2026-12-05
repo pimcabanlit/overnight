@@ -1,5 +1,5 @@
 // Steps 6 and 7 of a morning (docs/architecture.md, How one morning flows): for each open run's latest
-// session, the summary (and, as Phase 3 goes on, the audit and the tier). The caches make a repeat free,
+// session, the summary and the audit (and, as Phase 3 goes on, the tier). The caches make a repeat free,
 // so the same step picks up runs a spent budget left unexplained yesterday. Bounded: at most
 // REVIEW_RUNS_MAX runs per collection, and every gateway call is inside the day's budget.
 import { and, desc, eq, isNotNull } from "drizzle-orm";
@@ -8,6 +8,7 @@ import type { Gateway } from "./gateway.mts";
 import { REVIEW_RUNS_MAX } from "./limits.mts";
 import { diffs, runs, sessions } from "./schema.mts";
 import { summarize } from "./summarize.mts";
+import { audit } from "./audit.mts";
 
 export type ReviewCounts = { reviewed: number; failed: number };
 
@@ -41,11 +42,8 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
     .leftJoin(diffs, eq(diffs.id, sessions.diffId))
     .where(and(eq(runs.id, runId), eq(runs.workspaceId, workspaceId)));
   if (!row || !row.diff || !gateway) return;
-  await summarize(db, gateway, {
-    workspaceId,
-    runId,
-    diff: { hash: row.diff.hash, text: row.diff.text, files: row.diff.files },
-    task: row.session.prompt,
-    retryUnavailable: true,
-  });
+  const diff = { hash: row.diff.hash, text: row.diff.text, files: row.diff.files };
+  const summary = await summarize(db, gateway, { workspaceId, runId, diff, task: row.session.prompt, retryUnavailable: true });
+  // The audit runs even without a summary (spent budget, unavailable): the claim is still checked.
+  await audit(db, gateway, { workspaceId, runId, diff, claim: row.session.claim, summary, retryUnavailable: true });
 }

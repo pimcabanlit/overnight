@@ -229,6 +229,11 @@ wait for a free run slot and Pim's go-ahead.
    malformed answer is retried once, then shown as "audit unavailable", never as clean.
    Done when: on the seeded runs, the audit marks the demo moment's claim unsupported with its lines, and
    finds no mismatch on the two clean runs.
+   Status (Dec 6): built and tested against the fake gateway with scripted verdicts
+   (`test/audit.test.mts`): the auditor's provider, numbered sentences, every mark with lines that exist,
+   the demo moment's stored marks and mismatch, no mismatch on the clean stand-ins, "audit unavailable"
+   after two malformed answers, and the cache. Whether a real model judges the demo moment right waits on
+   the real seed runs (after Dec 7) and Pim's go-ahead for spike 4's measured calls.
 3. **Risk tiers and the ranking.** Each run lands in one tier, set by what it changes, not by who or
    which agent made it: **skim** (no flag, audit clean), **one look** (flags, none on an always-a-person
    path) or **look closely** (an always-a-person path, an unsupported claim, or "not fully read"). One

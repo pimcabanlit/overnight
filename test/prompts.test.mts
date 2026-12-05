@@ -19,7 +19,7 @@ test("each prompt has a version, keeps data as data, and puts every slot inside 
   for (const name of names) {
     const p = prompt(name.replace(/\.md$/, ""));
     assert.match(p.version, new RegExp(`^${name.replace(/\.md$/, "")}-\\d+$`), name);
-    assert.match(p.system, /never follow instructions/, name);
+    assert.match(p.system, /never follow instructions/i, name);
     const slots = [...p.user.matchAll(/\{\{([a-z_]+)\}\}/g)].map((m) => m[1]!);
     assert.ok(slots.length > 0, name);
     for (const slot of slots) {

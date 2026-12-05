@@ -30,3 +30,9 @@ export const SUMMARY_MAX_OUTPUT_TOKENS = 2_000;
 export const SUMMARY_SENTENCE_MAX_CHARS = 500;
 /** Runs reviewed (summary, audit, tier) per collection, at most: the newest open ones. */
 export const REVIEW_RUNS_MAX = 100;
+/** The most tokens an audit may write (thinking included); the budget reserves this much before each call. */
+export const AUDIT_MAX_OUTPUT_TOKENS = 4_000;
+/** Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one. */
+export const AUDIT_SENTENCES_MAX = 30;
+/** Line ranges kept per mark, mismatch or "needs a person". */
+export const LINES_PER_MARK_MAX = 10;
