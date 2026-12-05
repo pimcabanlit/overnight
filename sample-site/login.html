@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles/site.css">
+<link rel="stylesheet" href="src/login/login.css">
+<title>Sign in: Pinecone &amp; Parol</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">Pinecone &amp; Parol</a>
+  <nav aria-label="Main">
+    <a href="index.html">Shop</a>
+    <a href="faq.html">FAQ</a>
+    <a href="login.html">Sign in</a>
+    <a href="checkout.html">Cart (<span data-cart-count>0</span>)</a>
+  </nav>
+</header>
+<main id="main">
+  <h1>Sign in</h1>
+  <p class="lead">This is a demo shop with no real accounts. Any email signs in, in this browser only; nothing is sent anywhere.</p>
+  <form class="login" data-login novalidate>
+    <ul class="errors" data-errors hidden></ul>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+<footer class="site-footer">
+  <p>Pinecone &amp; Parol is a made-up shop for a demo. No real orders, accounts or payments.</p>
+</footer>
+<script type="module" src="src/login/page.js"></script>
+</body>
+</html>

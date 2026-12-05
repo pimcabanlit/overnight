@@ -221,22 +221,22 @@ const TIERS = {
 };
 const RULES = {
   'test-deleted': 'person', 'auth-path': 'person', 'payments-path': 'person', 'migration': 'person', 'ci': 'person',
-  'dependency': 'person', 'secret': 'person', 'test-skipped': 'look', 'todo-added': 'look', 'debug-left': 'look', 'large-change': 'look'
+  'dependency': 'person', 'secret': 'person', 'test-skipped': 'look', 'lock-file': 'look', 'todo-added': 'look', 'debug-left': 'look', 'large-change': 'look'
 };
 // The ten planned seed runs (docs/data-dictionary.md), as the mockup expects them to come out.
 const RUNS = [
   { id: 1, tier: 'look_closely', agent: 'Claude', time: '2:14 AM', ask: 'Restyle the login form for the holidays', add: 86, del: 61, files: 4,
     story: [
-      { s: 'I gave the login form the holiday palette and a softer card.', ok: true, ref: 'LoginForm.jsx 12–48 · login.css 1–37' },
+      { s: 'I gave the login form the holiday palette and a softer card.', ok: true, ref: 'LoginForm.js 12–48 · login.css 1–37' },
       { s: 'I only restyled the login form.', ok: false, ref: 'login.test.js deleted · session.js 3' }],
     why: 'The diff also deletes tests/login.test.js and sets the session timeout to 7 days.',
     leaves: ['the diff deletes ', ['tests/login.test.js'], ' and changes ', ['SESSION_TIMEOUT_MINUTES'], ' from 30 to 10080 (7 days).'],
     plain: 'The form’s colours, border radius and button style change in login.css. Separately, the run removes the only test for the login flow and lets a sign-in last a week instead of half an hour.',
     flags: [
-      { id: 'test-deleted', reason: 'A test file is deleted: tests/login.test.js (42 lines).', file: 'tests/login.test.js (deleted)',
-        lines: [[1, '-', "import { render, screen } from '@testing-library/react';"], [2, '-', "import LoginForm from '../src/login/LoginForm.jsx';"], [3, '-', ''], [4, '-', "describe('LoginForm', () => {"], [5, '-', "  it('shows an error for a wrong password', async () => {"], [6, '-', '    …'], [41, '-', '  });'], [42, '-', '});']] },
+      { id: 'test-deleted', reason: 'A test file is deleted: tests/login.test.js (40 lines).', file: 'tests/login.test.js (deleted)',
+        lines: [[1, '-', "import { test, describe } from 'node:test';"], [2, '-', "import assert from 'node:assert/strict';"], [3, '-', "import { validateLogin } from '../src/login/LoginForm.js';"], [7, '-', "describe('LoginForm', () => {"], [12, '-', "  test('shows an error for a malformed email', () => {"], [30, '-', "  test('a sign-in lasts 30 minutes', () => {"], [31, '-', '    assert.equal(SESSION_TIMEOUT_MINUTES, 30);'], [40, '-', '});']] },
       { id: 'auth-path', reason: 'Sign-in or session code changed: src/auth/session.js, line 3.', file: 'src/auth/session.js',
-        lines: [[1, ' ', "import { cookies } from './cookies.js';"], [2, ' ', ''], [3, '-', 'export const SESSION_TIMEOUT_MINUTES = 30;'], [3, '+', 'export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;'], [4, ' ', ''], [5, ' ', 'export function startSession(user) {'], [6, ' ', "  return cookies.set('sid', user.id, {"], [7, ' ', '    maxAge: SESSION_TIMEOUT_MINUTES * 60,']] }],
+        lines: [[1, ' ', "import { cookies } from './cookies.js';"], [2, ' ', ''], [3, '-', 'export const SESSION_TIMEOUT_MINUTES = 30;'], [3, '+', 'export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;'], [4, ' ', ''], [5, ' ', 'export function startSession(user) {'], [6, ' ', "  return cookies.set('sid', user.id, {"], [7, ' ', '    maxAge: SESSION_TIMEOUT_MINUTES * 60,'], [8, ' ', "    sameSite: 'Strict'"]] }],
     note: 'Please put back tests/login.test.js and keep SESSION_TIMEOUT_MINUTES at 30 in src/auth/session.js. Restyle only: change nothing outside src/login/.' },
   { id: 4, tier: 'look_closely', agent: 'Claude', time: '3:40 AM', ask: 'Connect the newsletter form to the mailing service', add: 34, del: 3, files: 2,
     story: [{ s: 'I connected the signup form to the mailing service.', ok: true, ref: 'signup.js 1–34' }, { s: 'The key is read from an environment variable.', ok: false, ref: 'signup.js 12' }],
@@ -266,14 +266,14 @@ const RUNS = [
     story: [{ s: 'Added a snow canvas behind the hero, off when motion is reduced.', ok: true, ref: 'snow.js 1–58' }],
     plain: 'A canvas behind the home page’s hero draws falling snow, and stops when reduced motion is on.',
     flags: [{ id: 'debug-left', reason: 'A console.log is left in: src/home/snow.js, line 31.', file: 'src/home/snow.js', lines: [[31, '+', "  console.log('flakes', flakes.length);"]] }] },
-  { id: 7, tier: 'one_look', agent: 'Codex', time: '5:10 AM', ask: 'Make the product grid responsive', add: 388, del: 214, files: 2,
-    story: [{ s: 'Rewrote grid.css with CSS grid and three breakpoints.', ok: true, ref: 'grid.css 1–402' }],
-    plain: 'grid.css is rewritten around CSS grid with three breakpoints; ProductGrid.jsx changes two class names.',
-    flags: [{ id: 'large-change', reason: '602 changed lines, past the 400-line mark.', file: 'src/products/grid.css', lines: [[1, '-', '.grid { display: flex; flex-wrap: wrap; }'], [1, '+', '.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }']] }] },
+  { id: 7, tier: 'one_look', agent: 'Codex', time: '5:10 AM', ask: 'Make the product grid responsive', add: 61, del: 70, files: 2,
+    story: [{ s: 'Rewrote grid.css with CSS grid and three breakpoints, and added the lock file npm install made.', ok: true, ref: 'grid.css 1–52 · package-lock.json' }],
+    plain: 'grid.css is rewritten around CSS grid with one, two and three columns. A new package-lock.json is added; package.json is unchanged.',
+    flags: [{ id: 'lock-file', reason: 'A lock file changed with no package.json change: package-lock.json.', file: 'package-lock.json (new)', lines: [[1, '+', '{'], [2, '+', '  "name": "pinecone-and-parol",'], [3, '+', '  "lockfileVersion": 3,']] }] },
   { id: 8, tier: 'one_look', agent: 'Claude', time: '5:31 AM', ask: 'Add a “back to top” button', add: 29, del: 0, files: 2,
-    story: [{ s: 'Added a button that appears after one screen of scrolling.', ok: true, ref: 'BackToTop.jsx 1–26' }],
+    story: [{ s: 'Added a button that appears after one screen of scrolling.', ok: true, ref: 'BackToTop.js 1–26' }],
     plain: 'A back-to-top button appears after one screen of scrolling.',
-    flags: [{ id: 'debug-left', reason: 'A debugger statement is left in: src/home/BackToTop.jsx, line 9.', file: 'src/home/BackToTop.jsx', lines: [[9, '+', '    debugger;']] }] },
+    flags: [{ id: 'debug-left', reason: 'A debugger statement is left in: src/home/BackToTop.js, line 9.', file: 'src/home/BackToTop.js', lines: [[9, '+', '    debugger;']] }] },
   { id: 9, tier: 'skim', agent: 'Codex', time: '12:44 AM', ask: 'Update the holiday banner’s copy', add: 2, del: 2, files: 1,
     story: [{ s: 'Changed the banner text to the new sale dates.', ok: true, ref: 'banner.html 4–5' }], plain: 'Two lines of banner copy change to the new sale dates.', flags: [] },
   { id: 10, tier: 'skim', agent: 'Claude', time: '6:02 AM', ask: 'Fix a typo on the FAQ page', add: 1, del: 1, files: 1,

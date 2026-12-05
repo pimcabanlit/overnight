@@ -1,0 +1,112 @@
+/* The product grid. Built with flexbox, with a few hand-tuned widths. */
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -8px;
+  margin-right: -8px;
+}
+
+.grid::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0 8px 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.product h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.product-blurb {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.product-price {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.product-add {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* Small phones */
+@media (min-width: 360px) {
+  .product {
+    padding: 18px 20px;
+  }
+}
+
+/* Large phones: two across */
+@media (min-width: 520px) {
+  .product {
+    width: calc(50% - 16px);
+  }
+  .product h3 {
+    font-size: 17px;
+  }
+}
+
+/* Tablets: still two across, more room */
+@media (min-width: 720px) {
+  .grid {
+    margin-left: -10px;
+    margin-right: -10px;
+  }
+  .product {
+    width: calc(50% - 20px);
+    margin: 0 10px 20px;
+  }
+}
+
+/* Laptops: three across */
+@media (min-width: 900px) {
+  .product {
+    width: calc(33.333% - 20px);
+  }
+  .product h3 {
+    font-size: 18px;
+  }
+  .product-blurb {
+    font-size: 15px;
+  }
+}
+
+/* Wide screens: three across, wider gutters */
+@media (min-width: 1100px) {
+  .grid {
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+  .product {
+    width: calc(33.333% - 24px);
+    margin: 0 12px 24px;
+    padding: 22px;
+  }
+}
+
+/* The last row stays left-aligned */
+.grid .product:last-child {
+  margin-right: auto;
+}
