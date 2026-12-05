@@ -4,6 +4,7 @@ import GlobalStyles from "@mui/material/GlobalStyles";
 import { TopBar } from "./TopBar.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
 import { fonts, groundAt, tierTints, tokens } from "../tokens.ts";
+import { useDawnShare } from "../lib/dawn.tsx";
 
 const rootVars = Object.fromEntries([
   ...Object.entries(tokens).map(([name, value]) => [`--${name}`, value]),
@@ -11,10 +12,11 @@ const rootVars = Object.fromEntries([
 ]);
 
 /**
- * The dawn frame: the ground moves from graphite toward indigo as the morning is cleared. `cleared` is
- * the share of runs with a stored decision (look-and-feel.md, Rule 1); pages pass 0 until Phase 4.
+ * The dawn frame: the ground moves from graphite toward indigo as the morning is cleared: the share of
+ * runs with a stored decision, set by the morning and run pages (look-and-feel.md, Rule 1).
  */
-export function Frame({ cleared = 0, children }: { cleared?: number; children: ReactNode }) {
+export function Frame({ children }: { children: ReactNode }) {
+  const cleared = useDawnShare();
   const [howOpen, setHowOpen] = useState(false);
   return (
     <>

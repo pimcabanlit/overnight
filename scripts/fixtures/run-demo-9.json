@@ -1,0 +1,165 @@
+{
+  "card": {
+    "id": "1a4e46ec-f6e8-4938-b30b-4b229894d666",
+    "title": "Update the holiday banner's copy",
+    "state": "done",
+    "kind": "reviewed",
+    "tier": "skim",
+    "reasons": {
+      "reasons": [],
+      "raisedByAudit": null
+    },
+    "status": "open",
+    "createdAt": "2026-12-09T19:00:00.000Z",
+    "doneAt": "2026-12-09T19:20:00.000Z",
+    "site": "Pinecone & Parol",
+    "agent": "codex",
+    "model": null,
+    "previewUrl": "https://seed-9--pinecone-parol.example/",
+    "claim": [
+      {
+        "text": "Updated the holiday banner's copy.",
+        "verdict": "supported",
+        "lines": [
+          {
+            "end": 19,
+            "file": "index.html",
+            "side": "new",
+            "start": 19
+          }
+        ]
+      }
+    ],
+    "audit": {
+      "status": "ok",
+      "mismatch": null,
+      "needsPerson": null
+    },
+    "summary": {
+      "status": "ok",
+      "sentences": [
+        {
+          "text": "Changes index.html.",
+          "files": [
+            "index.html"
+          ]
+        }
+      ],
+      "untouched": ""
+    },
+    "flags": [],
+    "added": 1,
+    "removed": 1,
+    "files": 1,
+    "fullyRead": true,
+    "noChanges": false,
+    "sendBacks": 0,
+    "latestSessionId": "f57b8bb6-e9a0-4065-bb98-6332af9570d4"
+  },
+  "prompt": "Update the holiday banner's copy.",
+  "stamp": {
+    "audit": {
+      "callId": "4c37b8c2-80c2-4b75-84f3-1fd6aebcaf1f",
+      "status": "ok",
+      "promptVersion": "audit-1"
+    },
+    "writer": {
+      "model": "fake-writer",
+      "provider": "gemini"
+    },
+    "auditor": {
+      "model": "fake-auditor",
+      "provider": "anthropic"
+    },
+    "credits": 0.2692,
+    "session": {
+      "n": 1,
+      "id": "f57b8bb6-e9a0-4065-bb98-6332af9570d4",
+      "netlifySessionId": "s-9"
+    },
+    "summary": {
+      "callId": "85f97e7a-2308-4929-a520-8307a1eb4540",
+      "status": "ok",
+      "promptVersion": "summary-1"
+    },
+    "diffHash": "72b628ac3317b58439e78d74d027fade08307da16234b59b1202174a5f54442a",
+    "filesRead": [
+      "index.html"
+    ],
+    "fullyRead": true,
+    "notChecked": [
+      "Behaviour at run time: Overnight reads the diff, it never runs the code.",
+      "How the preview looks: open the preview to see it."
+    ],
+    "reviewedAt": "2026-12-05T23:09:59.492Z",
+    "filesLeftOut": [],
+    "filesNotSent": [],
+    "rulesVersion": "1"
+  },
+  "diff": {
+    "hash": "72b628ac3317b58439e78d74d027fade08307da16234b59b1202174a5f54442a",
+    "filesLeftOut": [],
+    "files": [
+      {
+        "path": "index.html",
+        "oldPath": null,
+        "status": "modified",
+        "sentToModels": true,
+        "hunks": [
+          {
+            "lines": [
+              {
+                "kind": " ",
+                "text": "    <a href=\"checkout.html\">Cart (<span data-cart-count>0</span>)</a>",
+                "oldNo": 19,
+                "newNo": 19
+              },
+              {
+                "kind": " ",
+                "text": "  </nav>",
+                "oldNo": 20,
+                "newNo": 20
+              },
+              {
+                "kind": " ",
+                "text": "</header>",
+                "oldNo": 21,
+                "newNo": 21
+              },
+              {
+                "kind": "-",
+                "text": "<p class=\"banner\">Holiday sale from December 1 to 15: free gift wrapping on orders over ₱1,500.</p>",
+                "oldNo": 22,
+                "newNo": null
+              },
+              {
+                "kind": "+",
+                "text": "<p class=\"banner\">Holiday sale from December 10 to 20: free gift wrapping on orders over ₱1,500.</p>",
+                "oldNo": null,
+                "newNo": 22
+              },
+              {
+                "kind": " ",
+                "text": "<main id=\"main\">",
+                "oldNo": 23,
+                "newNo": 23
+              },
+              {
+                "kind": " ",
+                "text": "  <section class=\"hero\">",
+                "oldNo": 24,
+                "newNo": 24
+              },
+              {
+                "kind": " ",
+                "text": "    <h1>Light up the season</h1>",
+                "oldNo": 25,
+                "newNo": 25
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

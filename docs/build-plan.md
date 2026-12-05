@@ -194,7 +194,8 @@ wait for a free run slot and Pim's go-ahead.
    collection a day, a retried call that does nothing, the `401` handover behind team login). It runs
    for real only once Pim sets `OVERNIGHT_NETLIFY_TOKEN`, `OVERNIGHT_INTERNAL_KEY` and `COLLECT_ON`, a
    migration adds the sample site's row, and `overnight-pim` is public (spike 5); the purge of the
-   `live` cache tag waits for the read routes (Phase 4).
+   `live` cache tag is still to build: the read routes (Phase 4, task 1) cache the live morning for 60
+   seconds, and `purgeCache` needs the `@netlify/cache` package, a new dependency waiting on Pim.
 4. **The scanner.** Deterministic rules, no AI, each a small tested function that returns flags with
    their file and lines: deleted or skipped tests, sensitive paths (set per site), new or changed
    dependencies, migrations, CI and workflow files, strings that look like secrets (redacted before
@@ -266,6 +267,15 @@ wait for a free run slot and Pim's go-ahead.
    and the preview link. A flag opens the diff at its lines.
    Done when: on the demo workspace, clicking the demo moment's flag lands on the deleted test's lines,
    and the page is checked at 375px and 1280px with reduced motion off and on.
+   Status (Dec 6): built (`netlify/lib/read.mts`, `netlify/functions/read.mts`, the morning and run
+   pages) and checked on the ten stand-in seed runs, collected and reviewed end to end into the demo
+   workspace (`test/read.test.mts`): 4 look closely, 4 one look, 2 skim, ranked; the demo moment's claim
+   struck with its lines; its `test-deleted` flag's lines are the deleted test's removed lines in the
+   run's diff; the states (still working, stopped, a run in error, a failed collection over the last
+   good morning, a quiet night). `scripts/check-pages.mjs` clicks the demo moment's flag on `/demo` and
+   checks the deleted test's lines are in view at 375px and 1280px, reduced motion off and on, from
+   fixtures written by that test. On the real demo workspace this waits for the seed runs (after Dec 7)
+   and the migration that stores them.
 2. **Every flag answered.** Each flag must be answered before a run can be approved: fixed by a
    send-back, or closed as "wrong", "intentional" or "doesn't matter", with an optional word. Each answer
    is a row, which is how Overnight measures noise.
