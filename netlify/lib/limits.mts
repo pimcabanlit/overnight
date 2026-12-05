@@ -38,3 +38,5 @@ export const AUDIT_SENTENCES_MAX = 30;
 export const LINES_PER_MARK_MAX = 10;
 /** Runs on one morning's page, at most: the newest open ones and those decided since the collection. */
 export const MORNING_RUNS_MAX = 100;
+/** The most tokens a drafted note may write (thinking included); the budget reserves this much before each call. */
+export const NOTE_MAX_OUTPUT_TOKENS = 1_500;

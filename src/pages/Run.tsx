@@ -1,5 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
-import Button from "@mui/material/Button";
+import { useMemo, useState } from "react";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
@@ -7,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { Kicker, Panel } from "../components/bits.tsx";
 import { FlagBox, type PersonAnswer } from "../components/FlagBox.tsx";
 import { DiffView } from "../components/DiffView.tsx";
+import { Decision } from "../components/Decision.tsx";
 import { Cross, lineText, Mono, StampPanel, Status, Tick, TIER_INFO, TierChip, Warn } from "../components/review.tsx";
 import { act, useJson, useMine, type MyAnswer, type LineRef, type RunDetail } from "../lib/api.ts";
 import { fonts, tierTints, tokens } from "../tokens.ts";
@@ -67,7 +67,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const canAct = mine.state === "ok" && mine.body.canAct;
-  const answered: Record<string, MyAnswer> = { ...Object.fromEntries((mine.state === "ok" ? mine.body.answers : []).map((a) => [a.flagId, a])), ...local };
+  const answered: Record<string, MyAnswer> = { ...Object.fromEntries((mine.state === "ok" ? (mine.body.answers ?? []) : []).map((a) => [a.flagId, a])), ...local };
   const unanswered = openFlags.filter((f) => !answered[f.id]);
   const answer = async (flagId: string, value: PersonAnswer, word: string) => {
     setBusy(true);
@@ -224,7 +224,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                   />
                 ))}
               </Box>
-              <Decision unanswered={unanswered.length} loading={mine.state === "loading"} />
+              <Decision workspace={workspace} card={card} mine={mine.state === "ok" ? mine.body : null} unanswered={unanswered.length} onChanged={() => setRefresh((n) => n + 1)} />
               {run.stamp ? <StampPanel stamp={run.stamp} sentHref={`/runs/${card.id}/sent?workspace=${workspace}`} /> : <Panel label="What this review read"><Typography variant="body2">Not reviewed yet.</Typography></Panel>}
             </Box>
           </Box>
@@ -235,20 +235,3 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
 }
 
 
-/**
- * The decision (look-and-feel.md, A run: The decision). Approve stays disabled, with the reason beside it,
- * until every flag is answered. Approve, archive and send back are built by Phase 4, task 3; until then
- * the button says so rather than pretending.
- */
-function Decision({ unanswered, loading }: { unanswered: number; loading: boolean }): ReactNode {
-  const reason = loading ? "Checking your answers…" : unanswered > 0 ? `Answer every flag before approving (${unanswered} open).` : "Every flag is answered. Approving arrives with the next update (Phase 4, task 3).";
-  return (
-    <Box component="section" aria-labelledby="decision" sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-      <Typography id="decision" component="h2" sx={h2}>The decision</Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
-        <Button variant="contained" disabled aria-describedby="approve-why">Approve</Button>
-        <Typography id="approve-why" variant="body2">{reason}</Typography>
-      </Box>
-    </Box>
-  );
-}

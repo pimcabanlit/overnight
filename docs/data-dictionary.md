@@ -28,7 +28,11 @@ task 4:** migration `20261205224706_review_stamp` adds `runs.review_stamp` and `
 task 1:** the limits gained `MORNING_RUNS_MAX`, the runs on one morning's page. **v0.9 (Dec 6), Phase 4, task 2:** answers
 are written by `POST /api/act`; a word is cleaned to one line (control characters out, spaces collapsed)
 before its length is checked; a flag a send-back cleared can't be answered (`409 flag_cleared`); the body
-checks gained `action` and `fixed` refused from a person.
+checks gained `action` and `fixed` refused from a person. **v1.0 (Dec 6), Phase 4, task 3:** decisions,
+send-backs, drafted notes and the reviewer's sign-in are written by `POST /api/act` and `POST
+/api/ai/note`; `decisions.actor_kind` can be `system` (the collector's `reopen`); `send_backs.state`
+`refused` holds the API's code and is not a round; the limits gained `NOTE_MAX_OUTPUT_TOKENS`; the
+validation rules gained the new actions, the note and the passphrase.
 
 ## Conventions
 
@@ -233,7 +237,7 @@ The audit trail.
 | --- | --- | --- |
 | `id` | `uuid` | |
 | `workspace_id`, `run_id`, `session_id` | | The approval covers that session only |
-| `actor_kind`, `actor_id` | `text` | As in `answers` |
+| `actor_kind`, `actor_id` | `text` | As in `answers`, or `system` and `collector` for a `reopen` |
 | `action` | `text` | `approve`, `archive`, `send_back`, `reopen` (a new session voided an approval), `answer_changed` |
 | `detail` | `jsonb` | The note for a send-back; the old and new answer for `answer_changed` |
 | `created_at` | `timestamptz` | |
@@ -334,6 +338,7 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `SUMMARY_MAX_OUTPUT_TOKENS` | 2,000 | A summary's answer, thinking included; the budget reserves this much before the call |
 | `SUMMARY_SENTENCE_MAX_CHARS` | 500 | One sentence of a summary, or its "what it didn't touch" |
 | `AUDIT_MAX_OUTPUT_TOKENS` | 4,000 | An audit's answer, thinking included; the budget reserves this much before the call |
+| `NOTE_MAX_OUTPUT_TOKENS` | 1,500 | A drafted note's answer, thinking included; the budget reserves this much before the call |
 | `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
 | `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
 | `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
@@ -403,10 +408,14 @@ writes nothing.
 | --- | --- |
 | A run, flag or session ID in a path or body | A UUID that exists in the workspace named; otherwise `404` |
 | `workspace` | `demo` or `live` |
-| `action` | `answer` (task 2; the decisions and send-backs join it in task 3) |
+| `action` | `answer`, `approve`, `archive`, `send_back`, `sign_in`, `sign_out`; the last two in `live` only (`400 live_only`) |
+| `runId` | For `approve`, `archive` and `send_back`, and the note route: a UUID (`400 bad_run_id`), then a run of the workspace named (`404`) |
+| `passphrase` | For `sign_in`: a string of 1 to `PASSPHRASE_MAX_CHARS` (200), compared in constant time; five wrong tries in 10 minutes lock sign-in for 10 (`usage_counters` key `login:fail:<window>`) |
 | `answer` | `wrong`, `intentional` or `doesnt_matter`; `fixed` is refused (`400 fixed_by_send_back_only`): only a send-back's checks set it |
 | `word` | Optional string, trimmed, at most `ANSWER_WORD_MAX` |
-| A note to send back | A string, 1 to `NOTE_MAX_CHARS`, after trimming |
+| A note to send back | A string, 1 to `NOTE_MAX_CHARS`, after control characters (line breaks kept) are removed and it is trimmed (`400 bad_note`) |
+| A send-back | Then, in order: the run is `done` and reviewed (`409 not_done`), fewer than `SENDBACKS_PER_RUN_MAX` rounds (`409 rounds_used`), a flag left to send (`409 nothing_to_send`); in the demo a recording left to play (`409 no_recording`); in `live`, `SENDBACKS_ON` (`409 sendbacks_off`), today's cap (`429 daily_cap`, `usage_counters` key `sendback:live`), then the API's own refusals with their codes (`busy` and `no_follow_up` `409`, `slots_full`, `credits` and `rate_limited` `429`) |
+| A drafted note | `CAP_NOTES_PER_VISITOR_PER_DAY` per person (`usage_counters` key `note:<kind>:<id>`), counted only for a call the cache didn't answer |
 | An action in `live` | A valid `overnight_reviewer` session; otherwise `401` |
 | `Content-Type` | `application/json`, body at most 8 KB |
 

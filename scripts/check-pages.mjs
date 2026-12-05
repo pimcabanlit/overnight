@@ -27,12 +27,28 @@ const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-
 async function api(url, res, req) {
   const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   const workspace = url.searchParams.get("workspace") ?? "demo";
-  // A visitor's own answers: none yet in the demo; read-only in the live workspace. An answer is echoed back.
-  if (url.pathname === "/api/mine") return json(200, { canAct: workspace === "demo", answers: [], open: null });
-  if (url.pathname === "/api/act" && req.method === "POST") {
+  // A visitor's own rows: none yet in the demo; read-only in the live workspace (not signed in). Actions are echoed back.
+  if (url.pathname === "/api/mine") return json(200, { canAct: workspace === "demo", answers: [], open: null, decisions: [], sendBacks: [] });
+  if ((url.pathname === "/api/act" || url.pathname === "/api/ai/note") && req.method === "POST") {
     let text = "";
     for await (const chunk of req) text += chunk;
     const b = JSON.parse(text);
+    const run = runDemo[b.runId];
+    if (url.pathname === "/api/ai/note") {
+      if (!run) return json(404, { error: "not_found", message: "That run doesn't exist here." });
+      const flags = run.card.flags;
+      const ref = (f) => (f.lines ? `${f.file} ${f.lines.start === f.lines.end ? `line ${f.lines.start}` : `lines ${f.lines.start}-${f.lines.end}`}${f.lines.side === "old" ? " (removed)" : ""}` : f.file);
+      const note = `Before this change can be approved, please fix the following, everywhere it occurs.\n\n${flags.map((f, i) => `${i + 1}. Fix every ${f.ruleId} finding. (${ref(f)})`).join("\n")}`;
+      return json(200, { note: { text: note, source: "rules", why: "off", flagIds: flags.map((f) => f.id), classes: flags.map((f) => ({ ruleId: f.ruleId, refs: [f.lines] })), round: 1 } });
+    }
+    if (b.action === "approve" || b.action === "archive") {
+      if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
+      return json(200, { decision: { id: "d1", runId: b.runId, sessionId: run.card.latestSessionId, action: b.action, createdAt: new Date().toISOString(), detail: null } });
+    }
+    if (b.action === "send_back") {
+      if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
+      return json(200, { sendBack: { id: "s1", round: 1, state: "replayed", flagIds: run.card.flags.map((f) => f.id), played: { n: 2, claim: "Put back the login test and the 30-minute timeout.", added: 41, removed: 1, files: 2 } } });
+    }
     const flag = Object.values(runDemo).flatMap((r) => r.card.flags).find((f) => f.id === b.flagId);
     if (!flag) return json(404, { error: "not_found", message: "That flag doesn't exist here." });
     return json(200, { answer: { flagId: b.flagId, ruleId: flag.ruleId, answer: b.answer, word: b.word ?? null, createdAt: new Date().toISOString() }, open: [] });
@@ -113,9 +129,34 @@ for (const width of [375, 1280]) {
     await page.getByText("Answer every flag before approving (1 open).").waitFor();
     await page.getByLabel("A word with your answer (optional)").last().fill("on purpose");
     await page.getByRole("group", { name: "Answer the auth-path flag" }).getByRole("button", { name: "Intentional" }).click();
-    await page.getByText(/Every flag is answered/).waitFor();
+    await page.getByText(/Overnight never merges or publishes\. Approving records your decision\./).waitFor();
     if ((await page.getByRole("group", { name: "Answer the auth-path flag" }).getByRole("button", { name: "Intentional" }).getAttribute("aria-pressed")) !== "true") problems.push(`answers at ${width}: the answer isn't pressed`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `answered-${width}.png`), fullPage: true });
+    // Done when (Phase 4, task 3): once every flag is answered, Approve records the decision.
+    if (await approve.isDisabled()) problems.push(`approve at ${width}: still disabled with every flag answered`);
+    await approve.click();
+    await page.getByText("Approved.", { exact: true }).waitFor();
+    // Send back: the drafted note cites its lines, is the person's to edit, and the demo plays the recording.
+    current = "send-back";
+    await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Send back with a note" }).click();
+    const noteBox = page.getByLabel("The note to the agent");
+    await noteBox.waitFor();
+    if (!/tests\/login\.test\.js lines 1-40 \(removed\)/.test(await noteBox.inputValue())) problems.push(`send-back at ${width}: the note doesn't cite the deleted test's lines`);
+    await noteBox.fill((await noteBox.inputValue()) + "\nThanks.");
+    if (!(await page.getByText(/In the demo this plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-note-${width}.png`), fullPage: true });
+    await page.getByRole("button", { name: /^Send back to / }).click();
+    try {
+      await page.getByText("Recorded replay").waitFor({ timeout: 8000 });
+    } catch {
+      problems.push(`send-back at ${width} ${reducedMotion}: no replay shown; the section reads: ${(await page.locator("section[aria-labelledby=decision]").textContent())?.slice(0, 400)}`);
+    }
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-played-${width}.png`), fullPage: true });
+    // The live workspace is read-only until the reviewer signs in.
+    current = "sign-in";
+    await page.goto(base + "/live", { waitUntil: "networkidle" });
+    await page.getByLabel("Passphrase").waitFor();
     // The tier buttons filter, and say so.
     await page.goto(base + "/demo", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /^2\s*Skim/ }).click();
@@ -134,4 +175,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, the tier filter and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

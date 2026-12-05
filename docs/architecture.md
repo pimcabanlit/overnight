@@ -112,9 +112,9 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | Collector | `netlify/lib/collector.mts`, `netlify/lib/collect-handlers.mts` | Opens, claims and runs a collection; the two functions' logic with their environment passed in, so tests run it |
 | Diff | `netlify/lib/diff.mts` | Parses, sanitizes, redacts, trims and hashes a diff |
 | Read routes | `netlify/functions/read.mts`, `netlify/functions/sent.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN. `read.mts` is built (Phase 4, task 1): `GET /api/morning?workspace=` (the latest collection and the last good one, what the morning read, the count by tier, cleared out of total, and the cards ranked by tier: the agent, the site, the claim with the audit's marks, the mismatch, the flags with their lines, the summary, the line counts and the preview) and `GET /api/runs/:id?workspace=` (one card, the task, the review stamp, and the latest session's diff parsed into files and lines, so a flag or an audit mark opens it at its lines), logic in `netlify/lib/read.mts`. A morning is the open runs plus those decided since the latest collection opened, at most `MORNING_RUNS_MAX`. No response depends on a cookie, so both are cached like `sent.mts` (demo `public, durable, s-maxage=3600`, tag `demo`; live 60 seconds, tag `live`); a visitor's own answers and decisions come from their own uncached request (Phase 4, tasks 2 and 3). `sent.mts` is built (Phase 3, task 4): `GET /api/runs/:id/sent?workspace=` (a run's calls, oldest first, with exactly what each sent, and its review stamp) and `GET /api/sent?workspace=` (the workspace's latest 100 calls, without their text), logic in `netlify/lib/sent.mts`; a run outside the workspace named is `404`; the demo is cached with `public, durable, s-maxage=3600` and the tag `demo`, the live workspace for 60 seconds with the tag `live` |
-| `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited. Answers are built (Phase 4, task 2; logic in `netlify/lib/act.mts`, who is acting in `netlify/lib/actors.mts`): `{ workspace, action: "answer", flagId, answer, word? }`, checked field by field before anything is written; the visitor cookie is set only with a stored answer; the live workspace needs a live `overnight_reviewer` session (sign-in itself arrives with task 3) |
-| `mine` | `netlify/functions/mine.mts` | `GET /api/mine?workspace=&run=`: the acting person's own answers on a run and its flags still to answer, `private, no-store`. A demo visitor with no cookie gets an empty answer without waking the database; in the live workspace, the reviewer's answers, readable by everyone, and whether this request is the reviewer's |
-| `ai` | `netlify/functions/ai.mts` | `POST` a drafted note (and "Try your own diff", if built). Rate limited, inside the budget |
+| `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited. Answers are built (Phase 4, task 2; logic in `netlify/lib/act.mts`, who is acting in `netlify/lib/actors.mts`): `{ workspace, action: "answer", flagId, answer, word? }`, checked field by field before anything is written; the visitor cookie is set only with a stored answer; the live workspace needs a live `overnight_reviewer` session. Task 3 adds `approve` and `archive` (`{ runId }`, `netlify/lib/decide.mts`), `send_back` (`{ runId, note }`, `netlify/lib/sendback.mts`), and `sign_in` (`{ passphrase }`) and `sign_out` in the live workspace (`netlify/lib/reviewer.mts`) |
+| `mine` | `netlify/functions/mine.mts` | `GET /api/mine?workspace=&run=`: the acting person's own answers, decisions and send-backs on a run and its flags still to answer (with no `run`, their decisions in the workspace, from which the demo morning counts what this visitor cleared), `private, no-store`. To the signed-in reviewer it also says whether real send-backs are on and how many are left today. A demo visitor with no cookie gets an empty answer without waking the database; in the live workspace, the reviewer's answers, readable by everyone, and whether this request is the reviewer's |
+| `ai` | `netlify/functions/ai.mts` | `POST /api/ai/note` with `{ workspace, runId }`: the drafted note for this person's next send-back (`netlify/lib/note.mts`, `netlify/lib/ai.mts`). Rate limited (10 a minute), inside the budget and the per-person cap; past either, or with no gateway, the note is drafted from the rules alone at no cost (and "Try your own diff", if built) |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |
 | Gateway module | `netlify/lib/gateway.mts` | Every AI Gateway call: the SDKs, the models from settings, timeouts, the budget, the `gateway_calls` row |
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
@@ -276,6 +276,23 @@ clean audit of part of a diff never makes the run skim. The morning ranks runs b
     the day's cap (`CAP_SENDBACKS_PER_DAY`) and claims a slot in `usage_counters`, then calls
     `createAgentRunnerSession` with the note as the prompt. The session is collected and reviewed like
     any other, by the next collection or by "Check now" on the run (a read, rate limited).
+- **The note.** The flags a send-back is for are those the run has reached that are not cleared, not
+  answered by this person and not in their earlier send-backs on the run, grouped by rule into classes
+  (needs a person first, then in the scanner's order). The model is shown each class's rule, reason and
+  places, never a file it may not see (excluded paths and lock files are named only as a count), the
+  audit's unsupported claim sentences, the site's notes and this person's earlier notes; it answers one
+  item per class, and the app adds every class's file and line references itself. A refused send-back
+  sent nothing, so its flags stay open for the next note.
+- **The collector and send-backs.** It re-reads every run with a `started` send-back (as well as runs
+  still working), so a follow-up session on a run created before the window is found; the send-back
+  becomes `done` when its session arrives. A new session on an approved run makes it the latest, sets
+  the run back to `open` and writes a `reopen` decision by the collector (`actor_kind` `system`). In a
+  workspace that replays send-backs (the demo), a session found on a stored run is kept as the run's
+  recording (`sessions.recorded`) and is never the run's latest, so it plays on a click and its flags
+  don't count toward the run's tier until then.
+- A live send-back claims its slot of `CAP_SENDBACKS_PER_DAY` before the call; an API refusal gives it
+  back (a timeout or a lost connection keeps it, since the session may have started) and is stored as a
+  `refused` send-back with its code, shown in plain words. Only a `started` one counts as a round.
 - **Convergence.** A send-back's session is reviewed on its own diff. Its flags clear only when three
   checks pass: every flag it was sent for is gone from the code, no new flag is raised, and no file
   outside those flags' files changed. Otherwise the card stays open with what failed. After the third

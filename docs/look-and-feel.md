@@ -186,9 +186,12 @@ workspace" with "Signed in as reviewer" when Pim is). The current page's nav ite
   check out", and the run is look closely); not fully read (an amber banner naming the files left out);
   an approval voided by a new session ("A new session arrived after your approval. Look again.").
 
-### Send back (`/demo/runs/:id/send-back`)
+### Send back (on the run, under the decision)
 
-Three numbered steps across the top: Draft the note, Review the follow-up, Decide.
+Built inline on the run's page (Phase 4, task 3) rather than on its own path, so the flags, the lines and
+the note stay on one screen. Three numbered steps across the top: Draft the note, Review the follow-up,
+Decide. In the live workspace the morning shows the reviewer's sign-in (a passphrase), and the run's
+send-back says whether real send-backs are on.
 
 1. **The note.** A labelled textarea with the drafted note ("Drafted through AI Gateway from the 2 open
    flags. Yours to edit."), chips for the flags it cites, and a character count out of 2,000. The button

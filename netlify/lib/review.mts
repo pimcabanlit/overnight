@@ -2,7 +2,7 @@
 // session, the summary and the audit, then the tier (netlify/lib/tiers.mts), stored with its reasons. The caches make a repeat free,
 // so the same step picks up runs a spent budget left unexplained yesterday. Bounded: at most
 // REVIEW_RUNS_MAX runs per collection, and every gateway call is inside the day's budget.
-import { and, desc, eq, inArray, isNull, sum } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lte, sum } from "drizzle-orm";
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
 import { REVIEW_RUNS_MAX } from "./limits.mts";
@@ -67,7 +67,14 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
   }
 
   const cover = row?.diff ? coverage(row.diff) : null;
-  const open = await db.select().from(flags).where(and(eq(flags.runId, run.id), isNull(flags.clearedBy)));
+  // The flags the run has reached: a demo run's recorded send-back is played on a click, not reached.
+  const open = (
+    await db
+      .select({ flag: flags })
+      .from(flags)
+      .innerJoin(sessions, eq(sessions.id, flags.sessionId))
+      .where(and(eq(flags.runId, run.id), isNull(flags.clearedBy), lte(sessions.n, row?.session.n ?? 0)))
+  ).map((r) => r.flag);
   const result = computeTier({
     runState: run.state,
     flags: open,

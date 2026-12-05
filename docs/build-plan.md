@@ -299,6 +299,20 @@ wait for a free run slot and Pim's go-ahead.
    Done when: tests against the fakes show two visitors' decisions kept apart, an approval voided by a
    new session, a drafted note that cites its lines and repeats nothing, and a send-back refused by
    `409 active_session_exists`, by the daily cap and by `429`, each with a plain message.
+   Status (Dec 6): built and tested against the fakes (`test/decide.test.mts`): approve and archive
+   (`netlify/lib/decide.mts`; approve behind the gate of task 2), each a decision with who, what, when and
+   the session; two visitors' decisions kept apart and a demo decision never changing the run; an
+   approval voided by a new session (the collector reopens a live run with a `reopen` decision; a
+   visitor's approval of an older session stops counting); the drafted note (`prompts/note.md`,
+   `netlify/lib/note.mts`, `POST /api/ai/note`) citing its lines, cached, inside a per-person cap,
+   drafted from the rules with no gateway, never naming an excluded or lock file to the model, and
+   repeating nothing already sent; the send-back (`netlify/lib/sendback.mts`): the demo plays the
+   recording with no API call, the live one is refused by `409 active_session_exists`, `429`
+   (`concurrency_limit_reached` and a bare one), the daily cap and `SENDBACKS_ON`, each with its plain
+   message, and a fourth round is refused; the reviewer's passphrase sign-in with its lockout. The page
+   check approves once every flag is answered, drafts the note, edits it and plays the recording. To
+   verify after Dec 7: a measured note call through AI Gateway (credits, Pim's go-ahead), the demo's
+   real recorded send-back, and one real live send-back with `SENDBACKS_ON` (credits and a run slot).
 4. **Review that converges.** After a send-back, only the new session's diff is reviewed. A send-back's
    flags clear only when its session passes three checks: it fixes what it was sent back for, it raises
    no new flag, and nothing else changed. After three send-backs on one run, Overnight stops offering a
