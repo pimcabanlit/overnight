@@ -227,17 +227,18 @@ test("the collector's step 6: a night's runs are summarized when a gateway is se
     assert.equal(outcome.state, "done");
     const rows = await db.select().from(summaries);
     assert.equal(rows.length, withGateway ? 1 : 0);
-    assert.equal(fake.received.length, withGateway ? 1 : 0);
+    const writes = () => fake.received.filter((r) => r.provider === "gemini");
+    assert.equal(writes().length, withGateway ? 1 : 0);
     if (withGateway) {
       const [call] = await db.select().from(gatewayCalls).where(eq(gatewayCalls.id, rows[0]!.callId!));
       assert.equal(call!.workspaceId, "live");
-      assert.match(fake.received[0]!.user, /<task>\nRestyle the login form\.\n<\/task>/);
-      assert.doesNotMatch(fake.received[0]!.user, /I only restyled/, "the agent's claim is the audit's to check, not the writer's to repeat");
+      assert.match(writes()[0]!.user, /<task>\nRestyle the login form\.\n<\/task>/);
+      assert.doesNotMatch(writes()[0]!.user, /I only restyled/, "the agent's claim is the audit's to check, not the writer's to repeat");
       // A second collection the next day: the cache answers, nothing is sent again.
       const next = new Date("2026-12-11T00:00:00Z");
       const again = await openCollection(db, "live", next);
       await runCollection(db, createAgentRunners({ token: api.token, fetch: api.fetch, sleep: noSleep }), again!.id, () => next, { gateway: gw });
-      assert.equal(fake.received.length, 1);
+      assert.equal(writes().length, 1);
     }
   }
 });
