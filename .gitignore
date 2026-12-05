@@ -8,3 +8,7 @@
 
 # Personal Claude Code settings (machine-specific permissions, tokens)
 .claude/settings.local.json
+
+# Dependencies and build output
+node_modules/
+dist/

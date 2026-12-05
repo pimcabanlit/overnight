@@ -1,0 +1,7 @@
+# Check text out with LF everywhere, whatever core.autocrlf says (a Windows
+# checkout with CRLF broke tests in Unwrap).
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.webp binary
