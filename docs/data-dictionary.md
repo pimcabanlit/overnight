@@ -25,7 +25,10 @@ built: its marks' shape is exact, a mark or finding whose lines don't check make
 (retried, then `unavailable`) rather than being dropped, and the limits gained the audit's output,
 sentence and line caps. **v0.6 (Dec 6), Phase 3, task 3:** `runs.tier_reasons` has its exact shape. **v0.7 (Dec 6), Phase 3,
 task 4:** migration `20261205224706_review_stamp` adds `runs.review_stamp` and `sessions.rules_version`. **v0.8 (Dec 6), Phase 4,
-task 1:** the limits gained `MORNING_RUNS_MAX`, the runs on one morning's page.
+task 1:** the limits gained `MORNING_RUNS_MAX`, the runs on one morning's page. **v0.9 (Dec 6), Phase 4, task 2:** answers
+are written by `POST /api/act`; a word is cleaned to one line (control characters out, spaces collapsed)
+before its length is checked; a flag a send-back cleared can't be answered (`409 flag_cleared`); the body
+checks gained `action` and `fixed` refused from a person.
 
 ## Conventions
 
@@ -400,7 +403,8 @@ writes nothing.
 | --- | --- |
 | A run, flag or session ID in a path or body | A UUID that exists in the workspace named; otherwise `404` |
 | `workspace` | `demo` or `live` |
-| `answer` | One of the four answers |
+| `action` | `answer` (task 2; the decisions and send-backs join it in task 3) |
+| `answer` | `wrong`, `intentional` or `doesnt_matter`; `fixed` is refused (`400 fixed_by_send_back_only`): only a send-back's checks set it |
 | `word` | Optional string, trimmed, at most `ANSWER_WORD_MAX` |
 | A note to send back | A string, 1 to `NOTE_MAX_CHARS`, after trimming |
 | An action in `live` | A valid `overnight_reviewer` session; otherwise `401` |
