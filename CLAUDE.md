@@ -10,7 +10,7 @@ The docs in `docs/` are the source of truth, and code follows them. If code and 
 
 - `docs/netlify-setup.md`: the Netlify setup as it is, how to set it up again, what was verified, lessons learned, observed cost, follow-ups. No secrets. **Exists.**
 - `docs/concept.md`: the problem, what Overnight does, the principles, the parts, positioning. To write.
-- `docs/build-plan.md`: decisions made and still open, phases with a "Done when" test for each task, stretch goals, risks, the judge's walkthrough, the submission checklist and the spike log. To write.
+- `docs/build-plan.md`: decisions made and still open, phases with a "Done when" test for each task, the budget, stretch goals, risks, the judge's walkthrough, the submission checklist and the spike log. **Exists.**
 - `docs/architecture.md`: how one morning's review flows, the collector, the scanner, the AI Gateway calls (summary, audit, send-back note), caps, privacy, deployment, the cost plan. To write.
 - `docs/data-dictionary.md`: the data contract: every table, column and migration, every setting, every rule the scanner applies and every limit. To write.
 - `docs/requirements-map.md`: every Netlify Unwrapped rule and judging criterion against what is built. To write.
@@ -86,7 +86,7 @@ Pim's standing instructions (Dec 5):
 
 ## Order of work
 
-`docs/build-plan.md` (once written) is the order of work: decisions made and still open, phases by day with a "Done when" test for each task, risks and fallbacks, the judge's walkthrough, the submission checklist and the spike log. Update a task's status there in the same PR that finishes it, and record each spike's answer in its log.
+`docs/build-plan.md` is the order of work: decisions made and still open, phases by day with a "Done when" test for each task, risks and fallbacks, the judge's walkthrough, the submission checklist and the spike log. Update a task's status there in the same PR that finishes it, and record each spike's answer in its log.
 
 ## Pull requests and review
 

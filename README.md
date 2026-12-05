@@ -6,6 +6,7 @@ Morning review of what AI coding agents did overnight: rules flag the risky line
 
 | Doc | What it holds |
 |---|---|
+| [docs/build-plan.md](docs/build-plan.md) | The order of work: decisions, phases with "Done when" tests, the budget, risks, the judge's walkthrough, the submission checklist, the spike log |
 | [docs/netlify-setup.md](docs/netlify-setup.md) | The Netlify setup as it is, how to set it up again, lessons learned, follow-ups |
 
 The concept, build plan, architecture, data dictionary, requirements map and look and feel follow in `docs/` (listed in `CLAUDE.md`).
