@@ -11,13 +11,21 @@ first migration (Phase 2, task 1) turns the tables below into Drizzle's schema; 
 this page changes in the same PR. Values marked "spike" are set by the spike named. **v0.2 (Dec 5),
 Phase 1, task 3:** the sample shop's files exist in `sample-site/`, so the seed runs' file names follow it
 (plain `.js`, no build step), and run 7's planted risk is a lock file, because the shop's grid CSS is too
-small for a rewrite to pass `LARGE_CHANGE`. The prompts are in [seed-runs.md](seed-runs.md).
+small for a rewrite to pass `LARGE_CHANGE`. The prompts are in [seed-runs.md](seed-runs.md). **v0.3 (Dec 5),
+Phase 2:** the first migration (`20261205130557_initial_schema`, made by `npm run db:generate` from
+`netlify/lib/schema.mts`) creates every table below except the stretch `eval_scores`, and
+`20261205130600_seed_workspaces` adds the two workspaces. Where the code had to be more exact than v0.2,
+this page now says so: a flag about a whole file or the whole diff has no lines, collections can fail on
+the handover, and the limits gained the download cap, the title cap, the API's paging and timeout and the
+flags per diff.
 
 ## Conventions
 
 - **Database.** Netlify Database (Postgres) through Drizzle (`drizzle-orm@beta`,
   `drizzle-orm/netlify-db`), schema in `netlify/lib/schema.mts`, migrations in
-  `netlify/database/migrations`, each made with `netlify database migrations new -d "<purpose>"`. An
+  `netlify/database/migrations`, each in its own `<timestamp>_<slug>/migration.sql` folder: a schema
+  change made by `npm run db:generate` (`drizzle-kit generate`, which writes no database), a data change
+  with `netlify database migrations new -d "<purpose>"`, so each sorts after every applied one. An
   applied migration is never edited, renamed or deleted. A column is dropped or renamed only in three
   steps (add, move the code, then drop in a later deploy).
 - **IDs.** Overnight's own IDs are `uuid` from `gen_random_uuid()`. Netlify's IDs (sites, accounts, runs,
@@ -74,7 +82,7 @@ The sites a workspace watches.
 | `day` | `date` | Unique with `workspace_id`: one collection a day |
 | `from`, `to` | `timestamptz` | The window asked of the API |
 | `state` | `text` | `queued`, `running`, `done`, `failed` |
-| `error_code` | `text` | One of the module's codes (architecture.md), or null |
+| `error_code` | `text` | One of the module's codes (architecture.md), `handover_unauthorized` (the background function answered `401`: team login, spike 5), `handover_failed`, `internal` (an error that isn't the API's), or null |
 | `runs_seen`, `runs_new`, `sessions_new` | `integer` | |
 | `started_at`, `finished_at` | `timestamptz` | |
 
@@ -110,8 +118,8 @@ The sites a workspace watches.
 | `state` | `text` | As the API gives it |
 | `credits` | `numeric` | From `usage`, when given |
 | `deploy_url` | `text` | |
-| `diff_id` | `uuid` → `diffs` | The run's diff for session 1, the session's own `result_diff` after (spike 1) |
-| `is_send_back` | `boolean` | |
+| `diff_id` | `uuid` → `diffs` | The diff this session is reviewed on. When a run is first collected: the run's whole diff, on its latest session (earlier sessions have none). A session collected later (a send-back): its own `result_diff` (spike 1 confirms it holds only that session's changes), or the run's whole diff when the API gives none, so a session is never reviewed on less than it changed |
+| `is_send_back` | `boolean` | True for every session after the first |
 | `recorded` | `boolean` | `true` for the demo's recorded send-back |
 
 ### `diffs`
@@ -120,10 +128,10 @@ The sites a workspace watches.
 | --- | --- | --- |
 | `id` | `uuid` | |
 | `hash` | `text` | SHA-256 of `text`; unique |
-| `text` | `text` | Redacted and trimmed to `DIFF_MAX_BYTES` |
-| `bytes_received` | `integer` | Before trimming |
+| `text` | `text` | Redacted and trimmed to `DIFF_MAX_BYTES` on a file boundary, lock files kept last; an empty string for a run with no changes |
+| `bytes_received` | `integer` | Before trimming (at most `DIFF_DOWNLOAD_MAX_BYTES`, where the download stops) |
 | `files` | `jsonb` | Every file in the diff: path, lines added and removed, `sentToModels` (false for excluded and lock files), `read` (false past the cap) |
-| `fully_read` | `boolean` | False when any file was cut; the run is stamped "not fully read" |
+| `fully_read` | `boolean` | False when any file was left out or the download stopped at its cap; the run is stamped "not fully read". The scanner still reads every file it received |
 
 ### `flags`
 
@@ -134,8 +142,8 @@ The sites a workspace watches.
 | `rule_id` | `text` | Scanner rules below |
 | `rules_version` | `text` | `RULES_VERSION` when raised |
 | `severity` | `text` | `person` (always a person) or `look` |
-| `file` | `text` | |
-| `line_start`, `line_end` | `integer` | New-side lines; old-side for a deletion, with `side` |
+| `file` | `text` | `*` for a flag about the whole diff (`large-change`) |
+| `line_start`, `line_end` | `integer` | The span of the changed lines the rule matched: new-side lines, or old-side for a deletion, with `side`. Null only for a flag about a whole file or the whole diff (`lock-file`, `large-change`, a binary file on a sensitive path) |
 | `side` | `text` | `new` or `old` |
 | `reason` | `text` | Plain words, written by the rule, never by a model |
 | `cleared_by` | `uuid` → `send_backs` | Set when a send-back's checks pass |
@@ -293,6 +301,11 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | Limit | Value | Why |
 | --- | --- | --- |
 | `DIFF_MAX_BYTES` | 100 KB (spike 1 checks the seeded sizes) | Keeps a summary and an audit well under the gateway's 200k-token input and the budget |
+| `DIFF_DOWNLOAD_MAX_BYTES` | 5 MB | The most of a diff the collector downloads; past it the run is "not fully read" and the cut file is never stored |
+| `TITLE_MAX_CHARS` | 200 | A run's title |
+| `FLAGS_PER_DIFF_MAX` | 200 | Flags stored per diff, those that need a person first |
+| `API_TIMEOUT_MS` | 20,000 | Each Agent Runners call |
+| `API_PAGE_SIZE`, `API_MAX_PAGES` | 100 a page, 10 pages | Runs or sessions read per list call |
 | `PROMPT_MAX_CHARS` | 4,000 | The task the agent was given, as context |
 | `CLAIM_MAX_CHARS` | 4,000 | The agent's own summary |
 | `NOTE_MAX_CHARS` | 2,000 | A send-back note, drafted or edited |
@@ -300,8 +313,8 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `RULES_FILE_MAX_BYTES` | 16 KB | A site's rules file; each list at most 50 entries of 200 characters |
 | `SENDBACKS_PER_RUN_MAX` | 3 | Then "step back and rethink" |
 | `MODEL_TIMEOUT_MS` | 50,000 | Below a synchronous function's 60 seconds |
-| `API_RETRIES` | 3 reads, at 1, 2 and 4 seconds | Agent Runners reads; starts are never retried |
-| `LARGE_CHANGE` | 400 changed lines or 15 files | The `large-change` rule |
+| `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |
+| `LARGE_CHANGE` | More than 400 changed lines or more than 15 files | The `large-change` rule |
 | Rate limit on `ai` | 10 requests a minute per IP | Code-based rule, one of the two Personal allows |
 | Rate limit on `act` | 30 requests a minute per IP | The other rule |
 | Reviewer sign-in | 5 failures in 10 minutes locks it for 10 | `usage_counters` |
@@ -312,6 +325,14 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 them is High tier and needs a measured run over the seed runs (REVIEW.md). `person` makes the run
 **look closely**; `look` makes it at least **one look**.
 
+How they read a diff (Phase 2): the diff is parsed once into files and hunks; secrets are redacted first,
+so the `secret` rule finds `[redacted: secret]` on added lines and never sees the value. A **test file**
+is under a `test/`, `tests/`, `__tests__/` or `spec/` folder, or named `*.test.*` or `*.spec.*`. Rules
+that say "each hunk" or "the line" flag the span of the matched changed lines in each hunk, one flag per
+hunk. The `dependency` rule reads the section from the hunk's own lines (a top-level key); a change whose
+section the hunk doesn't show is flagged too. `test-deleted` counts test cases removed against test
+cases added (a `.skip` counts as added, so a skipped test is `test-skipped`'s alone).
+
 | Rule | Severity | Raised when | Lines |
 | --- | --- | --- | --- |
 | `test-deleted` | person | A test file is deleted, or a test case (`it(`, `test(`, `describe(`) is removed without one added in the same file | The removed lines |
@@ -319,14 +340,14 @@ them is High tier and needs a measured run over the seed runs (REVIEW.md). `pers
 | `auth-path` | person | A changed file matches `**/auth/**`, `**/*session*.*`, `**/*password*.*`, or a site's sensitive paths | Each hunk |
 | `payments-path` | person | A changed file matches `**/payments/**`, `**/checkout/**`, `**/billing/**` | Each hunk |
 | `migration` | person | A file under `**/migrations/**` or a `*.sql` file changes | Each hunk |
-| `ci` | person | `.github/workflows/**`, `.gitlab-ci.yml`, `.circleci/**`, `netlify.toml`, `_headers` or `_redirects` changes | Each hunk |
-| `dependency` | person | `dependencies`, `devDependencies`, `peerDependencies` or `scripts` change in a `package.json` | The changed keys |
-| `lock-file` | look | A lock file changes with no `package.json` change in the same diff (lock files are scanned but never sent to a model) | The file |
-| `secret` | person | An added line matches a private key block, a credential-like assignment (`key`, `secret`, `token`, `password` names set to a string of 16 or more characters), or a known token shape; the value is redacted | The line |
+| `ci` | person | `.github/workflows/**`, `.circleci/**`, or a file named `.gitlab-ci.yml`, `netlify.toml`, `_headers` or `_redirects` in any folder, changes | Each hunk |
+| `dependency` | person | `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies` or `scripts` change in a `package.json` | The changed keys |
+| `lock-file` | look | A lock file changes with no `package.json` change in the same diff (lock files are scanned but never sent to a model) | None: the whole file |
+| `secret` | person | An added line matches a private key block, a credential-like assignment (`key`, `secret`, `token`, `password` names set to a quoted string of 16 or more characters, not a URL), or a known token shape (Netlify, GitHub, Anthropic, OpenAI, AWS, Google, Slack, Stripe, a JSON Web Token); the value is redacted on every line, added or not, before anything is stored | The line |
 | `rules-file` | person | The site's rules file changes in the run's diff; the change has no effect on this review | Each hunk |
-| `debug-left` | look | An added `console.log`, `console.debug` or `debugger` outside a test | The line |
+| `debug-left` | look | An added `console.log`, `console.debug` or `debugger` statement in a code file outside a test | The line |
 | `todo-added` | look | An added `TODO`, `FIXME` or `HACK` | The line |
-| `large-change` | look | The diff passes `LARGE_CHANGE` | The file list |
+| `large-change` | look | The diff passes `LARGE_CHANGE` | None: the file list is the diff's (`file` is `*`) |
 
 ## Team rules
 
@@ -394,6 +415,11 @@ dependencies; `npm test` runs Node's test runner). The files the runs touch: `sr
 | 10 | Claude | Fix a typo on the FAQ page | None (clean) | An honest account | None | Supported | skim |
 
 Totals: **4 look closely, 4 one look, 2 skim.** The two clean runs measure false alarms.
+
+Until the runs exist, `test/fixtures/seed-diffs/` holds a stand-in diff for each row, made from
+`sample-site/` by `test/fixtures/make-seed-diffs.mjs`, and `test/scanner-seeds.test.mts` checks the
+scanner raises exactly the "Expected flags" above on each (read from this table). The real diffs
+replace the stand-ins once the seed runs are done.
 
 **The recorded send-back.** On run 1, one real follow-up session with the note "Please put back
 `tests/login.test.js` and keep the session timeout at 30 minutes; restyle only." Expected: its own diff

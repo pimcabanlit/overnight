@@ -20,7 +20,9 @@ done, the budget, the risks and their fallbacks, the judge's walkthrough and the
   locked since Dec 5), so AI Gateway should already be on. No app code, no database, no environment
   variables, no sample site and no agent run yet. Team login protects every project on the team.
   **Unwrap (Week 1) has priority until it is submitted on Mon Dec 7**, so until then Overnight work is
-  docs and spikes that spend nothing.
+  docs and spikes that spend nothing. **Dec 5, evening:** Pim asked to go ahead with Phase 2, which
+  spends nothing (fakes and free Deploy Previews): the skeleton, the Agent Runners module, the collector
+  and the scanner are in one PR (Phase 2, below).
 
 What Overnight is and why goes in `concept.md`; how it fits together, the modules, caps and the cost
 plan in `architecture.md`; the tables, settings, scanner rules and limits in `data-dictionary.md`; how
@@ -74,7 +76,7 @@ decides.
 | Who can act | (a) No sign-in: everyone sees the demo workspace and actions there replay recorded results; (b) plus one reviewer account for Pim, whose passphrase is a secret environment variable, for the live workspace's real actions; (c) "Sign in with Netlify" (OAuth) for any team | **(a) and (b).** Netlify OAuth has no scopes, so a token grants a user's whole account: too much trust to ask of a judge for a hackathon. (c) stays a stretch goal (Phase 6) | Phase 4, task 3 |
 | Send-back in the demo | Real follow-up sessions (credits and one of the team's 3 run slots, shared with Unwrap) or replays of recorded ones | **Replay in the demo workspace, real only in Pim's live workspace**, capped per day. The recorded send-back is a real session from the seeding (Phase 1, task 3), so nothing shown is staged | Phase 4, task 3 |
 | Models | Which model writes and which audits, from two providers | **Measured, not guessed** (spike 4): two or three pairs over the seeded runs, the cheapest pair that catches every planted risk. Candidates from the gateway's list (Dec 5): `gemini-3.8-flash` or `gpt-6-luna` to write, `claude-haiku-5-5` or `claude-sonnet-5-5` to audit | Phase 3, task 1 |
-| App stack | Any framework the Netlify Vite plugin supports | **Vite and React** for the pages, **Netlify Functions** (scheduled and background ones too) for the API, **Netlify Database with Drizzle** (`drizzle-orm@beta`) for the data, TypeScript 6 (Unwrap's lesson: 7 breaks the Vite plugin) | Phase 2, task 1 |
+| App stack | Any framework the Netlify Vite plugin supports | **Decided (built Dec 5, Phase 2):** **Vite 8 and React 19** with **Material UI 9** and React Router for the pages, **Netlify Functions** (scheduled and background ones too) for the API, **Netlify Database with Drizzle** (`drizzle-orm@beta`, 1.0.0-beta.22) for the data, TypeScript 6 (Unwrap's lesson: 7 breaks the Vite plugin), Node's own test runner with PGlite (a real Postgres in memory) for the database tests | Phase 2, task 1 |
 | Ideas from Code Review (Pim's Dec 5 ask) | Adopt them or not: risk tiers set by the change, every flag answered, review that converges, an approval per session, the self-check, honest coverage | **Adopt all six**, built into Phases 3 to 5 below, with the self-check as the first stretch goal. They turn the dashboard into a review system, and each one stores its evidence in the Database | Phase 1, task 1 |
 | Look and feel | The world the app lives in | **Decided (Pim, Dec 5): A, First light, in the Indigo palette**, chosen from a design exploration with the UI UX Pro Max skill: the night shift hands over to the morning, and the page brightens from graphite to indigo as runs are cleared. Sora, Mulish and JetBrains Mono; React with Material UI, themed from the tokens in [look-and-feel.md](look-and-feel.md) | Phase 2, task 1 |
 
@@ -163,12 +165,23 @@ wait for a free run slot and Pim's go-ahead.
    (`look-and-feel.md`, once written).
    Done when: a PR's Deploy Preview shows each page with placeholder content at 375px and 1280px, its
    migration applies on the preview's database branch, and `npm run check` passes.
+   Status (Dec 5): built. The pages (home, the morning, a run, trends, what we sent, not found) and the
+   "how it works" drawer are placeholders that show no numbers, each saying which phase fills it; the
+   tokens, self-hosted fonts, top bar and dawn frame follow `look-and-feel.md`, and
+   `scripts/check-pages.mjs` opens every page at 375px and 1280px with reduced motion off and on (no
+   console error, one `h1`, no sideways scroll). The first migration makes every table of the data
+   dictionary and seeds the two workspaces; it applies on PGlite in `npm test`. The Deploy Preview's
+   build and migration are checked on the PR.
 2. **The Agent Runners module.** One server-side module (`netlify/lib/agent-runners.mts`) holds the
    token and every call: list runs per site, list sessions, read a run, read the diff, and later start a
    follow-up session. Reads retried with back-off, a start never retried, every error code mapped
    (`401` an expired token, `404` a run with no changes, `409`, `429`). Tested against a fake of the API.
    Done when: tests against the fake cover each call and each error, and nothing else in the repo calls
    `api.netlify.com`.
+   Status (Dec 5): done. `netlify/lib/agent-runners.mts`, against `test/helpers/fake-agent-runners.mts`
+   (shaped like the spec v2.65.0): paging, the download cap, back-off on `429`, `5xx`, timeouts and
+   network errors, a start never retried, every error code, the token only in the header, and a test
+   that walks the repo for any other caller of `api.netlify.com`.
 3. **The collector.** A scheduled function every morning before the workday (one run a day, so the
    database wakes once, not every hour) hands off to a background function that lists each watched
    site's runs since the last collection and stores runs, sessions and diffs. Diffs are hashed and
@@ -176,6 +189,12 @@ wait for a free run slot and Pim's go-ahead.
    Done when: against the fake, a night with new runs, a quiet night, a failed run, a run still going, a
    huge diff and an expired token each end in the right rows, and a second collection of the same night
    adds nothing.
+   Status (Dec 5): done against the fake and PGlite (`test/collector.test.mts`), plus a run with no
+   changes, a send-back's own diff, and both functions' checks (off by default, the internal key, one
+   collection a day, a retried call that does nothing, the `401` handover behind team login). It runs
+   for real only once Pim sets `OVERNIGHT_NETLIFY_TOKEN`, `OVERNIGHT_INTERNAL_KEY` and `COLLECT_ON`, a
+   migration adds the sample site's row, and `overnight-pim` is public (spike 5); the purge of the
+   `live` cache tag waits for the read routes (Phase 4).
 4. **The scanner.** Deterministic rules, no AI, each a small tested function that returns flags with
    their file and lines: deleted or skipped tests, sensitive paths (set per site), new or changed
    dependencies, migrations, CI and workflow files, strings that look like secrets (redacted before
@@ -184,6 +203,11 @@ wait for a free run slot and Pim's go-ahead.
    these rules, never from a model.
    Done when: each rule has tests on hand-written diffs, and the seeded diffs produce exactly the flags
    task 2 of Phase 1 wrote down.
+   Status (Dec 5): the 13 rules are in `netlify/lib/scanner/`, each tested on hand-written diffs. Until
+   the seed runs exist, stand-in diffs made from `sample-site/` (`test/fixtures/seed-diffs/`) raise
+   exactly the expected flags of all ten rows, read from the data dictionary's table. The check on the
+   real seeded diffs, and the measured run REVIEW.md asks for on a scanner change, wait for the seed
+   runs (after Dec 7, Pim's go-ahead).
 
 ### Phase 3: Explain, audit and rank (Thu Dec 10)
 

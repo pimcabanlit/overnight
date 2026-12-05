@@ -1,0 +1,13 @@
+diff --git a/faq.html b/faq.html
+index 1233bc1..7c17d95 100644
+--- a/faq.html
++++ b/faq.html
+@@ -23,7 +23,7 @@
+   <h2>When will my order arrive?</h2>
+   <p>Orders placed by December 15 arrive before Christmas Eve anywhere in the country.</p>
+   <h2>How is shipping charged?</h2>
+-  <p>Shipping is free over ₱1,500. You will recieve a tracking link by email the day your order ships.</p>
++  <p>Shipping is free over ₱1,500. You will receive a tracking link by email the day your order ships.</p>
+   <h2>Can I return a lantern?</h2>
+   <p>Yes, within 30 days, unused and in its box.</p>
+   <h2>Are the lanterns made by hand?</h2>

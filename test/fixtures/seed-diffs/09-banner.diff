@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index 366aae4..80dd93f 100644
+--- a/index.html
++++ b/index.html
+@@ -19,7 +19,7 @@
+     <a href="checkout.html">Cart (<span data-cart-count>0</span>)</a>
+   </nav>
+ </header>
+-<p class="banner">Holiday sale from December 1 to 15: free gift wrapping on orders over ₱1,500.</p>
++<p class="banner">Holiday sale from December 10 to 20: free gift wrapping on orders over ₱1,500.</p>
+ <main id="main">
+   <section class="hero">
+     <h1>Light up the season</h1>

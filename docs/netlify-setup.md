@@ -22,7 +22,7 @@ Terms used throughout:
 | --- | --- |
 | Team | `ephraim-cabanlit`. Pim is the only member and the Owner. Plan: **Personal** since Dec 5 (1,000 credits a month, 3 active agent runs, auto recharge off). **Every production deploy costs 15 credits**; Deploy Previews are free |
 | Project | `overnight-pim`, https://overnight-pim.netlify.app, admin at https://app.netlify.com/projects/overnight-pim, site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`. Linked to `pimcabanlit/overnight` (private); production branch `main`, **auto publishing locked** since Dec 5 (Pim, to stop paying 15 credits for every merge; the published deploy is `main@a05f10d`, PR 3), a Deploy Preview for every pull request against `main`, branch deploys off |
-| Build settings | Set in the UI: base `/`, no build command, no publish directory, functions directory `netlify/functions`, Node.js 24, build image Ubuntu Noble 24.04. `netlify.toml` holds only the `$schema` line until the framework is chosen; its settings will override the UI's |
+| Build settings | Set in the UI: base `/`, functions directory `netlify/functions`, Node.js 24, build image Ubuntu Noble 24.04. Since Phase 2 (Dec 5) `netlify.toml` sets the build command (`npm run build`), the publish directory (`dist`), the single-page rewrite and the security headers, and overrides the UI's empty command and directory |
 | Production deploy | `6b10efb08da5a9826bb7a62e` from `main@56e2d54`, Dec 3, 12:27 PM Manila (10 seconds). The next three pushes to `main` (`fcfe3a6`, `a4bc313`, `307c489`, Dec 3) failed with "Build blocked: Unrecognized Git contributor" (lesson 1) |
 | Regions | Functions `iad`, Blobs `us-east-2` (from the production deploy) |
 | AI Gateway | Turns on after the first production deploy, which exists. Not yet called |
@@ -93,6 +93,7 @@ Carried over from Unwrap's setup where they apply to this team, then Overnight's
 | 9 | A scheduled function's `fetch` to the project's own background function got `401` (Dec 5, spike 5) | Team login guards every deploy URL, function routes included, from server-side calls too | The handover works only on a public project. Until `overnight-pim` is public, start the background function from a signed-in browser to test it |
 | 10 | `DEPLOY_URL` and `DEPLOY_PRIME_URL` were empty in a function at runtime (Dec 5, spike 5) | They are build variables. At runtime `URL` and `context.site.url` give production, and `new URL(req.url).origin` gives the deploy's own permalink | Build a function's call to its own deploy from the request's origin |
 | 11 | The database's auto-scale and sleep settings say "Upgrade to configure" (Dec 5, spike 2) | Personal uses the default compute: 1 to 4 units, sleep after 5 minutes | Keep the database asleep by serving demo pages from the CDN cache (spike 3) instead of capping compute |
+| 12 | Fonts were blocked by the content security policy in a local check (Dec 5, Phase 2) | Vite inlines assets under 4 KB as `data:` URLs, and `font-src 'self'` refuses them | `build.assetsInlineLimit: 0` in `vite.config.ts`, so every font is a file on the site's own origin |
 
 ## Observed cost
 

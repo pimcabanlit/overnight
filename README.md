@@ -15,7 +15,17 @@ Morning review of what AI coding agents did overnight: rules flag the risky line
 | [docs/netlify-setup.md](docs/netlify-setup.md) | The Netlify setup as it is, how to set it up again, lessons learned, follow-ups |
 | [docs/seed-runs.md](docs/seed-runs.md) | The exact prompts for the ten seed runs and the recorded send-back on the sample shop in `sample-site/` |
 
-The concept, build plan, architecture, data dictionary, requirements map and look and feel follow in `docs/` (listed in `CLAUDE.md`).
+## The code
+
+| Where | What |
+|---|---|
+| `src/` | The pages: Vite, React and Material UI, themed from `src/tokens.ts` |
+| `netlify/functions/` | `collect` (scheduled, daily) and `collect-background` (the collection itself) |
+| `netlify/lib/` | The Agent Runners module (the only caller of Netlify's API), the collector, the diff's parse and redaction, the scanner's rules, the Drizzle schema and the limits |
+| `netlify/database/migrations/` | The migrations Netlify applies on deploy |
+| `test/` | `npm test`: every test runs against fakes and an in-memory Postgres, with no network, token or credit |
+
+The commands are in `CLAUDE.md`, Commands.
 
 ## Pull requests
 

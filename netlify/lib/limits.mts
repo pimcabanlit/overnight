@@ -1,0 +1,24 @@
+// The limits of docs/data-dictionary.md, Limits. Raising or removing one is High tier and the PR says
+// so (REVIEW.md rule 2); test/limits.test.mts holds them to the doc.
+export const DIFF_MAX_BYTES = 100 * 1024;
+/** The most of a diff the collector downloads; past it the rest is never read (the run is "not fully read"). */
+export const DIFF_DOWNLOAD_MAX_BYTES = 5 * 1024 * 1024;
+export const PROMPT_MAX_CHARS = 4_000;
+export const CLAIM_MAX_CHARS = 4_000;
+export const TITLE_MAX_CHARS = 200;
+export const NOTE_MAX_CHARS = 2_000;
+export const ANSWER_WORD_MAX = 80;
+export const RULES_FILE_MAX_BYTES = 16 * 1024;
+export const SENDBACKS_PER_RUN_MAX = 3;
+export const MODEL_TIMEOUT_MS = 50_000;
+/** Agent Runners reads are retried at most this many times, after 1, 2 and 4 seconds. */
+export const API_RETRY_DELAYS_MS = [1_000, 2_000, 4_000] as const;
+/** Each Agent Runners call gives up after this long. */
+export const API_TIMEOUT_MS = 20_000;
+/** Pages of runs or sessions read per list call, at most (100 per page). */
+export const API_PAGE_SIZE = 100;
+export const API_MAX_PAGES = 10;
+/** The large-change rule: more than this many changed lines, or more than this many files. */
+export const LARGE_CHANGE = { lines: 400, files: 15 } as const;
+/** Flags stored per diff, at most: those that need a person first. */
+export const FLAGS_PER_DIFF_MAX = 200;

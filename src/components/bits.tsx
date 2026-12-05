@@ -1,0 +1,37 @@
+import type { ReactNode } from "react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { fonts, tokens } from "../tokens.ts";
+
+export function Kicker({ children }: { children: ReactNode }) {
+  return (
+    <Box component="p" sx={{ m: 0, fontFamily: fonts.mono, fontSize: 13, color: tokens.muted, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+      {children}
+    </Box>
+  );
+}
+
+export function Panel({ children, label }: { children: ReactNode; label?: string }) {
+  return (
+    <Box component="section" aria-label={label} sx={{ border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface, p: "16px 18px", display: "flex", flexDirection: "column", gap: "8px" }}>
+      {children}
+    </Box>
+  );
+}
+
+/** Says plainly that a screen is a placeholder until its phase builds it, so nothing looks real that isn't (REVIEW.md rule 10). */
+export function Placeholder({ phase, children }: { phase: string; children: ReactNode }) {
+  return (
+    <Box role="note" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "10px", p: "14px 16px", background: tokens.inset }}>
+      <Typography variant="body2">
+        <Box component="strong" sx={{ color: tokens.body }}>Placeholder ({phase}).</Box> {children}
+      </Typography>
+    </Box>
+  );
+}
+
+export const tiers = [
+  { id: "look_closely", name: "Look closely", hint: "a person reads every flag", color: tokens.look },
+  { id: "one_look", name: "One look", hint: "a glance at each flag", color: tokens.one },
+  { id: "skim", name: "Skim", hint: "approve in a few seconds", color: tokens.skim },
+] as const;

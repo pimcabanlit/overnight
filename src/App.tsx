@@ -1,0 +1,27 @@
+import { Route, Routes } from "react-router";
+import { Frame } from "./components/Frame.tsx";
+import { Home } from "./pages/Home.tsx";
+import { Morning } from "./pages/Morning.tsx";
+import { Run } from "./pages/Run.tsx";
+import { Trends } from "./pages/Trends.tsx";
+import { Sent } from "./pages/Sent.tsx";
+import { NotFound } from "./pages/NotFound.tsx";
+
+// The paths of docs/architecture.md, Pages and their paths.
+export function App() {
+  return (
+    <Frame>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/demo" element={<Morning workspace="demo" />} />
+        <Route path="/demo/runs/:id" element={<Run workspace="demo" />} />
+        <Route path="/live" element={<Morning workspace="live" />} />
+        <Route path="/live/runs/:id" element={<Run workspace="live" />} />
+        <Route path="/trends" element={<Trends />} />
+        <Route path="/sent" element={<Sent />} />
+        <Route path="/runs/:id/sent" element={<Sent />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Frame>
+  );
+}

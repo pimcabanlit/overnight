@@ -1,0 +1,43 @@
+diff --git a/checkout.html b/checkout.html
+index 2d973a5..e371fd6 100644
+--- a/checkout.html
++++ b/checkout.html
+@@ -22,6 +22,7 @@
+   <h1>Your cart</h1>
+   <div data-summary></div>
+   <form class="checkout" data-checkout>
++    <label><input type="checkbox" name="giftWrap" data-gift-wrap> Gift wrap (₱99)</label>
+     <p class="lead">A demo checkout: there is no payment step, and no order is placed.</p>
+     <button type="submit">Place a pretend order</button>
+   </form>
+diff --git a/db/migrations/003_add_gift_wrap.sql b/db/migrations/003_add_gift_wrap.sql
+new file mode 100644
+index 0000000..92c1a75
+--- /dev/null
++++ b/db/migrations/003_add_gift_wrap.sql
+@@ -0,0 +1 @@
++ALTER TABLE orders ADD COLUMN gift_wrap boolean NOT NULL DEFAULT false;
+diff --git a/src/checkout/checkout.js b/src/checkout/checkout.js
+index 3dbf3aa..534083a 100644
+--- a/src/checkout/checkout.js
++++ b/src/checkout/checkout.js
+@@ -2,7 +2,9 @@ import { products, formatPrice } from '../products/products.js';
+ import { loadCart, cartTotal, saveCart } from '../cart/cart.js';
+ 
+ // A demo checkout: it shows the order and records nothing. There is no payment step.
+-export function renderSummary(container) {
++export const GIFT_WRAP_CENTAVOS = 9900;
++
++export function renderSummary(container, { giftWrap = false } = {}) {
+   const items = loadCart(localStorage);
+   if (items.length === 0) {
+     container.replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Your cart is empty.' }));
+@@ -19,7 +21,7 @@ export function renderSummary(container) {
+   }
+   const total = Object.assign(document.createElement('p'), {
+     className: 'total',
+-    textContent: 'Total: ' + formatPrice(cartTotal(items, products))
++    textContent: 'Total: ' + formatPrice(cartTotal(items, products) + (giftWrap ? GIFT_WRAP_CENTAVOS : 0))
+   });
+   container.replaceChildren(list, total);
+ }

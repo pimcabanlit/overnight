@@ -69,13 +69,20 @@ The submission line must say that AI Gateway and Netlify Database power the core
 
 - Every Deploy Preview and agent run gets its own database branch copied from production, which may hold real data: warn before sharing a preview link. Write schema and data changes as migration files in `netlify/database/migrations`; never edit production data by hand.
 - Install `drizzle-orm@beta` and `drizzle-kit@beta` (the `drizzle-orm/netlify-db` adapter is only in beta), point Drizzle's `out` at `netlify/database/migrations`, and never run `drizzle-kit push` or `drizzle-kit migrate` against a Netlify-hosted database.
-- Never edit, rename or delete an applied migration; write a new one. Name new ones with `netlify database migrations new -d "<purpose>"` so they sort after every applied one.
+- Never edit, rename or delete an applied migration; write a new one. Make a schema change with `npm run db:generate` (Drizzle writes `<timestamp>_<slug>/migration.sql` from `netlify/lib/schema.mts`) and a data change with `netlify database migrations new -d "<purpose>"`, so each sorts after every applied one.
 
 ## Commands
 
-Run from the repo's root, with Node 24 or later (`.nvmrc`). Keep this list current. There is no app yet; the commands arrive with Phase 1 of `docs/build-plan.md`.
+Run from the repo's root, with Node 24 or later (`.nvmrc`). Keep this list current.
 
 ```
+npm ci                                       # install exact versions from package-lock.json
+npm run dev                                  # the app at http://localhost:5173/ with Functions and a local database (the Netlify Vite plugin); migrations apply locally only with `netlify database migrations apply`
+npm run check                                # types (tsc), every test, then the production build, as the Deploy Preview builds it
+npm test                                     # node --test: the migrations on PGlite (a real Postgres in memory), the colour tokens against docs/look-and-feel.md, the Agent Runners module against a fake of the API, the diff's parse, redaction, trim and hash, each scanner rule, the stand-in seed diffs against the data dictionary's expected flags, and the collector with both functions. No network, token or credit
+npm run db:generate -- --name <slug>         # after changing netlify/lib/schema.mts: writes the next migration (never drizzle-kit push or migrate)
+npm run build && node scripts/check-pages.mjs --shots <dir>   # every page at 375px and 1280px, reduced motion off and on, in Chromium: no console error, one h1, no sideways scroll; screenshots
+node test/fixtures/make-seed-diffs.mjs       # after changing sample-site/ or a seed prompt: rewrites the stand-in seed diffs
 cd sample-site && npm test                   # the sample shop's own tests (node --test, no dependencies); the seed runs start from this shop (docs/seed-runs.md)
 ```
 
