@@ -8,8 +8,8 @@ of work is in [build-plan.md](build-plan.md).
 
 **Status (Dec 5):** v1.1. Phase 2 built the skeleton, the Agent Runners module, the collector and the
 scanner (tested against a fake of the API and a real Postgres in memory; no run, token or credit used).
-Phase 3, tasks 1 and 2 (Dec 6) built the gateway module, the summary and the audit, tested through the
-providers' real SDKs against a fake AI Gateway (no call has reached the real gateway yet). The tiers, the read routes and the decisions are still the design below. Every operation, field and error code of the
+Phase 3, tasks 1 to 3 (Dec 6) built the gateway module, the summary, the audit and the tiers, tested
+through the providers' real SDKs against a fake AI Gateway (no call has reached the real gateway yet). The the read routes and the decisions are still the design below. Every operation, field and error code of the
 Agent Runners API below was checked against Netlify's OpenAPI spec (v2.65.0) on Dec 5; every Netlify
 limit against the skills and docs listed under Sources in the build plan. The spikes (build plan, Phase
 1, task 4) can change this page; when they do, the change lands here in the same PR as the spike's
@@ -118,7 +118,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
 | Database | `netlify/lib/db.mts`, `netlify/database/migrations/` | Drizzle on `drizzle-orm/netlify-db`; schema in `netlify/lib/schema.mts` |
 | Prompts | `prompts/` | `summary.md` and `audit.md` (built), `note.md`, each with a version line. `npm run embed:prompts` copies them into `netlify/lib/prompts.generated.mts`, which the functions carry |
-| Summary, audit and review | `netlify/lib/summarize.mts`, `netlify/lib/audit.mts`, `netlify/lib/review.mts`, `netlify/lib/model-input.mts` | Steps 6 and 7: what a model is shown (the numbered diff of the files it may read, quoted), the summary and the audit with their caches, and the review of each open run's latest session |
+| Summary, audit, tiers and review | `netlify/lib/summarize.mts`, `netlify/lib/audit.mts`, `netlify/lib/tiers.mts`, `netlify/lib/review.mts`, `netlify/lib/model-input.mts` | Steps 6 and 7: what a model is shown (the numbered diff of the files it may read, quoted), the summary and the audit with their caches, the tier and the ranking, and the review of each open run (done or in error) |
 
 ### Pages and their paths
 
@@ -240,12 +240,20 @@ Set by what a run changes, never by who made it.
 | Tier | When |
 | --- | --- |
 | **look closely** | Any flag on an always-a-person rule (sign-in and sessions, payments, migrations, CI, dependencies, secrets, the rules file), or an unsupported sentence in the agent's claim, or a mismatch line, or "not fully read", or the audit unavailable, or a run in `error` |
-| **one look** | Flags, none of them on an always-a-person rule, and the audit clean |
-| **skim** | No flag, the audit clean, fully read |
+| **one look** | Flags, none of them on an always-a-person rule, and the audit clean; or no audit yet (the budget, or the gateway off); or the run made no changes; or a sentence of the writer's summary unsupported (the writer erred, not the agent) |
+| **skim** | No flag, the audit made and clean, fully read |
 
 The audit's `needs_person` can raise a run one tier, with its reason and lines shown; nothing a model
 says can lower a tier. A run in `cancelled` with no diff is listed apart ("stopped before it changed
-anything").
+anything"), and a run still working has no tier yet.
+
+How it is built (Phase 3, task 3): `netlify/lib/tiers.mts` is a pure function from the run's state, its
+open flags (not cleared by a send-back), its diff's coverage and its latest audit to a tier and its
+reasons, stored on the run (`tier`, `tier_reasons`) by the review step at every collection, with or
+without a gateway (with none, the latest stored audit for the same diff and claim still counts). Each
+reason is the tier it asks for, so the tier is the highest of them: the rules set the floor, and the
+audit can only add reasons or, through `needs_person`, raise one step. The morning ranks runs by tier
+(look closely first), then by how many reasons need a person, then newest first (`rankRuns`).
 
 ## Decisions and send-backs
 
