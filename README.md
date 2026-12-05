@@ -13,11 +13,11 @@ The concept, build plan, architecture, data dictionary, requirements map and loo
 
 ## Pull requests
 
-Every pull request follows `.github/pull_request_template.md` and states its risk tier from [REVIEW.md](REVIEW.md), which also tells the AI reviewer what to report as Important. Each merge to `main` is a production deploy, which costs 15 credits.
+Every pull request follows `.github/pull_request_template.md` and states its risk tier from [REVIEW.md](REVIEW.md), which also tells the AI reviewer what to report as Important. Each production deploy costs 15 credits, so auto publishing is locked: a merge to `main` builds but is not published until Pim publishes it.
 
 ## Claude Code setup
 
-This repo ships Netlify's Claude Code setup: `.claude/settings.json` enables Netlify's official plugin (`netlify-skills@netlify-context-and-tools`), `.mcp.json` adds Netlify's hosted MCP server and MUI's docs server (`mui-mcp`), and `CLAUDE.md` tells Claude which Netlify skill or tool to use for each job.
+This repo ships Netlify's Claude Code setup: `.claude/settings.json` enables Netlify's official plugin (`netlify-skills@netlify-context-and-tools`), `.mcp.json` adds Netlify's hosted MCP server and MUI's docs server (`mui-mcp`), `.claude/skills/ui-ux-pro-max/` adds a local UI/UX design search skill, and `CLAUDE.md` tells Claude which Netlify or UI tool to use for each job.
 
 First run on each machine:
 

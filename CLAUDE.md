@@ -46,8 +46,8 @@ The submission line must say that AI Gateway and Netlify Database power the core
 
 ## Account state (checked December 5)
 
-- Team `ephraim-cabanlit`, on the **Personal** plan since Dec 5 (3 active agent runs, 1,000 credits a month, auto recharge off). The AI Credit Usage Limit is enforced at 500 credits for agent runs. **Every production deploy costs 15 credits**, so every merge to `main` costs 15: say so before asking Pim to merge, batch small PRs, and check work on the free Deploy Preview.
-- `overnight-pim` (site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`) is linked to this repo and deploys `main` to production. Its only production deploy is from Dec 3 (commit `56e2d54`, a static page with no build settings); the next three pushes that day were blocked as an "Unrecognized Git contributor" before Pim's GitHub account was linked (`docs/netlify-setup.md`, lesson 1). AI Gateway needs one production deploy to turn on, so it should be on; the first gateway call confirms it. **Team login protects all of the team's projects**, so Pim makes `overnight-pim` public before launch.
+- Team `ephraim-cabanlit`, on the **Personal** plan since Dec 5 (3 active agent runs, 1,000 credits a month, auto recharge off). The AI Credit Usage Limit is enforced at 500 credits for agent runs. **Every production deploy costs 15 credits.** Since Dec 5 auto publishing on `overnight-pim` is **locked** (Pim, to save credits): a merge to `main` still builds but is not published, so it should cost nothing (to confirm on the next merge's usage). Publishing a deploy (Deploys > the deploy > Publish deploy, or Unlock) costs 15 and needs Pim's go-ahead. Batch small PRs and check work on the free Deploy Preview.
+- `overnight-pim` (site ID `bf2aef88-5eda-491e-b26c-c5f89eebdf4b`) is linked to this repo with `main` as its production branch (auto publishing locked, above). Its first production deploy is from Dec 3 (commit `56e2d54`, a static page with no build settings); the next three pushes that day were blocked as an "Unrecognized Git contributor" before Pim's GitHub account was linked (`docs/netlify-setup.md`, lesson 1). AI Gateway needs one production deploy to turn on, so it should be on; the first gateway call confirms it. **Team login protects all of the team's projects**, so Pim makes `overnight-pim` public before launch.
 - Details, and how to set it all up again, are in `docs/netlify-setup.md`.
 
 ## Agent Runner rules for this repo
@@ -94,8 +94,20 @@ Pim's standing instructions (Dec 5):
 - `REVIEW.md` tells Claude Code Review what to report as Important here (secrets, spend without a limit, untrusted text reaching a model or the page, a team's code and tokens, migrations, and more). Code Review reads it from `main`, never from the PR that changes it, so merge a `REVIEW.md` change before relying on it. The local `/code-review` command reads `CLAUDE.md`, not `REVIEW.md`.
 - For a High-tier PR, run `/security-review` before asking Pim to merge, and answer every finding in the PR. In a fresh cloud clone it needs `git remote set-head origin main` first.
 - A change to a prompt sent through AI Gateway, the scanner's rules, or the code that calls the gateway or starts a send-back needs a measured call pasted in the PR (model, credits or tokens, time, result). Ask Pim before anything that spends credits.
-- Ship in small PRs, one build-plan task or less each, and remember each merge to `main` costs 15 credits.
+- Ship in small PRs, one build-plan task or less each. With auto publishing locked a merge doesn't publish; publishing costs 15 credits and is Pim's call.
 - Keep the prompts sent to AI Gateway in `prompts/`, so the submission can show how each summary and audit is made.
+
+## UI tools: MUI and UI UX Pro Max (use them, don't work from memory)
+
+The app's UI is React with Material UI (MUI). Two tools keep design and MUI code grounded:
+
+- **`mui-mcp`** (MUI's official MCP server, `@mui/mcp` pinned in `.mcp.json`) serves the real MUI docs. Before writing or changing MUI code, fetch the component's page (for example `https://llms.mui.com/material-ui/9.0.0/react-chip.md`; the index is `https://llms.mui.com/material-ui/9.0.0/llms.txt`) with its `fetchDocs` tool, and use only props and APIs the docs show. Match the docs to the `@mui/material` major in `package.json`. Its `generateReactCode` tool needs a `MUI_RECIPES_API_KEY` and is not set up; write the code from the docs instead. Locally Claude Code asks once to approve the server; in a cloud thread it is there only when Pim's computer is linked, so fetch the same `llms.mui.com` URLs directly otherwise.
+- **`ui-ux-pro-max`** (`.claude/skills/ui-ux-pro-max/`, MIT, copied from `nextlevelbuilder/ui-ux-pro-max-skill`; its `README.md` there says which commit) is a local design search: styles, palettes, font pairings, UX and accessibility rules, chart guidance. Python standard library only, no network calls. Use it to explore Overnight's visual direction before `docs/look-and-feel.md` is written, and to check every screen before its PR:
+  - Explore: `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "developer tool code review dashboard" --design-system --density 8 -p "Overnight"` (add `--tokens css` or `--tokens dtcg` for tokens). Try a few queries and dials, then record the chosen direction in `docs/look-and-feel.md`, which becomes the source of truth; the skill's output is a suggestion, not a decision.
+  - Build: turn the chosen tokens into one MUI theme (`createTheme`), and use semantic theme values in components, never raw hex.
+  - Check: before a UI PR, run the skill's pre-delivery checklist (`references/pro-rules.md`, `references/quick-reference.md`) and focused searches such as `"badge chip label wraps" --domain ux` and `"form validation" --stack react`. Its default stack is HTML and Tailwind; always pass `--stack react` and translate to MUI.
+  - Don't use `--persist` or `--force` without Pim's go-ahead; the design direction lives in `docs/look-and-feel.md`, not in a generated `design-system/` folder.
+  - Updating the skill is a High-tier change (`.claude/`): read the new files before committing.
 
 ## Netlify AI development toolkit (use it, don't work from memory)
 
