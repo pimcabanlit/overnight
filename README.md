@@ -1,6 +1,18 @@
 # Overnight
 
-Morning review of what AI coding agents did overnight. Netlify Unwrapped hackathon, Week 2.
+Morning review of what AI coding agents did overnight: rules flag the risky lines, one model explains each diff, a second model checks the agent's claims, and a person approves, archives or sends it back. Netlify Unwrapped hackathon, Week 2 (work tools), on AI Gateway and Netlify Database. See `CLAUDE.md` for the rules Claude follows here.
+
+## Docs
+
+| Doc | What it holds |
+|---|---|
+| [docs/netlify-setup.md](docs/netlify-setup.md) | The Netlify setup as it is, how to set it up again, lessons learned, follow-ups |
+
+The concept, build plan, architecture, data dictionary, requirements map and look and feel follow in `docs/` (listed in `CLAUDE.md`).
+
+## Pull requests
+
+Every pull request follows `.github/pull_request_template.md` and states its risk tier from [REVIEW.md](REVIEW.md), which also tells the AI reviewer what to report as Important. Each merge to `main` is a production deploy, which costs 15 credits.
 
 ## Claude Code setup
 
@@ -8,7 +20,7 @@ This repo ships Netlify's Claude Code setup: `.claude/settings.json` enables Net
 
 First run on each machine:
 
-1. Install the Netlify CLI (`npm install -g netlify-cli`, Node 22.13 or later; Netlify recommends Node 24) and run `netlify login` in your own terminal.
+1. Install the Netlify CLI (`npm install -g netlify-cli`, Node 24, which this repo builds on) and run `netlify login` in your own terminal.
 2. Open Claude Code in this repo. Accept the prompt to install the Netlify marketplace and plugin, and approve the `netlify` project MCP server if asked.
 3. Run `/mcp`, pick `netlify`, and finish the browser sign-in. Run `/plugin` to confirm `netlify-skills` is enabled.
 4. Link the folder: `netlify link` for an existing Netlify project, or `netlify init --skip-agent-setup` for a new one. Plain `netlify init` copies the skills into `.claude/skills/` again and duplicates the plugin.

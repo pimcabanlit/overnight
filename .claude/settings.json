@@ -49,7 +49,10 @@
       "WebFetch(domain:open-api.netlify.com)",
       "WebFetch(domain:cli.netlify.com)",
       "WebFetch(domain:netlify.ai)",
-      "WebFetch(domain:netlify-agent-skills.netlify.app)"
+      "WebFetch(domain:netlify-agent-skills.netlify.app)",
+      "Bash(netlify database migrations new *)",
+      "Bash(netlify db migrations new *)",
+      "Bash(netlify logs*)"
     ],
     "ask": [
       "mcp__netlify__netlify-team-services-reader",
@@ -87,7 +90,11 @@
       "Bash(netlify init*)",
       "Bash(netlify link*)",
       "Bash(netlify unlink*)",
-      "Bash(netlify switch*)"
+      "Bash(netlify switch*)",
+      "Bash(netlify database init*)",
+      "Bash(netlify db init*)",
+      "Bash(netlify database migrations pull*)",
+      "Bash(netlify db migrations pull*)"
     ],
     "deny": [
       "Bash(*--auth *)",
@@ -103,7 +110,9 @@
       "Read(~/AppData/Roaming/netlify/**)",
       "Read(./.env)",
       "Read(./.env.local)",
-      "Read(./.env.*.local)"
+      "Read(./.env.*.local)",
+      "Bash(*drizzle-kit push*)",
+      "Bash(*drizzle-kit migrate*)"
     ]
   }
 }
