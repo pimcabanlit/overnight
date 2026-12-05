@@ -46,7 +46,7 @@ Work before Track 2 opens is allowed: the rule is that the app is created on or 
 | Starter kits and AI tools allowed; the app is substantially Pim's own work | Implemented | Pim picked the idea and directs and reviews the design and build; Claude Code writes code under review | — |
 | No harmful, offensive, adult or misleading content | In progress | The demo data is fictional and says so; planted risks are labelled as planted; a replayed send-back says it is a recording; every signal comes from data (REVIEW.md rule 10) | 4 |
 | Doesn't collect personal data without saying how it's used | Not started | The notice on home and in the "how it works" drawer: the visitor cookie, what is kept and until when, what is sent to which models, "what we sent" per run ([architecture.md](architecture.md), Privacy) | 4 |
-| No one else's trademarks, characters, music or content without permission | In progress | The sample shop, its people and products are invented; the look, fonts (Open Font License) and drawings are Overnight's own (`look-and-feel.md`, after the design exploration); REVIEW.md rule 13 | 1, 5 |
+| No one else's trademarks, characters, music or content without permission | In progress | The sample shop, its people and products are invented; the look, fonts (Open Font License) and drawings are Overnight's own ([look-and-feel.md](look-and-feel.md)); REVIEW.md rule 13 | 1, 5 |
 | No malware, nothing unlawful | In progress | Diffs are shown as escaped text, never run; a content security policy on every page; secrets in diffs are redacted | 2 |
 
 ## Who can enter (sections 2 and 5)
@@ -92,9 +92,9 @@ Work before Track 2 opens is allowed: the rule is that the app is created on or 
 
 | Criterion | What the rules ask | Status | How Overnight answers it |
 | --- | --- | --- | --- |
-| Creativity | How original and delightful the idea and its execution are, and how well it fits the theme | Not started | A second model auditing the first model's summary and the agent's own claim, sentence by sentence, with struck-through claims that land on their lines. A review loop that converges. A look of its own, from the design exploration (`look-and-feel.md`) |
+| Creativity | How original and delightful the idea and its execution are, and how well it fits the theme | Not started | A second model auditing the first model's summary and the agent's own claim, sentence by sentence, with struck-through claims that land on their lines. A review loop that converges. A morning that brightens from graphite to indigo as runs are cleared ([look-and-feel.md](look-and-feel.md)) |
 | Use of the Netlify primitive | How meaningfully and effectively the app uses the featured primitive | Not started | AI Gateway across two providers through their own SDKs, schema-checked output, caching by diff hash, a daily credit budget and a "what we sent" log of every call. Netlify Database with migrations, an audit trail, per-visitor rows, atomic caps and trends as queries; kept asleep by the CDN cache |
-| Polish | Design, usability, and how reliably it works | Not started | One style set in `look-and-feel.md` (written from Pim's design exploration); every state (quiet night, waiting, failed run, expired token, not fully read, audit unavailable, budget spent) designed; checked at 375px and 1280px with reduced motion; the demo works with the Agent Runners API down |
+| Polish | Design, usability, and how reliably it works | Not started | One style set in [look-and-feel.md](look-and-feel.md) with a clickable mockup (Dec 5); every state (quiet night, waiting, failed run, expired token, not fully read, audit unavailable, budget spent) designed; checked at 375px and 1280px with reduced motion; the demo works with the Agent Runners API down |
 
 ## Prizes
 

@@ -14,9 +14,9 @@ done, the budget, the risks and their fallbacks, the judge's walkthrough and the
   through Dec 31**.
 - **Where it stands (Dec 5, 7 PM Manila):** the repo has the Claude Code and Netlify setup, `CLAUDE.md`,
   `REVIEW.md`, the PR template and [netlify-setup.md](netlify-setup.md) (PR #1, merged), this plan (PR
-  #2), and the concept, architecture, data dictionary and requirements map (Dec 5). The look waits on
-  Pim's design exploration. `overnight-pim` exists, is linked to the repo, builds Deploy Previews (PR
-  #1's built in 10 seconds) and has one production deploy (a static page from Dec 3; auto publishing
+  #2), and the concept, architecture, data dictionary and requirements map (Dec 5). The look is in
+  [look-and-feel.md](look-and-feel.md) with a clickable mockup (Dec 5). `overnight-pim` exists, is
+  linked to the repo, builds Deploy Previews (PR #1's built in 10 seconds) and has one production deploy (a static page from Dec 3; auto publishing
   locked since Dec 5), so AI Gateway should already be on. No app code, no database, no environment
   variables, no sample site and no agent run yet. Team login protects every project on the team.
   **Unwrap (Week 1) has priority until it is submitted on Mon Dec 7**, so until then Overnight work is
@@ -76,7 +76,7 @@ decides.
 | Models | Which model writes and which audits, from two providers | **Measured, not guessed** (spike 4): two or three pairs over the seeded runs, the cheapest pair that catches every planted risk. Candidates from the gateway's list (Dec 5): `gemini-3.8-flash` or `gpt-6-luna` to write, `claude-haiku-5-5` or `claude-sonnet-5-5` to audit | Phase 3, task 1 |
 | App stack | Any framework the Netlify Vite plugin supports | **Vite and React** for the pages, **Netlify Functions** (scheduled and background ones too) for the API, **Netlify Database with Drizzle** (`drizzle-orm@beta`) for the data, TypeScript 6 (Unwrap's lesson: 7 breaks the Vite plugin) | Phase 2, task 1 |
 | Ideas from Code Review (Pim's Dec 5 ask) | Adopt them or not: risk tiers set by the change, every flag answered, review that converges, an approval per session, the self-check, honest coverage | **Adopt all six**, built into Phases 3 to 5 below, with the self-check as the first stretch goal. They turn the dashboard into a review system, and each one stores its evidence in the Database | Phase 1, task 1 |
-| Look and feel | The world the app lives in | **From a design exploration with the UI UX Pro Max skill (Pim, Dec 5)**, then written in `look-and-feel.md` before any page is built. One starting idea for it: the night shift handing over to the morning, a dark, quiet page at dawn that brightens as runs are cleared. Material UI is a candidate for components (its docs server is set up) | Phase 2, task 1 |
+| Look and feel | The world the app lives in | **Decided (Pim, Dec 5): A, First light, in the Indigo palette**, chosen from a design exploration with the UI UX Pro Max skill: the night shift hands over to the morning, and the page brightens from graphite to indigo as runs are cleared. Sora, Mulish and JetBrains Mono; React with Material UI, themed from the tokens in [look-and-feel.md](look-and-feel.md) | Phase 2, task 1 |
 
 ## Phases
 
@@ -101,8 +101,8 @@ Unwrap ships first: until Mon Dec 7 this phase is docs and spikes that cost noth
 wait for a free run slot and Pim's go-ahead.
 
 1. **Docs and decisions.** This plan, then `concept.md`, `architecture.md`, `data-dictionary.md` and
-   `requirements-map.md` (Dec 5), and `look-and-feel.md` with a clickable mockup in `docs/mockup/` once
-   Pim's design exploration settles the look, reviewed and merged, with `CLAUDE.md` and the README
+   `requirements-map.md` (Dec 5), and `look-and-feel.md` with a clickable mockup in `docs/mockup/`
+   (Dec 5, from Pim's design exploration), reviewed and merged, with `CLAUDE.md` and the README
    pointing to them. The open decisions above are answered.
    Done when: the PRs are merged, every open decision has Pim's answer or a dated "assumed", and
    `CLAUDE.md` lists the docs as the source of truth.

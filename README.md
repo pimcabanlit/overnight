@@ -10,6 +10,7 @@ Morning review of what AI coding agents did overnight: rules flag the risky line
 | [docs/architecture.md](docs/architecture.md) | How one morning flows, the modules, the AI Gateway calls, tiers, send-backs, caps, privacy, deployment, cost |
 | [docs/data-dictionary.md](docs/data-dictionary.md) | Every table, setting, scanner rule and limit, and the seed runs with their planted risks |
 | [docs/requirements-map.md](docs/requirements-map.md) | Every hackathon rule and judging criterion against what is built |
+| [docs/look-and-feel.md](docs/look-and-feel.md) | How Overnight looks and moves, screen by screen; the clickable mockup is [docs/mockup/index.html](docs/mockup/index.html) |
 | [docs/build-plan.md](docs/build-plan.md) | The order of work: decisions, phases with "Done when" tests, the budget, risks, the judge's walkthrough, the submission checklist, the spike log |
 | [docs/netlify-setup.md](docs/netlify-setup.md) | The Netlify setup as it is, how to set it up again, lessons learned, follow-ups |
 

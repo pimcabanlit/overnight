@@ -3,7 +3,7 @@
 The problem Overnight solves, what it does, the principles it keeps, its parts, and how it differs from
 what already exists. Everything else in `docs/` follows from this page: how it is built
 ([architecture.md](architecture.md)), its data ([data-dictionary.md](data-dictionary.md)), how it looks
-(`look-and-feel.md`, after the design exploration) and the order of work ([build-plan.md](build-plan.md)).
+([look-and-feel.md](look-and-feel.md)) and the order of work ([build-plan.md](build-plan.md)).
 
 **Status (Dec 5):** v1, written from Pim's use-case recommendation of Dec 3 (the top pick of three), the
 decisions in [build-plan.md](build-plan.md), and the six ideas Pim asked to adopt from how the Claude
