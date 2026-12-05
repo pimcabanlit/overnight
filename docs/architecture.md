@@ -251,8 +251,9 @@ The team's AI Credit Usage Limit stops agent runs only, not AI Gateway, so Overn
    window within 180 seconds). Values are in the data dictionary.
 6. **Send-backs.** Off unless `SENDBACKS_ON`; a daily cap; three per run; the live workspace only; never
    while Unwrap's own runs need the slots (Pim's switch).
-7. **The database.** One collection a day; demo reads from the CDN's durable cache; the auto-scale
-   maximum at 1 compute unit if Netlify allows (spike 2).
+7. **The database.** One collection a day; demo reads from the CDN's durable cache, purged by tag when
+   the data changes (spike 3). Personal can't cap auto-scale (1 to 4 units) or change the 5-minute sleep
+   (spike 2), and a wake adds about 1.2 seconds to the first query, so the cache is what keeps it asleep.
 
 ## Privacy
 

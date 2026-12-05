@@ -152,6 +152,8 @@ wait for a free run slot and Pim's go-ahead.
       the seed runs take?
    Done when: every spike has an answer and a date in the Spike log, the models are chosen, and the
    Budget's estimates are replaced by measured numbers.
+   Status (Dec 5): spikes 2, 3 and 5 answered on PR 9's Deploy Preview (closed, never merged); spike 2's
+   credits wait for the usage page. Spikes 1 and 4 wait for the seed runs.
 
 ### Phase 2: Collect and scan (Wed Dec 9)
 
@@ -314,7 +316,7 @@ on Dec 5. The estimates are replaced by measured numbers as the spikes answer.
 | --- | --- | --- |
 | Production deploys (15 each) | Up to 6 publishes, 90 credits | Auto publishing locked (Dec 5): merges don't publish; publish by hand only when production must change |
 | Seed runs and the recorded send-back (agent inference, counts toward the 500 AI limit) | 10 runs at about 4 credits, 40 | Cheapest models that make a realistic diff; Pim's go-ahead per batch |
-| Database compute (about 10 credits per compute-unit hour, sleeps after 5 idle minutes) | 50 | One collection a day, demo pages from the CDN cache, auto-scale capped at 1 unit if allowed (spike 2) |
+| Database compute (about 10 credits per compute-unit hour, sleeps after 5 idle minutes) | 50 | One collection a day, demo pages from the CDN cache (spike 3: works); auto-scale can't be capped on Personal (spike 2) |
 | AI Gateway (summaries, audits, notes, the self-check) | 40 | Made once per diff hash, capped input, a daily credit budget in the app, rate limits |
 | Functions compute, bandwidth, web requests | 30 | Small pages and cached responses |
 
@@ -327,7 +329,7 @@ diff", the live workspace's daily collection (keep the demo workspace only).
 | --- | --- |
 | Overnight's spend takes the shared balance to zero and both entries go offline | The 250-credit ceiling above; a daily gateway budget in the app; the database kept asleep; the usage page checked each day; auto recharge is Pim's option through Dec 31 |
 | The database stays awake on every judge's visit and its compute adds up | Demo pages served from the CDN's durable cache with tags, purged only when data changes; one collection a day; spike 2 measures the cost of a wake before anything depends on it |
-| Team login turns off CDN caching until the site is public | Spike 3 finishes after the site is public (Phase 7, task 2); until then caching is tested on the logic, not the edge |
+| Team login blocks the collector's handover until the site is public (spike 5: `401`) | Make `overnight-pim` public as early as it holds nothing private; until then start the background function from a signed-in browser. Caching works behind team login (spike 3), so only the handover waits |
 | "It's a dashboard, not delightful" | The demo moment (the audit striking the agent's claim), the send-back that clears its flags, and a look with a world of its own; the headline count first |
 | Judges have no agent runs | The demo workspace is real runs on the sample site with planted risks, needs no sign-in, and is served from the Database even if the Agent Runners API is down |
 | A judge reads it as a copy of Claude Code Review | It reviews agent runs on Netlify, which aren't pull requests; checks the agent's own claim; works across agents and sites as a morning batch; and its loop converges. The concept and submission say so |
@@ -380,10 +382,10 @@ The answers to Phase 1, task 4, with what was run.
 | Spike | Date | What was run | Answer |
 | --- | --- | --- | --- |
 | 1. Agent Runners from a function | | Pending: needs the token on a Deploy Preview and the seed runs | |
-| 2. Database cost per wake | | Pending: needs the first migration on a Deploy Preview | |
-| 3. Keeping the database asleep | | Pending: the logic on a Deploy Preview; the edge once the site is public | |
+| 2. Database cost per wake | Dec 5 | PR 9's Deploy Preview (never merged): `@netlify/database` and one tiny migration provisioned the database (production plus the preview's branch). `GET /api/spike/db` ran one timed query, warm and again after 5 idle minutes, from Pim's Chrome. The Database page read afterwards | **A wake adds about 1.2 seconds to the first query, and the database can't be capped.** Warm, a query took 12 to 157 ms (0.4 to 1.4 s round trip from Manila). After 7 idle minutes the first query took 1,203 ms (3.1 s round trip) and the next one 16 ms, so a visitor who wakes it waits about 3 seconds. Auto-scale shows 1–4 compute units and "Upgrade to configure": **on Personal the maximum can't be set to 1**. Sleep after 5 minutes is the default. The credits per wake are read from the usage page once it updates (Pim's Usage page, to fill in on Dec 6) |
+| 3. Keeping the database asleep | Dec 5 | PR 9's Deploy Preview: `GET /api/spike/cached` with `Netlify-CDN-Cache-Control: public, durable, s-maxage=3600` and `Netlify-Cache-Tag: demo`, each call returning a fresh id; `POST /api/spike/purge` calling `purgeCache({ tags: ["demo"] })`. Six reads, a purge, three reads, from Pim's Chrome | **Yes, and team login does not turn caching off.** Six reads 0.8 s apart got the same response with an edge hit, so the function ran once. The purge was accepted in 0.37 s; the next read was a new response (an edge miss, stored), and the reads after it hit the edge again. Production still needs a check once public (Phase 7, task 2), but the design holds: demo pages from the CDN, purged by tag when data changes |
 | 4. Models | | Pending: needs the seed runs and Pim's go-ahead for the gateway calls | |
-| 5. Scheduled and background | | Pending: needs the collector's first version | |
+| 5. Scheduled and background | Dec 5 | PR 9's Deploy Preview: scheduled `spike-collect` (Run now on the preview) calls the background function `/api/spike/review`, which waits 70 seconds | **The background function works; the handover is blocked by team login.** Called from Pim's Chrome, the background function answered `202` in 0.3 s and ran 70 s to the end. Called from the scheduled function, it got **`401`** in 0.1 s: team login guards function URLs from server-side calls too. At runtime `DEPLOY_URL` and `DEPLOY_PRIME_URL` are not set; the request's own origin is the deploy's permalink, `URL` and `context.site.url` are production. So the collector's handover works only once `overnight-pim` is public; until then the collector must be tested by calling the background function from a signed-in browser. How long the real collection takes waits for the seed runs |
 
 ## Sources
 

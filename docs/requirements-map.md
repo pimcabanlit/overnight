@@ -124,6 +124,6 @@ In order of risk to the submission:
 2. **The seed runs.** The demo needs ten real runs and a recorded send-back on the sample site, each with
    Pim's go-ahead, while Unwrap may need the same three run slots.
 3. **Public access.** Team login protects every project today. Production and the sample site's
-   previews must open logged out before launch.
-4. **Database cost on judges' visits.** Spike 2 and 3 must show the demo can be served without waking
-   the database on every visit.
+   previews must open logged out before launch, and the collector's handover needs it too (spike 5).
+4. **Database cost on judges' visits.** Spike 3 showed the CDN serves a cached function response
+   without running it again, and purge by tag refreshes it; spike 2's credits per wake are still to read.

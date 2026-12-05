@@ -26,7 +26,7 @@ Terms used throughout:
 | Production deploy | `6b10efb08da5a9826bb7a62e` from `main@56e2d54`, Dec 3, 12:27 PM Manila (10 seconds). The next three pushes to `main` (`fcfe3a6`, `a4bc313`, `307c489`, Dec 3) failed with "Build blocked: Unrecognized Git contributor" (lesson 1) |
 | Regions | Functions `iad`, Blobs `us-east-2` (from the production deploy) |
 | AI Gateway | Turns on after the first production deploy, which exists. Not yet called |
-| Netlify Database | Not provisioned yet: it is created on the first deploy that has `@netlify/database` in `package.json` |
+| Netlify Database | Provisioned Dec 5 by spike PR 9's Deploy Preview (with Pim's go-ahead): a production branch, still empty, and the closed PR's branch (2 of 100). Auto-scale 1 to 4 compute units, which Personal can't change; sleeps after 5 idle minutes. The spike's `spike_wake` table exists only on PR 9's branch |
 | Access control | **Team login on all of the team's projects**, production included. Nothing is public yet |
 | Collaboration tools | Netlify Drawer enabled on Deploy Previews; heads-up display off |
 | Automatic deploy deletion | 90 days (can't be changed on this plan) |
@@ -74,6 +74,7 @@ Checked Dec 5 from a Claude Code cloud session:
 | Dec 5 | Commits authored as Pim build: PR 1's Deploy Preview completed in 10 seconds | Deploys page in Pim's Chrome |
 | Dec 5 | Network access from a cloud session | `curl` status codes from the session |
 | Dec 5 | AI Gateway env vars, limits, rate limits per plan (Personal: 450 credits a minute per team); Database provisioning, branches and migrations | `get-netlify-coding-context` for `netlify-ai-gateway` and `netlify-database` |
+| Dec 5 | Spikes 2, 3 and 5: a database wake, CDN caching and purge by tag behind team login, a scheduled function's handover to a background function | PR 9's Deploy Preview, from Pim's Chrome and the Functions log ([build-plan.md](build-plan.md), Spike log) |
 
 ## Lessons learned
 
@@ -89,6 +90,9 @@ Carried over from Unwrap's setup where they apply to this team, then Overnight's
 | 6 | `vite build` failed in Unwrap with "Cannot read properties of undefined (reading 'Intrinsic')" | TypeScript 7 has no JavaScript API, which the Netlify Vite plugin's tooling loads | Pin TypeScript 6 until the plugin supports 7, if this repo uses Vite |
 | 7 | An environment variable didn't reach production functions (Unwrap) | A function sees a variable only from deploys built after it is set | Set a variable before the deploy that needs it |
 | 8 | A token pasted into a variable's Key box showed in the list (Unwrap) | Netlify hides values, never keys | When guiding Pim: the name goes in Key, the secret only in the value box. If a secret shows, delete and revoke it at once |
+| 9 | A scheduled function's `fetch` to the project's own background function got `401` (Dec 5, spike 5) | Team login guards every deploy URL, function routes included, from server-side calls too | The handover works only on a public project. Until `overnight-pim` is public, start the background function from a signed-in browser to test it |
+| 10 | `DEPLOY_URL` and `DEPLOY_PRIME_URL` were empty in a function at runtime (Dec 5, spike 5) | They are build variables. At runtime `URL` and `context.site.url` give production, and `new URL(req.url).origin` gives the deploy's own permalink | Build a function's call to its own deploy from the request's origin |
+| 11 | The database's auto-scale and sleep settings say "Upgrade to configure" (Dec 5, spike 2) | Personal uses the default compute: 1 to 4 units, sleep after 5 minutes | Keep the database asleep by serving demo pages from the CDN cache (spike 3) instead of capping compute |
 
 ## Observed cost
 
@@ -96,9 +100,12 @@ Filled in from the first gateway calls, seed runs and deploys.
 
 | Date | What | Models or agent | Credits | Notes |
 | --- | --- | --- | --- | --- |
+| Dec 5 | Spikes 2, 3 and 5 on PR 9's Deploy Preview: provisioning, about 20 database queries over 10 minutes, one 70-second background function | none | To read on the Usage page once it updates | The database page showed 0.0 GB-hours right after; to fill in on Dec 6 |
 
 ## Follow-ups
 
-1. **Make `overnight-pim` public** before launch, keeping private routes behind the app's own sign-in.
+1. **Make `overnight-pim` public** before launch, keeping private routes behind the app's own sign-in. The
+   collector's handover from the scheduled to the background function needs it (lesson 9), so the
+   earlier the better, once the app has nothing private on it.
 2. **Rate-limiting rules** on every function that calls AI Gateway, once they exist.
 3. **Measure** the summary and audit on two or three model pairs before setting caps.
