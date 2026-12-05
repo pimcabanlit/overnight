@@ -71,6 +71,7 @@ Checked Dec 5 from a Claude Code cloud session:
 | Date | What | How |
 | --- | --- | --- |
 | Dec 5 | Project, repository link, build settings, deploy history, Drawer, deploy deletion | Netlify MCP project and deploy readers; Deploys and Developer settings pages in Pim's Chrome |
+| Dec 5 | Commits authored as Pim build: PR 1's Deploy Preview completed in 10 seconds | Deploys page in Pim's Chrome |
 | Dec 5 | Network access from a cloud session | `curl` status codes from the session |
 | Dec 5 | AI Gateway env vars, limits, rate limits per plan (Personal: 450 credits a minute per team); Database provisioning, branches and migrations | `get-netlify-coding-context` for `netlify-ai-gateway` and `netlify-database` |
 
@@ -98,8 +99,6 @@ Filled in from the first gateway calls, seed runs and deploys.
 
 ## Follow-ups
 
-1. **Confirm builds work:** the first pull request's Deploy Preview should build now that `pimcabanlit`
-   is a Git contributor (lesson 1).
-2. **Make `overnight-pim` public** before launch, keeping private routes behind the app's own sign-in.
-3. **Rate-limiting rules** on every function that calls AI Gateway, once they exist.
-4. **Measure** the summary and audit on two or three model pairs before setting caps.
+1. **Make `overnight-pim` public** before launch, keeping private routes behind the app's own sign-in.
+2. **Rate-limiting rules** on every function that calls AI Gateway, once they exist.
+3. **Measure** the summary and audit on two or three model pairs before setting caps.
