@@ -1,0 +1,409 @@
+# Build plan
+
+How Overnight gets from an empty Netlify project to a Netlify Unwrapped Week 2 submission. It lists what
+is already decided, what is still Pim's to decide, the order of work with a test for when each task is
+done, the budget, the risks and their fallbacks, the judge's walkthrough and the submission checklist.
+
+- **Submission deadline:** Mon **Dec 14, 2026, 11:59 PM Pacific** (Tue Dec 15, 3:59 PM Manila).
+  **Target: submit on Mon Dec 14 by 10:00 PM Manila.** Tue Dec 15 until 3:59 PM is the buffer, not the
+  plan.
+- **Judging:** a pass/fail screen (fits the theme, meaningfully uses a featured primitive, follows the
+  rules), then scoring from Dec 15 to 17 on creativity, use of the primitive and polish, equally weighted,
+  winners on Dec 18. What is judged is the last production deploy before the deadline. After it, **no
+  production deploys** of `overnight-pim` until Dec 18, and the app stays **public, working and free
+  through Dec 31**.
+- **Where it stands (Dec 5, 7 PM Manila):** the repo has the Claude Code and Netlify setup, `CLAUDE.md`,
+  `REVIEW.md`, the PR template and [netlify-setup.md](netlify-setup.md) (PR #1, merged), and this plan.
+  `overnight-pim` exists, is linked to the repo, builds Deploy Previews (PR #1's built in 10 seconds) and
+  has one production deploy (a static page from Dec 3), so AI Gateway should already be on. No app code,
+  no database, no environment variables, no sample site and no agent run yet. Team login protects every
+  project on the team. **Unwrap (Week 1) has priority until it is submitted on Mon Dec 7**, so until then
+  Overnight work is docs and spikes that spend nothing.
+
+What Overnight is and why goes in `concept.md`; how it fits together, the modules, caps and the cost
+plan in `architecture.md`; the tables, settings, scanner rules and limits in `data-dictionary.md`; how
+it looks in `look-and-feel.md`; every hackathon rule against its status in `requirements-map.md`
+(Phase 1, task 1 writes them). The Netlify setup is in [netlify-setup.md](netlify-setup.md); the
+guardrails and the Agent Runner, AI Gateway and Database rules are in [CLAUDE.md](../CLAUDE.md). This
+plan is the order of work. Update a task's status in the same PR that finishes it.
+
+## The idea in one paragraph
+
+Overnight is the page a tech lead opens at 9 AM to see what their AI coding agents did overnight on
+their Netlify sites: "something your team will open every morning". A scheduled function collects every
+Agent Runner run since the last morning, with its diff and the agent's own summary of what it did, into
+**Netlify Database**. Deterministic rules flag the risky lines first. Through **AI Gateway**, one model
+explains each run in plain words and a second model from another provider audits that explanation and
+the agent's own claim against the diff, sentence by sentence. Each run lands in a risk tier, and the
+reviewer approves it, archives it or sends a drafted note back to the agent. Every decision, and every
+answer to every flag, is stored, so Overnight learns which rules are noise, which agents need the most
+send-backs and how many rounds a fix takes. The goal, borrowed from how the Claude Code team reviews its
+own code: **the least human attention per run, with no more mistakes getting through.**
+
+There are two workspaces. The **demo workspace** is a fixed morning of real runs on a fictional sample
+site, with planted risks, that every visitor sees with no sign-in; a visitor's decisions there are kept
+for that visitor only, so every judge starts from the same morning, and a send-back plays a recorded real
+session. The **live workspace** is the same sample site collected by the real scheduled function every
+morning, where only Pim can act.
+
+## Decisions already made
+
+| Topic | Decision |
+| --- | --- |
+| Name | **Overnight** |
+| Track and theme | Track 2, **Work tools**: "something your team will open every morning" |
+| Featured primitives | **AI Gateway** and **Netlify Database** both power core features: the gateway writes every summary, audit and send-back note across two providers; the Database holds every run, flag, summary (cached by diff hash), decision, answer and trend. Agent Runners is the data source only, a Week 1 primitive, and the submission says so |
+| Concept (Dec 3) | Pim's use-case recommendation of Dec 3, the top pick of three: collect, scan, explain, audit, review, learn |
+| Separate from Unwrap (Dec 3) | Its own repo and Netlify project; no shared code, environment variables or project. Reading Unwrap's docs for Netlify lessons is fine; copying its code is not (REVIEW.md rule 14) |
+| Commits (Dec 3) | Authored as Pim with the Claude co-author trailer. `pimcabanlit` is a linked Git contributor, so they build (confirmed by PR #1, Dec 5) |
+| Spending needs a yes (Dec 3) | Every agent run Claude starts, every production deploy, every environment variable and every database reset or migration outside a Deploy Preview needs Pim's go-ahead, with the agent and model named for a run |
+| Plan and credits (Dec 5) | The team is on **Personal** (1,000 credits from Dec 5 to Jan 4, 3 active agent runs) and shares one balance with Unwrap. **777 credits were left on Dec 5, 7 PM Manila.** The AI Credit Usage Limit (500) stops agent runs only, never AI Gateway, so Overnight caps its own spend (Budget, below). Each merge to `main` is a 15-credit production deploy |
+| Repo setup (Dec 5, PR #1) | `CLAUDE.md`, `REVIEW.md`, the PR template, `.nvmrc` (Node 24), `.gitattributes` (LF), Database permissions in `.claude/settings.json`, and [netlify-setup.md](netlify-setup.md) |
+
+## Open decisions (Pim)
+
+Each one blocks the task named in "Needed by". The recommendation is what this plan assumes until Pim
+decides.
+
+| Decision | Options | Recommendation | Needed by |
+| --- | --- | --- | --- |
+| Where the runs come from | Netlify Agent Runner runs only, or GitHub pull requests too | **Agent Runner runs only.** That is the gap no tool fills (no cross-site view, no risk ranking, no check of the agent's claims), the API gives the agent's own summary per session (`result`), which the audit needs, and GitHub review is already served by Code Review and others | Phase 1, task 1 |
+| The sample site | A new Netlify project without Git, deployed by Netlify Drop (runs start from that deploy), or one linked to a new GitHub repo (runs make branches) | **Without Git, by Drop**, as Unwrap's template proved works (its lessons 12 and 14): no branches, no contributor check, no second repo to keep. A fictional holiday shop with a login form, a session timeout, tests, a payments module, a migration, `package.json` and a CI file, so planted risks have somewhere to live. Previews public, `noindex` | Phase 1, task 3 |
+| Who can act | (a) No sign-in: everyone sees the demo workspace and actions there replay recorded results; (b) plus one reviewer account for Pim, whose passphrase is a secret environment variable, for the live workspace's real actions; (c) "Sign in with Netlify" (OAuth) for any team | **(a) and (b).** Netlify OAuth has no scopes, so a token grants a user's whole account: too much trust to ask of a judge for a hackathon. (c) stays a stretch goal (Phase 6) | Phase 4, task 3 |
+| Send-back in the demo | Real follow-up sessions (credits and one of the team's 3 run slots, shared with Unwrap) or replays of recorded ones | **Replay in the demo workspace, real only in Pim's live workspace**, capped per day. The recorded send-back is a real session from the seeding (Phase 1, task 3), so nothing shown is staged | Phase 4, task 3 |
+| Models | Which model writes and which audits, from two providers | **Measured, not guessed** (spike 4): two or three pairs over the seeded runs, the cheapest pair that catches every planted risk. Candidates from the gateway's list (Dec 5): `gemini-3.8-flash` or `gpt-6-luna` to write, `claude-haiku-5-5` or `claude-sonnet-5-5` to audit | Phase 3, task 1 |
+| App stack | Any framework the Netlify Vite plugin supports | **Vite and React** for the pages, **Netlify Functions** (scheduled and background ones too) for the API, **Netlify Database with Drizzle** (`drizzle-orm@beta`) for the data, TypeScript 6 (Unwrap's lesson: 7 breaks the Vite plugin) | Phase 2, task 1 |
+| Ideas from Code Review (Pim's Dec 5 ask) | Adopt them or not: risk tiers set by the change, every flag answered, review that converges, an approval per session, the self-check, honest coverage | **Adopt all six**, built into Phases 3 to 5 below, with the self-check as the first stretch goal. They turn the dashboard into a review system, and each one stores its evidence in the Database | Phase 1, task 1 |
+| Look and feel | The world the app lives in | **The night shift handing over to the morning**: a dark, quiet page at dawn that brightens as runs are cleared, with a light holiday touch. Written in `look-and-feel.md` with a clickable mockup before any page is built | Phase 1, task 1 |
+
+## Phases
+
+Each task has a **Done when** line: the check that proves it, not a description of the work. A phase is
+done when every task in it is. Days are Manila time. Anything that starts an agent run, sets an
+environment variable or deploys to production waits for Pim's go-ahead (see `CLAUDE.md`). **Plan very
+carefully, understand deeply, absorb thoroughly and review/test accordingly.**
+
+The rules for every phase:
+
+- **Fakes first.** Every module that calls the Agent Runners API or AI Gateway is built and tested
+  against a fake of it, so no test needs a token, a run or a credit.
+- **Merges are batched.** Each merge to `main` costs 15 credits, so each phase aims for one merge,
+  checked on its free Deploy Preview first.
+- **The page never waits on a model.** Summaries and audits are made when runs are collected, in a
+  background function, and read from the Database. A page view calls the gateway only for an action a
+  person clicks (a drafted note), under the caps.
+
+### Phase 1: Foundations and spikes (Sat Dec 5 to Tue Dec 8)
+
+Unwrap ships first: until Mon Dec 7 this phase is docs and spikes that cost nothing, and the seed runs
+wait for a free run slot and Pim's go-ahead.
+
+1. **Docs and decisions.** This plan, then `concept.md`, `architecture.md`, `data-dictionary.md`,
+   `requirements-map.md` and `look-and-feel.md` with a clickable mockup in `docs/mockup/`, reviewed and
+   merged, with `CLAUDE.md` and the README pointing to them. The open decisions above are answered.
+   Done when: the PRs are merged, every open decision has Pim's answer or a dated "assumed", and
+   `CLAUDE.md` lists the docs as the source of truth.
+2. **The planted risks.** A written list, in `data-dictionary.md`, of the 8 to 10 seed runs: for each,
+   the prompt the agent gets, what the agent will be told to claim (or will naturally claim), the risk
+   planted in the diff (a deleted test, a skipped test, a changed session timeout, a new dependency, a
+   migration, a CI file edit, a string that looks like a secret, a payments path), and the tier and flags
+   Overnight must produce. Two runs are clean on purpose, so the self-check can count false alarms. The
+   demo moment is one of the risky ones: "restyle the login form", whose diff also deletes a test and
+   changes the session timeout.
+   Done when: each seed run has its expected flags, tier and audit verdict written down before it runs,
+   so the result can be scored rather than admired.
+3. **The sample site and the seed runs.** The fictional shop (Open decisions, The sample site) as a new
+   Netlify project, deployed by Drop with Pim's go-ahead, previews public. Then the seed runs, each with
+   Pim's go-ahead naming the agent and model, spread across at least two agents (Claude and Codex) so the
+   per-agent trends have something to show, plus one real send-back on the demo-moment run so the replay
+   is a recording of a real session.
+   Done when: every seed run is `done` with a diff and a public preview, the recorded send-back's
+   session is `done`, and the credits each used are in [netlify-setup.md](netlify-setup.md), Observed
+   cost.
+4. **Spikes.** Answer each question in the Spike log at the end of this file, with what was run and a
+   date. They decide the architecture before code depends on it.
+   1. **Agent Runners from a function.** With a token Pim sets as a secret on a Deploy Preview, can a
+      function list a site's runs (`GET /agent_runners?site_id&account_id&from`, which needs both IDs),
+      read each run's sessions with their `prompt`, `result` (the agent's own summary), `agent_config`
+      and `usage`, and read the diff (`GET /agent_runners/{id}/diff`, `strip_binary=true`)? Does a
+      session's `result_diff` hold that session's own changes, so a send-back can be reviewed as the new
+      diff only? How big are the seeded diffs?
+   2. **Database cost per wake.** Provision the database from a Deploy Preview, then measure on the
+      usage page how much compute one cold query costs (the database sleeps after 5 minutes idle on
+      Personal and bills about 10 credits per compute-unit hour). Can the auto-scale maximum be set to 1
+      unit?
+   3. **Keeping the database asleep.** Do `GET` responses from a function with
+      `Netlify-CDN-Cache-Control: public, durable, s-maxage=…` and a `Netlify-Cache-Tag` serve the demo
+      workspace from the CDN without waking the database, and does `purgeCache` by tag refresh them? The
+      caching skill warns that password protection on any page turns caching off for the whole site, so
+      check whether team login does too, and finish this spike once the site is public if it does.
+   4. **Models.** The summary and the audit prompts, over the seeded diffs, on two or three model pairs
+      from two providers through AI Gateway. Record tokens, credits (from the usage page), seconds, and
+      the score against task 2's expected flags and verdicts.
+   5. **Scheduled and background.** A scheduled function (30-second limit, runs only on the published
+      deploy, "Run now" on a preview) hands the work to a background function (15 minutes, retried after
+      1 and 2 minutes on an error). Does the handover work, and how long does collecting and reviewing
+      the seed runs take?
+   Done when: every spike has an answer and a date in the Spike log, the models are chosen, and the
+   Budget's estimates are replaced by measured numbers.
+
+### Phase 2: Collect and scan (Wed Dec 9)
+
+1. **App skeleton.** The stack on `overnight-pim`: the morning page, a run's page, the trends page and
+   the "how it works" drawer as placeholders; `@netlify/database` with the first migration; Deploy
+   Previews on every PR. The look's base first: colour tokens, fonts, the top bar and the dawn frame
+   (`look-and-feel.md`, once written).
+   Done when: a PR's Deploy Preview shows each page with placeholder content at 375px and 1280px, its
+   migration applies on the preview's database branch, and `npm run check` passes.
+2. **The Agent Runners module.** One server-side module (`netlify/lib/agent-runners.mts`) holds the
+   token and every call: list runs per site, list sessions, read a run, read the diff, and later start a
+   follow-up session. Reads retried with back-off, a start never retried, every error code mapped
+   (`401` an expired token, `404` a run with no changes, `409`, `429`). Tested against a fake of the API.
+   Done when: tests against the fake cover each call and each error, and nothing else in the repo calls
+   `api.netlify.com`.
+3. **The collector.** A scheduled function every morning before the workday (one run a day, so the
+   database wakes once, not every hour) hands off to a background function that lists each watched
+   site's runs since the last collection and stores runs, sessions and diffs. Diffs are hashed and
+   trimmed to the size cap; a diff over the cap is stored as "not fully read" with the files it covered.
+   Done when: against the fake, a night with new runs, a quiet night, a failed run, a run still going, a
+   huge diff and an expired token each end in the right rows, and a second collection of the same night
+   adds nothing.
+4. **The scanner.** Deterministic rules, no AI, each a small tested function that returns flags with
+   their file and lines: deleted or skipped tests, sensitive paths (set per site), new or changed
+   dependencies, migrations, CI and workflow files, strings that look like secrets (redacted before
+   anything is stored or sent), and lock files. Each flag has a rule ID, a severity and a reason in
+   plain words. Paths that always need a person (auth, payments, migrations, CI, dependencies) come from
+   these rules, never from a model.
+   Done when: each rule has tests on hand-written diffs, and the seeded diffs produce exactly the flags
+   task 2 of Phase 1 wrote down.
+
+### Phase 3: Explain, audit and rank (Thu Dec 10)
+
+1. **The summary.** Through AI Gateway with the chosen writer model and the provider's own SDK: what
+   changed, why, and what it did not touch, in plain words, citing files. The diff and the agent's text
+   go in as quoted, delimited, length-capped data, never as instructions. Stored keyed by diff hash and
+   prompt version, so nothing is summarized twice. The prompt lives in `prompts/`.
+   Done when: tests against a fake gateway show the prompt's shape, the cache hit on a second run, and
+   the cap on input; and on the seeded runs (with Pim's go-ahead, credits recorded) every summary names
+   the files it covers.
+2. **The audit.** The second model, from another provider, gets the diff, the summary and the agent's
+   own `result`, and marks each sentence `supported` or `unsupported` with the lines that show it, plus a
+   mismatch line when the agent's claim leaves something out ("the agent says it only restyled the login
+   form; the diff also changes the session timeout"). Structured output, checked against a schema; a
+   malformed answer is retried once, then shown as "audit unavailable", never as clean.
+   Done when: on the seeded runs, the audit marks the demo moment's claim unsupported with its lines, and
+   finds no mismatch on the two clean runs.
+3. **Risk tiers and the ranking.** Each run lands in one tier, set by what it changes, not by who or
+   which agent made it: **skim** (no flag, audit clean), **one look** (flags, none on an always-a-person
+   path) or **look closely** (an always-a-person path, an unsupported claim, or "not fully read"). One
+   extra model question can raise a tier ("does this need a person even though its tier says no?"),
+   never lower it.
+   Done when: the seeded runs land in the tiers Phase 1, task 2 wrote down, and a test shows the model
+   can raise a tier but not lower one.
+4. **Honest coverage.** Every run keeps a stamp of what was reviewed: the session, the diff hash, the
+   rules version, the models, what was sent to each (with secrets redacted and excluded paths left out)
+   and what it cost. A "what we sent" panel shows it, and each run says what these checks can't see
+   (behaviour at run time, the preview's look, anything over the size cap).
+   Done when: for each seeded run the panel shows exactly what the fake gateway received, and nothing
+   from an excluded path or a redacted secret appears in it.
+
+### Phase 4: The morning page and decisions (Fri Dec 11 to Sat Dec 12)
+
+1. **The morning page.** The headline count first ("3 look closely, 5 one look, 2 skim", or "Quiet
+   night, nothing to review" when that is true), then the cards by tier: the agent, the site, the
+   agent's claim with the audit's marks (unsupported sentences struck through), the flags, the summary
+   and the preview link. A flag opens the diff at its lines.
+   Done when: on the demo workspace, clicking the demo moment's flag lands on the deleted test's lines,
+   and the page is checked at 375px and 1280px with reduced motion off and on.
+2. **Every flag answered.** Each flag must be answered before a run can be approved: fixed by a
+   send-back, or closed as "wrong", "intentional" or "doesn't matter", with an optional word. Each answer
+   is a row, which is how Overnight measures noise.
+   Done when: a run with an open flag can't be approved, and each answer is stored with who, when and the
+   flag's rule.
+3. **Approve, archive, send back.** Approve and archive are rows in the audit trail (who, what, when,
+   which session). An approval covers one session: if the agent adds a session after it, the approval
+   no longer counts and the card comes back. Send back: AI Gateway drafts a note from the open flags,
+   naming the class of problem so the agent fixes every instance, never repeating a finding it already
+   sent; the reviewer edits it; one click sends it as a follow-up session (Pim's live workspace) or plays
+   the recorded one (the demo workspace). In the demo workspace every decision is stored against the
+   visitor (a random visitor ID in a cookie) and never changes what the next visitor sees.
+   Done when: tests against the fakes show two visitors' decisions kept apart, an approval voided by a
+   new session, a drafted note that cites its lines and repeats nothing, and a send-back refused by
+   `409 active_session_exists`, by the daily cap and by `429`, each with a plain message.
+4. **Review that converges.** After a send-back, only the new session's diff is reviewed. A send-back's
+   flags clear only when its session passes three checks: it fixes what it was sent back for, it raises
+   no new flag, and nothing else changed. After three send-backs on one run, Overnight stops offering a
+   fourth and says to step back and rethink the approach.
+   Done when: the demo moment's recorded send-back clears its flags, a test with a fix that adds a new
+   flag keeps the card open, and the fourth send-back is refused.
+
+### Phase 5: Learn, guardrails and polish (Sun Dec 13)
+
+1. **Trends.** From the Database: send-back rate and rounds-to-approve per agent, the paths that keep
+   getting flagged, each rule's answers (how often "wrong" or "doesn't matter", so a noisy rule shows as
+   noisy), and minutes of attention saved (runs cleared at "skim").
+   Done when: the trends page draws from the demo workspace's rows, and each number matches a SQL query
+   written in the test.
+2. **Team rules.** Per site: sensitive paths, excluded paths and the team's review notes, read from a
+   `REVIEW.md`-style file on the site's production branch, never from the agent's own diff, so a run
+   can't rewrite its reviewer's instructions. Send-back reasons can be saved as a rule that rides along
+   with the next note.
+   Done when: a seeded diff that edits the rules file doesn't change how that run is reviewed.
+3. **Caps and the cost guard.** A daily credit budget for AI Gateway, counted from each call's token
+   usage and stored in the Database: at the cap the app stops calling the gateway and says so. Caps per
+   visitor and per day on drafted notes and send-backs, kept in the Database. Rate-limit rules on the
+   functions that call the gateway (Personal allows 2 code-based rules per project, so they go on the two
+   that spend). Demo workspace pages served from the CDN cache (spike 3) so a judge's visit doesn't wake
+   the database.
+   Done when: tests show each cap refusing with a plain message, the daily budget stopping gateway calls,
+   and the rate-limit rules listed in the Deploy Preview's post-processing.
+4. **States and polish.** Empty ("quiet night"), loading, failed or cancelled runs, an expired token, a
+   huge diff, the audit unavailable and the budget reached, each in the look's style; mobile first;
+   keyboard reachable; readable contrast; every animation with a reduced-motion version.
+   Done when: every page has been opened in each state at 375px and 1280px, with a screenshot, against
+   `look-and-feel.md`, reduced motion on and off, with no console errors.
+
+**Feature freeze: end of Sun Dec 13.** After this, only bug fixes and submission material.
+
+### Phase 6: Stretch goals (only if Phases 1 to 5 are done before the feature freeze)
+
+Each is its own PR, off the critical path, merged before the feature freeze or cut, in the reverse of
+this order if time runs short.
+
+1. **The self-check: "How good is the reviewer".** The seeded runs and their expected flags are an eval
+   set. A capped scheduled function scores the current prompts and models against it (planted risks
+   caught, false alarms on the clean runs) and stores the score, and a page shows it. A change to a
+   prompt or model must not lower it. Done when: the page shows a stored score with its date, models and
+   prompt versions, and a test shows a worse prompt fails the comparison.
+2. **"Try your own diff".** A judge pastes a diff (capped in size) and gets the scanner, the summary and
+   the audit live, rate limited and inside the daily budget. Done when: a pasted diff is reviewed within
+   the caps, and an oversized or hostile one is refused or quoted as data.
+3. **An MCP endpoint for agents.** Agents read their own review history and the team's rules before they
+   start, a nod to agent experience. Done when: an MCP client lists the tools and reads a run's review.
+4. **Sign in with Netlify.** OAuth for any team, the token encrypted server-side, read endpoints only
+   until a click. Done when: a second Netlify account sees only its own runs.
+
+### Phase 7: Launch and submission (Mon Dec 14, buffer to Tue Dec 15, 3:59 PM)
+
+1. **Fresh-visitor test.** In a logged-out browser on a phone and a laptop, from the home page through
+   the demo workspace, the demo moment, a send-back replay and the trends, as a judge would.
+   Done when: every step works with no help, and each problem found is fixed or written down.
+2. **Make it public.** `overnight-pim`'s production is public (team login off for it, Pim), and the
+   sample site's previews are public. Then spike 3's caching is checked on production.
+   Done when: the production URL and a seed run's preview open logged out, and a demo page shows a
+   `Cache-Status` hit.
+3. **Production deploy.** With Pim's go-ahead, the final production deploy, then one morning collection
+   run on it (scheduled functions run only on the published deploy).
+   Done when: the app is live, the collection ran on production, and the walkthrough below works on it.
+4. **Submit.** The form at netlify.com/unwrapped/submit, filled from the checklist below.
+   Done when: the submission is confirmed, by Mon Dec 14, 10:00 PM Manila as the target.
+
+## Budget
+
+Credits are shared with Unwrap, and an empty balance takes every site on the team offline, so Overnight
+plans its spend from Dec 5 to Dec 31 against a ceiling of **250 credits**, about a third of the 777 left
+on Dec 5. The estimates are replaced by measured numbers as the spikes answer.
+
+| Use | Estimate | How it is held down |
+| --- | --- | --- |
+| Production deploys (15 each) | 6 merges, 90 credits | One merge a phase, work checked on free Deploy Previews |
+| Seed runs and the recorded send-back (agent inference, counts toward the 500 AI limit) | 10 runs at about 4 credits, 40 | Cheapest models that make a realistic diff; Pim's go-ahead per batch |
+| Database compute (about 10 credits per compute-unit hour, sleeps after 5 idle minutes) | 50 | One collection a day, demo pages from the CDN cache, auto-scale capped at 1 unit if allowed (spike 2) |
+| AI Gateway (summaries, audits, notes, the self-check) | 40 | Made once per diff hash, capped input, a daily credit budget in the app, rate limits |
+| Functions compute, bandwidth, web requests | 30 | Small pages and cached responses |
+
+If measured cost runs over, the cut order is: the self-check's schedule (run it by hand), "Try your own
+diff", the live workspace's daily collection (keep the demo workspace only).
+
+## Risks
+
+| Risk | Fallback |
+| --- | --- |
+| Overnight's spend takes the shared balance to zero and both entries go offline | The 250-credit ceiling above; a daily gateway budget in the app; the database kept asleep; the usage page checked each day; auto recharge is Pim's option through Dec 31 |
+| The database stays awake on every judge's visit and its compute adds up | Demo pages served from the CDN's durable cache with tags, purged only when data changes; one collection a day; spike 2 measures the cost of a wake before anything depends on it |
+| Team login turns off CDN caching until the site is public | Spike 3 finishes after the site is public (Phase 7, task 2); until then caching is tested on the logic, not the edge |
+| "It's a dashboard, not delightful" | The demo moment (the audit striking the agent's claim), the send-back that clears its flags, and a look with a world of its own; the headline count first |
+| Judges have no agent runs | The demo workspace is real runs on the sample site with planted risks, needs no sign-in, and is served from the Database even if the Agent Runners API is down |
+| A judge reads it as a copy of Claude Code Review | It reviews agent runs on Netlify, which aren't pull requests; checks the agent's own claim; works across agents and sites as a morning batch; and its loop converges. The concept and submission say so |
+| "Isn't Agent Runners a Week 1 primitive?" | It is the data source. AI Gateway and the Database power the core features, and the submission line says exactly that |
+| A model misses a risk, or an audit is wrong | Rules raise the flags, not models; the audit can raise a tier, never lower one; every claim links to lines; a person decides; the self-check measures misses |
+| Text in a diff steers the models (prompt injection) | Diffs and agent text go in quoted, delimited and capped; rules don't read model output; team rules come from the production branch, never the run's diff; REVIEW.md rule 3 |
+| The audit's output is malformed or times out | Schema-checked, retried once, then "audit unavailable", never "clean"; reviews made in a background function, not on page load |
+| The Agent Runners API is new and changes, or the token expires | Only documented, public operations (the hooks endpoints are internal, so polling it is); runs are stored, so the demo works without the API; `401` shows "reconnect" |
+| The Netlify token grants the whole account | A personal access token for Pim's live workspace only, secret, Production only, expiring after Dec 31; read endpoints only until a click; no OAuth for judges |
+| A send-back starts a run that spends, or holds one of the 3 run slots Unwrap also needs | Replays in the demo workspace; real ones only in Pim's live workspace, capped per day, and never while Unwrap's final runs are going |
+| An agent and the reviewer keep each other busy | Three send-backs at most per run, diff-only re-review, no repeated findings |
+| Preview databases copy production data | The demo data is fictional; a preview link is shared only with that in mind |
+| One builder, Unwrap until Dec 7, seven days | Docs and spikes in Unwrap's gaps; feature freeze at the end of Sun Dec 13; stretch goals only if early; submit Mon Dec 14 |
+
+## Judge's walkthrough
+
+No video is required. Judges open the live site, so the first two minutes have to sell it on their own.
+This is the path the home page leads a judge through.
+
+| Time | What the judge sees | What it proves |
+| --- | --- | --- |
+| 0:00–0:15 | "It's 9 AM. Your agents opened 10 previews overnight. Which ones can you trust?" The headline count: 3 look closely, 5 one look, 2 skim | The idea in one line, and a ritual worth opening every morning |
+| 0:15–0:45 | Skim two clean runs in a few seconds each: the summary, the audit's ticks, nothing flagged | Attention goes where the risk is |
+| 0:45–1:30 | The top card: the agent says it only restyled the login form. The audit strikes that sentence out: the diff also deletes a test and changes the session timeout. One click lands on the line | AI Gateway's two providers, one writing and one checking, catching what a summary hid |
+| 1:30–2:10 | Send back: the drafted note cites the two lines; edit one word; the recorded follow-up plays, the new diff is reviewed alone, and the flags clear. Approve | A person decides, and the loop converges |
+| 2:10–2:40 | Trends: send-backs by agent, the paths that keep getting flagged, which rules are noise | Netlify Database turns every decision into something the team learns from |
+| Any time | The "how it works" drawer names AI Gateway and Netlify Database behind each screen, and "what we sent" shows every call | The primitives are the product, and nothing is hidden |
+
+## Submission checklist
+
+- [ ] Your name and email
+- [ ] App name and a one-line description
+- [ ] Live site URL (`https://overnight-pim.netlify.app`, public)
+- [ ] Netlify team slug (`ephraim-cabanlit`)
+- [ ] Track 2, theme: Work tools
+- [ ] Primitives: AI Gateway and Netlify Database, with a line on how each powers a core feature, and
+      Agent Runners named as the data source
+- [ ] Code link (optional): this repo, public or shared on request within 5 business days
+- [ ] Built on or after Dec 1, 2026, with commit history to show it
+- [ ] Public, working and free without sign-in, with a demo workspace that needs no agent runs
+- [ ] A notice saying what is sent to which models and stored, and that the demo data is fictional
+- [ ] No third-party trademarks, characters or music in the app or the sample site
+- [ ] Final production deploy before Tue Dec 15, 3:59 PM Manila, then none until Dec 18
+- [ ] Credits and caps set to keep the app live through Dec 31
+
+## Spike log
+
+The answers to Phase 1, task 4, with what was run.
+
+| Spike | Date | What was run | Answer |
+| --- | --- | --- | --- |
+| 1. Agent Runners from a function | | Pending: needs the token on a Deploy Preview and the seed runs | |
+| 2. Database cost per wake | | Pending: needs the first migration on a Deploy Preview | |
+| 3. Keeping the database asleep | | Pending: the logic on a Deploy Preview; the edge once the site is public | |
+| 4. Models | | Pending: needs the seed runs and Pim's go-ahead for the gateway calls | |
+| 5. Scheduled and background | | Pending: needs the collector's first version | |
+
+## Sources
+
+Checked on Dec 5, 2026.
+
+- The hackathon facts, Official rules and Resources files in the project, and Pim's use-case
+  recommendation of Dec 3.
+- Netlify's OpenAPI spec, `swagger.yml` in `netlify/open-api` (v2.65.0): `listAgentRunners` (needs
+  `site_id` and `account_id`; filters `state`, `from`, `to`), `listAgentRunnerSessions`,
+  `getAgentRunnerDiff` (`404` when a run has no changes, `strip_binary`), `createAgentRunnerSession` and
+  its errors (`409 active_session_exists` and `follow_up_unavailable`, `429 concurrency_limit_reached`
+  and the credit limits); a session's `prompt`, `result` ("the agent's summary of what it did"),
+  `result_diff`, `agent_config`, `usage` and `deploy_url`. The `agent_runner_hooks` endpoints and the
+  upload URL are marked internal, so Overnight polls and never uploads.
+- Netlify docs: Scheduled Functions (30-second limit, published deploys only, "Run now"); Background
+  Functions (15 minutes, retries); Netlify Database overview and Billing, limits and compliance (compute
+  10 credits per unit-hour, bandwidth 20 credits per GB, Personal: 5 databases, 100 branches, sleep after
+  5 minutes, at most 4 compute units); Configure sleep on inactivity; How credits work (production
+  deploys 15 credits, Deploy Previews free, compute 10 credits per GB-hour, AI inference 180 credits per
+  USD, web requests 2 credits per 10,000); AI Gateway overview (models served directly, as listed on
+  Dec 5); Rate limiting (code-based rules on all plans, 2 per project on Personal, windows up to 180
+  seconds); Get started with the API (OAuth2 at `app.netlify.com/authorize`, 500 requests a minute);
+  Agent Runners overview and Make changes (run limits per plan, credits).
+- Netlify skills through `get-netlify-coding-context`: `netlify-ai-gateway`, `netlify-database`,
+  `netlify-caching` (durable cache, cache tags, `purgeCache`, password protection turning caching off).
+- The team's Usage & billing page in Pim's Chrome (Dec 5, 7 PM Manila): 777 credits available, billing
+  period Dec 5 to Jan 4, 2027.
+- How the Claude Code team does code review (claude.dev blog, Oct 15, 2026), Code Review and Claude
+  Security docs (code.claude.com): the ideas adopted in Phases 3 to 6.
