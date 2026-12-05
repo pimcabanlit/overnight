@@ -229,6 +229,11 @@ wait for a free run slot and Pim's go-ahead.
    malformed answer is retried once, then shown as "audit unavailable", never as clean.
    Done when: on the seeded runs, the audit marks the demo moment's claim unsupported with its lines, and
    finds no mismatch on the two clean runs.
+   Status (Dec 6): built and tested against the fake gateway with scripted verdicts
+   (`test/audit.test.mts`): the auditor's provider, numbered sentences, every mark with lines that exist,
+   the demo moment's stored marks and mismatch, no mismatch on the clean stand-ins, "audit unavailable"
+   after two malformed answers, and the cache. Whether a real model judges the demo moment right waits on
+   the real seed runs (after Dec 7) and Pim's go-ahead for spike 4's measured calls.
 3. **Risk tiers and the ranking.** Each run lands in one tier, set by what it changes, not by who or
    which agent made it: **skim** (no flag, audit clean), **one look** (flags, none on an always-a-person
    path) or **look closely** (an always-a-person path, an unsupported claim, or "not fully read"). One
@@ -236,12 +241,22 @@ wait for a free run slot and Pim's go-ahead.
    never lower it.
    Done when: the seeded runs land in the tiers Phase 1, task 2 wrote down, and a test shows the model
    can raise a tier but not lower one.
+   Status (Dec 6): built (`netlify/lib/tiers.mts`, stored by the review step) and tested
+   (`test/tiers.test.mts`): the ten stand-in seed runs, collected end to end with scripted audits, land
+   in the data dictionary's tiers (4 look closely, 4 one look, 2 skim), and a test over every combination
+   of flags, coverage and audit shows the audit raises by one at most and never lowers. Waits on the real
+   seed runs (after Dec 7) and the real audits (spike 4) to be scored the same way.
 4. **Honest coverage.** Every run keeps a stamp of what was reviewed: the session, the diff hash, the
    rules version, the models, what was sent to each (with secrets redacted and excluded paths left out)
    and what it cost. A "what we sent" panel shows it, and each run says what these checks can't see
    (behaviour at run time, the preview's look, anything over the size cap).
    Done when: for each seeded run the panel shows exactly what the fake gateway received, and nothing
    from an excluded path or a redacted secret appears in it.
+   Status (Dec 6): done against the stand-in seed diffs (`test/sent.test.mts`): each run's panel shows,
+   byte for byte, every request the fake gateway received, and no excluded file, lock file or planted
+   key appears in a request, a panel or a stored row. Every run keeps its stamp (`runs.review_stamp`),
+   shown on `/runs/:id/sent` with what the checks can't see. The read route and page are built and
+   checked at 375px and 1280px. To repeat on the real seed runs after Dec 7, with the real models.
 
 ### Phase 4: The morning page and decisions (Fri Dec 11 to Sat Dec 12)
 

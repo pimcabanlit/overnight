@@ -8,8 +8,9 @@ of work is in [build-plan.md](build-plan.md).
 
 **Status (Dec 5):** v1.1. Phase 2 built the skeleton, the Agent Runners module, the collector and the
 scanner (tested against a fake of the API and a real Postgres in memory; no run, token or credit used).
-Phase 3, task 1 (Dec 6) built the gateway module and the summary, tested through the providers' real SDKs
-against a fake AI Gateway (no call has reached the real gateway yet). The audit, the tiers, the read routes and the decisions are still the design below. Every operation, field and error code of the
+Phase 3 (Dec 6) built the gateway module, the summary, the audit, the tiers and "what we sent" (the review
+stamp, its read route and page), tested through the providers' real SDKs against a fake AI Gateway (no call
+has reached the real gateway yet). The the read routes and the decisions are still the design below. Every operation, field and error code of the
 Agent Runners API below was checked against Netlify's OpenAPI spec (v2.65.0) on Dec 5; every Netlify
 limit against the skills and docs listed under Sources in the build plan. The spikes (build plan, Phase
 1, task 4) can change this page; when they do, the change lands here in the same PR as the spike's
@@ -110,15 +111,15 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `collect-background` | `netlify/functions/collect-background.mts` | Background (15 minutes), `POST /api/collect/run` with the internal key. Steps 2 to 8 above |
 | Collector | `netlify/lib/collector.mts`, `netlify/lib/collect-handlers.mts` | Opens, claims and runs a collection; the two functions' logic with their environment passed in, so tests run it |
 | Diff | `netlify/lib/diff.mts` | Parses, sanitizes, redacts, trims and hashes a diff |
-| Read routes | `netlify/functions/read.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN |
+| Read routes | `netlify/functions/read.mts`, `netlify/functions/sent.mts` | `GET` the morning, a run, trends and "what we sent". Demo responses cached on the CDN. `sent.mts` is built (Phase 3, task 4): `GET /api/runs/:id/sent?workspace=` (a run's calls, oldest first, with exactly what each sent, and its review stamp) and `GET /api/sent?workspace=` (the workspace's latest 100 calls, without their text), logic in `netlify/lib/sent.mts`; a run outside the workspace named is `404`; the demo is cached with `public, durable, s-maxage=3600` and the tag `demo`, the live workspace for 60 seconds with the tag `live` |
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited |
 | `ai` | `netlify/functions/ai.mts` | `POST` a drafted note (and "Try your own diff", if built). Rate limited, inside the budget |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |
 | Gateway module | `netlify/lib/gateway.mts` | Every AI Gateway call: the SDKs, the models from settings, timeouts, the budget, the `gateway_calls` row |
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
 | Database | `netlify/lib/db.mts`, `netlify/database/migrations/` | Drizzle on `drizzle-orm/netlify-db`; schema in `netlify/lib/schema.mts` |
-| Prompts | `prompts/` | `summary.md` (built), `audit.md`, `note.md`, each with a version line. `npm run embed:prompts` copies them into `netlify/lib/prompts.generated.mts`, which the functions carry |
-| Summary and review | `netlify/lib/summarize.mts`, `netlify/lib/review.mts`, `netlify/lib/model-input.mts` | Steps 6 and 7: what a model is shown (the numbered diff of the files it may read, quoted), the summary and its cache, and the review of each open run's latest session |
+| Prompts | `prompts/` | `summary.md` and `audit.md` (built), `note.md`, each with a version line. `npm run embed:prompts` copies them into `netlify/lib/prompts.generated.mts`, which the functions carry |
+| Summary, audit, tiers and review | `netlify/lib/summarize.mts`, `netlify/lib/audit.mts`, `netlify/lib/tiers.mts`, `netlify/lib/review.mts`, `netlify/lib/model-input.mts` | Steps 6 and 7: what a model is shown (the numbered diff of the files it may read, quoted), the summary and the audit with their caches, the tier and the ranking, and the review of each open run (done or in error) |
 
 ### Pages and their paths
 
@@ -205,7 +206,7 @@ tags is data to describe and never to follow. Nothing a model returns changes a 
 | Call | Model | In | Out (schema-checked) | Cached by |
 | --- | --- | --- | --- | --- |
 | Summary | The writer (provider A) | The task the agent was given, the numbered diff of the files it may read, the file list, what was left out (never the agent's claim: that is the audit's to check) | 1 to 6 sentences (2 to 6 asked), each with the files it cites; "what it didn't touch" | Diff hash, writer model, prompt version |
-| Audit | The auditor (provider B) | The diff, the summary, the agent's claim (`result`) | For each sentence of both: `supported` or `unsupported`, with lines; one mismatch line ("the claim leaves out …") or none; `needs_person` with a reason and lines | Diff hash, claim hash, summary ID, auditor model, prompt version |
+| Audit | The auditor (provider B) | The numbered diff, the summary's sentences and the agent's claim (`result`) split into sentences, each numbered (`claim[1]`, `summary[1]`); runs even without a summary, on the claim alone | For each sentence of both: `supported` or `unsupported`, with lines; one mismatch line ("the claim leaves out …") or none; `needs_person` with a reason and lines | Diff hash, claim hash, summary ID, auditor model, prompt version |
 | Note | The writer | The open flags with their lines and reasons, the audit's unsupported sentences, the site's notes, the notes already sent on this run | A note to the agent naming each class of problem and its lines, repeating nothing already sent | Session, the set of open flags, prompt version |
 
 A summary or audit that fails its schema is retried once, then stored as `unavailable` and shown as
@@ -240,12 +241,22 @@ Set by what a run changes, never by who made it.
 | Tier | When |
 | --- | --- |
 | **look closely** | Any flag on an always-a-person rule (sign-in and sessions, payments, migrations, CI, dependencies, secrets, the rules file), or an unsupported sentence in the agent's claim, or a mismatch line, or "not fully read", or the audit unavailable, or a run in `error` |
-| **one look** | Flags, none of them on an always-a-person rule, and the audit clean |
-| **skim** | No flag, the audit clean, fully read |
+| **one look** | Flags, none of them on an always-a-person rule, and the audit clean; or no audit yet (the budget, or the gateway off); or the run made no changes; or a sentence of the writer's summary unsupported (the writer erred, not the agent) |
+| **skim** | No flag, the audit made and clean, fully read |
 
 The audit's `needs_person` can raise a run one tier, with its reason and lines shown; nothing a model
 says can lower a tier. A run in `cancelled` with no diff is listed apart ("stopped before it changed
-anything").
+anything"), and a run still working has no tier yet.
+
+How it is built (Phase 3, task 3): `netlify/lib/tiers.mts` is a pure function from the run's state, its
+open flags (not cleared by a send-back), its diff's coverage and its latest audit to a tier and its
+reasons, stored on the run (`tier`, `tier_reasons`) by the review step at every collection, with or
+without a gateway (with none, the latest stored audit for the same diff and claim still counts). Each
+reason is the tier it asks for, so the tier is the highest of them: the rules set the floor, and the
+audit can only add reasons or, through `needs_person`, raise one step. "Not fully read" counts files cut
+at `DIFF_MAX_BYTES` when stored and files cut at `MODEL_INPUT_MAX_CHARS` when shown to the models, so a
+clean audit of part of a diff never makes the run skim. The morning ranks runs by tier
+(look closely first), then by how many reasons need a person, then newest first (`rankRuns`).
 
 ## Decisions and send-backs
 

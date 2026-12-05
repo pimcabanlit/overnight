@@ -51,7 +51,7 @@ test("a night with new runs: runs, sessions, diffs and flags are stored, and the
   assert.deepEqual(outcome, { state: "done", counts: { runsSeen: 2, runsNew: 2, sessionsNew: 2 } });
 
   const [run1] = await db.select().from(runs).where(eq(runs.netlifyRunId, "run-1"));
-  assert.deepEqual([run1!.state, run1!.title, run1!.previewUrl, run1!.workspaceId, run1!.status, run1!.tier], ["done", "Restyle the login form", "https://run-1--overnight-sample-pim.netlify.app/", "live", "open", null]);
+  assert.deepEqual([run1!.state, run1!.title, run1!.previewUrl, run1!.workspaceId, run1!.status, run1!.tier], ["done", "Restyle the login form", "https://run-1--overnight-sample-pim.netlify.app/", "live", "open", "look_closely"]);
   const [s1] = await db.select().from(sessions).where(eq(sessions.id, run1!.latestSessionId!));
   assert.deepEqual([s1!.n, s1!.claim, s1!.agent, s1!.model, s1!.credits, s1!.isSendBack], [1, "I only restyled the login form.", "claude", "a-model", "3.2500", false]);
   const ruleIds = (await db.select().from(flags).where(eq(flags.runId, run1!.id))).map((f) => f.ruleId).sort();
