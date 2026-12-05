@@ -7,7 +7,7 @@ import { parseDiff, type ParsedFile } from "./diff.mts";
 import type { DiffFile } from "./schema.mts";
 
 /** Every tag a prompt wraps data in. Text inside data can't open or close one of them. */
-export const DATA_TAGS = ["task", "claim", "summary", "files", "left_out", "diff"] as const;
+export const DATA_TAGS = ["task", "claim", "summary", "files", "left_out", "diff", "findings", "site_notes", "already_sent"] as const;
 const TAG_LIKE = new RegExp(`<(\\s*/?\\s*)(${DATA_TAGS.join("|")})\\b`, "gi");
 
 /** Untrusted text made safe to sit inside a data tag: "<" before one of our tag names becomes "&lt;". */

@@ -6,7 +6,9 @@ import Typography from "@mui/material/Typography";
 import { Kicker, Panel } from "../components/bits.tsx";
 import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { RunCard } from "../components/RunCard.tsx";
-import { useJson, type Card, type Morning as MorningBody, type Tier } from "../lib/api.ts";
+import { standing } from "../../netlify/lib/standing.mts";
+import { SignIn } from "../components/SignIn.tsx";
+import { useJson, useMine, type Card, type Morning as MorningBody, type Tier } from "../lib/api.ts";
 import { useDawn } from "../lib/dawn.tsx";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
@@ -16,7 +18,11 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
 export function Morning({ workspace }: { workspace: "demo" | "live" }) {
   const loaded = useJson<MorningBody>(`/api/morning?workspace=${workspace}`);
   const [filter, setFilter] = useState<Tier | null>(null);
-  const m = loaded.state === "ok" ? loaded.body : null;
+  // The person's own decisions (never cached). In the demo they clear runs for this visitor only; the
+  // live morning's statuses are the reviewer's already.
+  const [refresh, setRefresh] = useState(0);
+  const mine = useMine(`/api/mine?workspace=${workspace}`, refresh);
+  const m = loaded.state === "ok" ? personal(loaded.body, workspace === "demo" && mine.state === "ok" ? mine.body.decisions : []) : null;
   useDawn(m?.cleared ?? 0, m?.total ?? 0);
   const base = `/${workspace}`;
   const newest = m?.runs.map((r) => r.doneAt ?? r.createdAt).filter((t): t is string => !!t).sort().at(-1) ?? null;
@@ -67,6 +73,8 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
           </Panel>
         </Box>
       </Box>
+
+      {workspace === "live" && <SignIn signedIn={mine.state === "ok" ? mine.body.canAct : null} onChange={() => setRefresh((n) => n + 1)} />}
 
       {m?.collection?.state === "failed" && (
         <Box role="alert" sx={{ border: `1px solid ${tierTints.lookLine}`, background: tierTints.lookFill, borderRadius: "10px", p: "12px 16px" }}>
@@ -132,6 +140,16 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
       )}
     </>
   );
+}
+
+/** The morning as this demo visitor has decided it: their approvals of the latest session and their archives clear runs. */
+function personal(m: MorningBody, decisions: Parameters<typeof standing>[0]): MorningBody {
+  if (decisions.length === 0) return m;
+  const runs = m.runs.map((c) => {
+    const s = standing(decisions, c.id, c.latestSessionId);
+    return s === "approved" || s === "archived" ? { ...c, status: s } : c;
+  });
+  return { ...m, runs, cleared: runs.filter((c) => c.tier && c.status !== "open").length };
 }
 
 function Group({ title, why, dot, cards, base, plain }: { title: string; why: string; dot: string; cards: Card[]; base: string; plain?: boolean }) {

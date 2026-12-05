@@ -1,5 +1,6 @@
-// The act route (build plan, Phase 4, task 2; docs/architecture.md, Decisions and send-backs): a person
-// answers a flag. Every answer is a row with who, when and the flag (whose rule it names); a changed
+// The act route (build plan, Phase 4, tasks 2 and 3; docs/architecture.md, Decisions and send-backs): a
+// person answers a flag, approves or archives a run, sends one back, and the reviewer signs in or out of
+// the live workspace. Every answer is a row with who, when and the flag (whose rule it names); a changed
 // answer is also a decision row (`answer_changed`) with the old and the new. "Fixed" is never typed by a
 // person: only a send-back whose checks pass clears a flag (Phase 4, task 4). Every request body is
 // checked before anything is written (data-dictionary.md, Validation rules), and every query is filtered
@@ -8,10 +9,17 @@ import { and, eq, inArray, lte } from "drizzle-orm";
 import type { Db } from "./db.mts";
 import { sanitize } from "./diff.mts";
 import { UUID } from "./internal-key.mts";
-import { ANSWER_WORD_MAX } from "./limits.mts";
+import { ANSWER_WORD_MAX, NOTE_MAX_CHARS } from "./limits.mts";
 import { answers, decisions, flags, runs, sessions } from "./schema.mts";
 import { isReviewer, newVisitor, REVIEWER_ID, visitorOf, type Actor } from "./actors.mts";
+import type { AgentRunners } from "./agent-runners.mts";
+import { decide, myDecisions } from "./decide.mts";
+import { mySendBacks } from "./note.mts";
+import { PASSPHRASE_MAX_CHARS, signIn, signOut } from "./reviewer.mts";
+import { cleanNote, SENDBACK_MESSAGES, sendBack, slotsLeft } from "./sendback.mts";
 import { WORKSPACES, type Workspace } from "./sent.mts";
+
+export const ACTIONS = ["answer", "approve", "archive", "send_back", "sign_in", "sign_out"] as const;
 
 export const ANSWERS = ["fixed", "wrong", "intentional", "doesnt_matter"] as const;
 /** The answers a person can give; "fixed" comes only from a send-back's checks. */
@@ -33,6 +41,17 @@ export const ACT_MESSAGES: Record<string, string> = {
   not_found: "That flag doesn't exist here.",
   flag_cleared: "A send-back already fixed this flag.",
   sign_in: "Only the signed-in reviewer can act in the live workspace.",
+  bad_run_id: "That run doesn't exist here.",
+  run_not_found: "That run doesn't exist here.",
+  bad_note: `A note is 1 to ${NOTE_MAX_CHARS} characters.`,
+  bad_passphrase: "Type the passphrase.",
+  live_only: "Signing in is for the live workspace.",
+  open_flags: "Answer every flag before approving.",
+  not_reviewed: "Only a reviewed run can be approved.",
+  sign_in_off: "Sign-in is off: no passphrase is set for this site.",
+  sign_in_locked: "Too many wrong tries. Sign-in is locked for 10 minutes.",
+  wrong_passphrase: "That passphrase isn't right.",
+  ...SENDBACK_MESSAGES,
 };
 
 /** The flags of a run that its latest session has reached (a demo run's recorded send-back is played, not reached). */
@@ -130,7 +149,8 @@ const json = (status: number, body: unknown, setCookie?: string) =>
       ...(setCookie ? { "set-cookie": setCookie } : {}),
     },
   });
-const refuse = (status: number, code: string) => json(status, { error: code, message: ACT_MESSAGES[code] ?? "Overnight couldn't do that." });
+const refuse = (status: number, code: string, extra: Record<string, unknown> = {}, setCookie?: string) =>
+  json(status, { error: code, message: ACT_MESSAGES[code] ?? "Overnight couldn't do that.", ...extra }, setCookie);
 
 /** A word on an answer: control characters out, one line, trimmed; null when empty; false when too long. */
 export function cleanWord(value: unknown): string | null | false {
@@ -141,13 +161,21 @@ export function cleanWord(value: unknown): string | null | false {
   return w || null;
 }
 
+type Env = { get(name: string): string | undefined };
+export type ActDeps = { db: () => Promise<Db>; env: Env; api: () => AgentRunners; now?: Date };
+
 /**
- * POST /api/act with a JSON body { workspace, action: "answer", flagId, answer, word? }. Checked in this
- * order, writing nothing until all pass: the content type, the size, the JSON, the workspace, the action
- * and its fields; then who is acting (the live workspace needs the reviewer's session; a demo visitor
- * gets their cookie with the first answer).
+ * POST /api/act with a JSON body { workspace, action, ... }. Checked in this order, writing nothing until
+ * all pass: the content type, the size, the JSON, the workspace, the action and its fields; then who is
+ * acting (the live workspace needs the reviewer's session; a demo visitor gets their cookie with their
+ * first stored action). The actions:
+ * - answer: { flagId, answer, word? }
+ * - approve, archive: { runId }
+ * - send_back: { runId, note }
+ * - sign_in: { passphrase } and sign_out, in the live workspace only.
  */
-export async function handleAct(req: Request, db: () => Promise<Db>, now: Date = new Date()): Promise<Response> {
+export async function handleAct(req: Request, deps: ActDeps): Promise<Response> {
+  const now = deps.now ?? new Date();
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return refuse(415, "bad_content_type");
   const text = await req.text();
@@ -162,14 +190,38 @@ export async function handleAct(req: Request, db: () => Promise<Db>, now: Date =
   }
   const workspace = body.workspace;
   if (typeof workspace !== "string" || !(WORKSPACES as readonly string[]).includes(workspace)) return refuse(400, "bad_workspace");
-  if (body.action !== "answer") return refuse(400, "bad_action");
-  if (typeof body.flagId !== "string" || !UUID.test(body.flagId)) return refuse(400, "bad_flag_id");
-  if (body.answer === "fixed") return refuse(400, "fixed_by_send_back_only");
-  if (typeof body.answer !== "string" || !(PERSON_ANSWERS as readonly string[]).includes(body.answer)) return refuse(400, "bad_answer");
-  const word = cleanWord(body.word);
-  if (word === false) return refuse(400, "bad_word");
+  const action = body.action;
+  if (typeof action !== "string" || !(ACTIONS as readonly string[]).includes(action)) return refuse(400, "bad_action");
 
-  const d = await db();
+  // Each action's fields, checked before the database is touched.
+  let word: string | null = null;
+  let note: string | null = null;
+  if (action === "answer") {
+    if (typeof body.flagId !== "string" || !UUID.test(body.flagId)) return refuse(400, "bad_flag_id");
+    if (body.answer === "fixed") return refuse(400, "fixed_by_send_back_only");
+    if (typeof body.answer !== "string" || !(PERSON_ANSWERS as readonly string[]).includes(body.answer)) return refuse(400, "bad_answer");
+    const w = cleanWord(body.word);
+    if (w === false) return refuse(400, "bad_word");
+    word = w;
+  } else if (action === "approve" || action === "archive" || action === "send_back") {
+    if (typeof body.runId !== "string" || !UUID.test(body.runId)) return refuse(400, "bad_run_id");
+    if (action === "send_back") {
+      note = cleanNote(body.note);
+      if (note === null) return refuse(400, "bad_note");
+    }
+  } else {
+    if (workspace !== "live") return refuse(400, "live_only");
+    if (action === "sign_in" && (typeof body.passphrase !== "string" || !body.passphrase || body.passphrase.length > PASSPHRASE_MAX_CHARS)) return refuse(400, "bad_passphrase");
+  }
+
+  const d = await deps.db();
+  if (action === "sign_in") {
+    const result = await signIn(d, body.passphrase as string, deps.env.get("OVERNIGHT_REVIEWER_PASSPHRASE") || undefined, now);
+    if (!result.ok) return refuse(result.code === "sign_in_off" ? 403 : result.code === "sign_in_locked" ? 429 : 401, result.code);
+    return json(200, { signedIn: true }, result.setCookie);
+  }
+  if (action === "sign_out") return json(200, { signedIn: false }, await signOut(d, req));
+
   let actor: Actor;
   let setCookie: string | undefined;
   if (workspace === "live") {
@@ -184,36 +236,69 @@ export async function handleAct(req: Request, db: () => Promise<Db>, now: Date =
       setCookie = fresh.setCookie;
     }
   }
-  const result = await answerFlag(d, workspace as Workspace, actor, { flagId: body.flagId, answer: body.answer as Answer, word }, now);
-  if (!result.ok) return refuse(result.code === "not_found" ? 404 : 409, result.code);
-  // The cookie is set only once the answer is stored, so a refused request leaves no trace.
-  return json(200, { answer: result.answer, open: result.open }, setCookie);
+  const ws = workspace as Workspace;
+  // The visitor's cookie is set only once something of theirs is stored, so a refused request leaves no trace.
+  if (action === "answer") {
+    const result = await answerFlag(d, ws, actor, { flagId: body.flagId as string, answer: body.answer as Answer, word }, now);
+    if (!result.ok) return refuse(result.code === "not_found" ? 404 : 409, result.code);
+    return json(200, { answer: result.answer, open: result.open }, setCookie);
+  }
+  if (action === "approve" || action === "archive") {
+    const result = await decide(d, ws, actor, body.runId as string, action, now);
+    if (!result.ok) return refuse(result.code === "not_found" ? 404 : 409, result.code === "not_found" ? "run_not_found" : result.code, result.open ? { open: result.open } : {});
+    return json(200, { decision: result.decision }, setCookie);
+  }
+  const result = await sendBack(d, ws, actor, { runId: body.runId as string, note: note! }, { env: deps.env, api: deps.api, now });
+  if (!result.ok) {
+    // An API refusal is stored (the person's send-back, refused), so a new visitor keeps their cookie with it.
+    const stored = result.status !== 404 && !(result.code in SENDBACK_MESSAGES);
+    return refuse(result.status, result.code === "not_found" ? "run_not_found" : result.code, { message: result.message }, stored ? setCookie : undefined);
+  }
+  return json(200, { sendBack: result.sendBack }, setCookie);
+}
+
+export type MySendBack = { id: string; round: number; state: string; refusalCode: string | null; note: string; flagIds: string[]; createdAt: string };
+
+/** The acting person's own rows on one run (or, with no run, their decisions in the workspace). */
+async function mine(d: Db, workspace: Workspace, actor: Actor, runId: string | null) {
+  if (runId === null) return { decisions: await myDecisions(d, workspace, actor) };
+  const open = await openFlags(d, workspace, actor, runId);
+  if (open === null) return null;
+  const sent = await mySendBacks(d, workspace, actor, runId);
+  return {
+    answers: await myAnswers(d, workspace, actor, runId),
+    open,
+    decisions: await myDecisions(d, workspace, actor, [runId]),
+    sendBacks: sent.map((s): MySendBack => ({ id: s.id, round: s.round, state: s.state, refusalCode: s.refusalCode, note: s.note, flagIds: s.flagIds, createdAt: s.createdAt.toISOString() })),
+  };
 }
 
 /**
- * GET /api/mine?workspace=&run=: the acting person's own answers on a run, and whether its flags are all
- * answered. Never cached. A demo visitor with no cookie has no rows, so the database isn't woken; in the
- * live workspace (read-only for everyone) it's the reviewer's answers, and whether this request is theirs.
+ * GET /api/mine?workspace=&run=: the acting person's own answers, decisions and send-backs on a run, and
+ * whether its flags are all answered; with no run, their decisions in the workspace (the morning counts
+ * what they cleared). Never cached. A demo visitor with no cookie has no rows, so the database isn't
+ * woken. The live workspace is read-only for everyone: it shows the reviewer's rows, whether this request
+ * is theirs, and (to them) whether real send-backs are on and how many are left today.
  */
-export async function handleMine(req: Request, db: () => Promise<Db>, now: Date = new Date()): Promise<Response> {
+export async function handleMine(req: Request, deps: { db: () => Promise<Db>; env: Env; now?: Date }): Promise<Response> {
+  const now = deps.now ?? new Date();
   if (req.method !== "GET") return json(405, { error: "method_not_allowed" });
   const params = new URL(req.url).searchParams;
   const workspace = params.get("workspace") ?? "demo";
-  const runId = params.get("run") ?? "";
+  const runParam = params.get("run");
   if (!(WORKSPACES as readonly string[]).includes(workspace)) return refuse(400, "bad_workspace");
-  if (!UUID.test(runId)) return json(400, { error: "bad_run_id" });
+  if (runParam !== null && !UUID.test(runParam)) return json(400, { error: "bad_run_id" });
   if (workspace === "demo") {
     const visitor = visitorOf(req);
-    if (!visitor) return json(200, { canAct: true, answers: [], open: null });
-    const d = await db();
-    const actor: Actor = { kind: "visitor", id: visitor };
-    const open = await openFlags(d, "demo", actor, runId);
-    if (open === null) return json(404, { error: "not_found" });
-    return json(200, { canAct: true, answers: await myAnswers(d, "demo", actor, runId), open });
+    if (!visitor) return json(200, { canAct: true, answers: [], open: null, decisions: [], sendBacks: [] });
+    const rows = await mine(await deps.db(), "demo", { kind: "visitor", id: visitor }, runParam);
+    if (!rows) return json(404, { error: "not_found" });
+    return json(200, { canAct: true, ...rows });
   }
-  const d = await db();
-  const actor: Actor = { kind: "reviewer", id: REVIEWER_ID };
-  const open = await openFlags(d, "live", actor, runId);
-  if (open === null) return json(404, { error: "not_found" });
-  return json(200, { canAct: await isReviewer(d, req, now), answers: await myAnswers(d, "live", actor, runId), open });
+  const d = await deps.db();
+  const canAct = await isReviewer(d, req, now);
+  const rows = await mine(d, "live", { kind: "reviewer", id: REVIEWER_ID }, runParam);
+  if (!rows) return json(404, { error: "not_found" });
+  const live = canAct ? { sendBacksOn: deps.env.get("SENDBACKS_ON") === "true", sendBacksLeft: await slotsLeft(d, deps.env, now) } : {};
+  return json(200, { canAct, ...rows, ...live });
 }

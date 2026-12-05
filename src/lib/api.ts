@@ -30,8 +30,21 @@ export function useJson<T>(url: string | null): Loaded<T> {
   return loaded;
 }
 
-export type { MyAnswer } from "../../netlify/lib/act.mts";
-export type Mine = { canAct: boolean; answers: import("../../netlify/lib/act.mts").MyAnswer[]; open: string[] | null };
+export type { MyAnswer, MySendBack } from "../../netlify/lib/act.mts";
+export type { Decision } from "../../netlify/lib/decide.mts";
+export type { Note } from "../../netlify/lib/note.mts";
+export type { SendBackDone } from "../../netlify/lib/sendback.mts";
+/** The acting person's own rows (GET /api/mine). With no run: their decisions only. */
+export type Mine = {
+  canAct: boolean;
+  answers?: import("../../netlify/lib/act.mts").MyAnswer[];
+  open?: string[] | null;
+  decisions: import("../../netlify/lib/decide.mts").Decision[];
+  sendBacks?: import("../../netlify/lib/act.mts").MySendBack[];
+  /** The live reviewer only: whether real send-backs are on, and how many are left today. */
+  sendBacksOn?: boolean;
+  sendBacksLeft?: number;
+};
 
 /** Never cached, with the visitor's or the reviewer's cookie (Path=/api). */
 export function useMine(url: string, refresh: number): Loaded<Mine> {
@@ -53,13 +66,20 @@ export function useMine(url: string, refresh: number): Loaded<Mine> {
 }
 
 /** POST /api/act: the answer, or the plain message of a refusal. */
-export async function act<T>(body: Record<string, unknown>): Promise<{ ok: true; body: T } | { ok: false; message: string }> {
+export const act = <T,>(body: Record<string, unknown>) => post<T>("/api/act", body);
+
+/** POST /api/ai/note: the drafted note for this person's next send-back on a run. */
+export const draftNote = (workspace: string, runId: string) => post<{ note: import("../../netlify/lib/note.mts").Note }>("/api/ai/note", { workspace, runId });
+
+async function post<T>(url: string, body: Record<string, unknown>): Promise<{ ok: true; body: T } | { ok: false; message: string }> {
   try {
-    const res = await fetch("/api/act", { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
     const json = (res.headers.get("content-type") ?? "").includes("application/json") ? ((await res.json()) as T & { message?: string }) : null;
     if (res.ok && json) return { ok: true, body: json };
+    // Overnight's own refusals carry a plain message (a cap, a busy agent); the site's rate limit doesn't.
+    if (json?.message) return { ok: false, message: json.message };
     if (res.status === 429) return { ok: false, message: "Too many actions in a minute. Wait a moment and try again." };
-    return { ok: false, message: json?.message ?? "Overnight couldn't save that. Try again in a moment." };
+    return { ok: false, message: "Overnight couldn't save that. Try again in a moment." };
   } catch {
     return { ok: false, message: "Overnight couldn't be reached. Check your connection and try again." };
   }

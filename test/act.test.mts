@@ -23,6 +23,9 @@ const flagsOf = (db: Db, runId: string) => db.select().from(flags).where(eq(flag
 const VISITOR_A = "11111111-1111-4111-8111-111111111111";
 const VISITOR_B = "22222222-2222-4222-8222-222222222222";
 
+const noEnv = { get: () => undefined };
+const deps = (db: Db, now?: Date) => ({ db: async () => db, env: noEnv, api: () => assert.fail("no Agent Runners call here"), now });
+
 function post(body: unknown, opts: { cookie?: string; type?: string; raw?: string } = {}) {
   return new Request("https://overnight.example/api/act", {
     method: "POST",
@@ -96,7 +99,7 @@ test("the route checks every field before writing, sets the visitor cookie only 
   const { db } = await seedMorning(fake, "demo");
   const one = await runOf(db, "demo", 1);
   const [a] = await flagsOf(db, one.id);
-  const act = (req: Request) => handleAct(req, async () => db);
+  const act = (req: Request) => handleAct(req, deps(db));
   const ok = { workspace: "demo", action: "answer", flagId: a!.id, answer: "intentional" };
   const refusals: [Request, number, string][] = [
     [post(ok, { type: "text/plain" }), 415, "bad_content_type"],
@@ -104,7 +107,8 @@ test("the route checks every field before writing, sets the visitor cookie only 
     [post(ok, { raw: "{nope" }), 400, "bad_json"],
     [post(ok, { raw: "[1]" }), 400, "bad_json"],
     [post({ ...ok, workspace: "prod" }), 400, "bad_workspace"],
-    [post({ ...ok, action: "approve" }), 400, "bad_action"],
+    [post({ ...ok, action: "merge" }), 400, "bad_action"],
+    [post({ ...ok, action: "approve" }), 400, "bad_run_id"],
     [post({ ...ok, flagId: "x" }), 400, "bad_flag_id"],
     [post({ ...ok, answer: "fixed" }), 400, "fixed_by_send_back_only"],
     [post({ ...ok, answer: "maybe" }), 400, "bad_answer"],
@@ -150,7 +154,7 @@ test("the live workspace: only the reviewer's live session can answer; everyone 
   const { db } = await seedMorning(fake, "live");
   const one = await runOf(db, "live", 1);
   const [a] = await flagsOf(db, one.id);
-  const act = (req: Request) => handleAct(req, async () => db, new Date("2026-12-10T02:00:00Z"));
+  const act = (req: Request) => handleAct(req, deps(db, new Date("2026-12-10T02:00:00Z")));
   const ok = { workspace: "live", action: "answer", flagId: a!.id, answer: "intentional" };
   await db.insert(reviewerSessions).values([
     { tokenHash: tokenHash("good-token"), expiresAt: new Date("2026-12-10T12:00:00Z") },
@@ -167,7 +171,7 @@ test("the live workspace: only the reviewer's live session can answer; everyone 
   assert.deepEqual([row!.actorKind, row!.actorId, row!.workspaceId], ["reviewer", "pim", "live"]);
 
   const mine = (cookie?: string) =>
-    handleMine(new Request(`https://overnight.example/api/mine?workspace=live&run=${one.id}`, { headers: cookie ? { cookie } : {} }), async () => db, new Date("2026-12-10T02:00:00Z"));
+    handleMine(new Request(`https://overnight.example/api/mine?workspace=live&run=${one.id}`, { headers: cookie ? { cookie } : {} }), { db: async () => db, env: noEnv, now: new Date("2026-12-10T02:00:00Z") });
   const anyone = (await (await mine()).json()) as { canAct: boolean; answers: MyAnswer[]; open: string[] };
   assert.equal(anyone.canAct, false);
   assert.deepEqual(anyone.answers.map((x) => x.flagId), [a!.id], "the live review is read-only for everyone");
@@ -178,9 +182,9 @@ test("mine: a demo visitor with no cookie reads nothing and doesn't wake the dat
   const { db } = await seedMorning(fake, "demo");
   const one = await runOf(db, "demo", 1);
   const [a] = await flagsOf(db, one.id);
-  const get = (q: string, cookie?: string, d: () => Promise<Db> = async () => db) => handleMine(new Request(`https://overnight.example/api/mine?${q}`, { headers: cookie ? { cookie } : {} }), d);
+  const get = (q: string, cookie?: string, d: () => Promise<Db> = async () => db) => handleMine(new Request(`https://overnight.example/api/mine?${q}`, { headers: cookie ? { cookie } : {} }), { db: d, env: noEnv });
   const asleep = await get(`workspace=demo&run=${one.id}`, undefined, async () => assert.fail("no database for a visitor with no rows"));
-  assert.deepEqual(await asleep.json(), { canAct: true, answers: [], open: null });
+  assert.deepEqual(await asleep.json(), { canAct: true, answers: [], open: null, decisions: [], sendBacks: [] });
   assert.equal(asleep.headers.get("cache-control"), "private, no-store");
 
   await answerFlag(db, "demo", { kind: "visitor", id: VISITOR_A }, { flagId: a!.id, answer: "wrong", word: null });

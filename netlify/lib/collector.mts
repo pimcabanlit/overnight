@@ -1,7 +1,7 @@
 // The collector: docs/architecture.md, How one morning flows, steps 1 to 5 and 8, with steps 6 and 7
 // (the summary, the audit and the tier) in netlify/lib/review.mts. Every Agent Runners call goes through the
 // module; every write is bounded (one row per run, session and diff, at most FLAGS_PER_DIFF_MAX flags).
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { AgentRunnersError, type AgentRunners, type ApiRun, type ApiSession } from "./agent-runners.mts";
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
@@ -9,7 +9,7 @@ import { reviewWorkspace } from "./review.mts";
 import { prepareDiff, redactSecrets, sanitize } from "./diff.mts";
 import { CLAIM_MAX_CHARS, PROMPT_MAX_CHARS, TITLE_MAX_CHARS } from "./limits.mts";
 import { RULES_VERSION, scan } from "./scanner/index.mts";
-import { collections, diffs, flags, runs, sessions, sites } from "./schema.mts";
+import { collections, decisions, diffs, flags, runs, sendBacks, sessions, sites, workspaces } from "./schema.mts";
 
 /** Run states that may still change: stored, then read again at the next collection. */
 export const WAITING_STATES = ["new", "running", "await_input", "interrupted"];
@@ -95,14 +95,16 @@ export async function runCollection(
 
 async function collectWorkspace(db: Db, api: AgentRunners, workspaceId: string, from: Date, to: Date, counts: Counts) {
   const watched = await db.select().from(sites).where(eq(sites.workspaceId, workspaceId));
+  const [ws] = await db.select({ replays: workspaces.replaysSendBacks }).from(workspaces).where(eq(workspaces.id, workspaceId));
   for (const site of watched) {
     const listed = await api.listRuns({ siteId: site.netlifySiteId, accountId: site.netlifyAccountId, from, to });
     const seen = new Set(listed.map((r) => r.id));
-    // Runs stored while still working, created before this window: read again by ID.
+    // Runs stored while still working, or sent back since, created before this window: read again by ID.
+    const sentBack = db.select({ runId: sendBacks.runId }).from(sendBacks).where(eq(sendBacks.state, "started"));
     const waiting = await db
       .select({ netlifyRunId: runs.netlifyRunId })
       .from(runs)
-      .where(and(eq(runs.workspaceId, workspaceId), eq(runs.siteId, site.id), inArray(runs.state, WAITING_STATES)));
+      .where(and(eq(runs.workspaceId, workspaceId), eq(runs.siteId, site.id), or(inArray(runs.state, WAITING_STATES), inArray(runs.id, sentBack))));
     const again: ApiRun[] = [];
     for (const w of waiting) {
       if (seen.has(w.netlifyRunId)) continue;
@@ -114,13 +116,19 @@ async function collectWorkspace(db: Db, api: AgentRunners, workspaceId: string, 
         throw error;
       }
     }
-    for (const run of [...listed, ...again]) await collectRun(db, api, workspaceId, site, run, counts);
+    for (const run of [...listed, ...again]) await collectRun(db, api, workspaceId, site, run, counts, ws?.replays ?? false);
   }
 }
 
 type SiteRow = typeof sites.$inferSelect;
 
-async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: SiteRow, run: ApiRun, counts: Counts) {
+/**
+ * One run. A session found on a run already stored is a send-back. In a workspace that replays
+ * send-backs (the demo), it is stored as the run's recording and is played on a visitor's click, never
+ * reached by the run itself. Elsewhere it becomes the run's latest session, and an approval of the run
+ * no longer counts: the run opens again, with a `reopen` decision by the collector in the audit trail.
+ */
+async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: SiteRow, run: ApiRun, counts: Counts, replays: boolean) {
   if (typeof run.id !== "string" || !run.id) return;
   counts.runsSeen++;
   const state = cleanShort(run.state) ?? "unknown";
@@ -133,7 +141,7 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
     doneAt: cleanDate(run.done_at),
   };
   const [existing] = await db
-    .select({ id: runs.id })
+    .select({ id: runs.id, status: runs.status, latestSessionId: runs.latestSessionId })
     .from(runs)
     .where(and(eq(runs.workspaceId, workspaceId), eq(runs.netlifyRunId, run.id)));
   let runId: string;
@@ -155,6 +163,7 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
   if (fresh.length === 0) return;
 
   const firstTime = stored.length === 0;
+  const recorded = replays && !firstTime;
   const rulesInput = { sensitivePaths: site.rules?.sensitivePaths ?? [], excludedPaths: site.rules?.excludedPaths ?? [], rulesPath: site.rulesPath };
   let n = stored.reduce((max, s) => Math.max(max, s.n), 0);
 
@@ -204,6 +213,7 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
           diffId,
           rulesVersion: diff !== "none" ? RULES_VERSION : null,
           isSendBack: n > 1,
+          recorded,
         })
         .returning({ id: sessions.id });
       latest = row!.id;
@@ -212,6 +222,14 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
       }
       counts.sessionsNew++;
     }
-    if (latest) await tx.update(runs).set({ latestSessionId: latest }).where(eq(runs.id, runId));
+    // A send-back's session has arrived: it is no longer waiting to be collected.
+    const freshIds = fresh.map((s) => s.id);
+    await tx.update(sendBacks).set({ state: "done" }).where(and(eq(sendBacks.runId, runId), eq(sendBacks.state, "started"), inArray(sendBacks.netlifySessionId, freshIds)));
+    if (!latest || recorded) return;
+    await tx.update(runs).set({ latestSessionId: latest }).where(eq(runs.id, runId));
+    if (existing?.status === "approved") {
+      await tx.update(runs).set({ status: "open" }).where(and(eq(runs.id, runId), eq(runs.workspaceId, workspaceId)));
+      await tx.insert(decisions).values({ workspaceId, runId, sessionId: latest, actorKind: "system", actorId: "collector", action: "reopen", detail: { approvedSession: existing.latestSessionId } });
+    }
   });
 }
