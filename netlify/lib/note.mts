@@ -17,7 +17,7 @@ import { NOTE_MAX_CHARS, NOTE_MAX_OUTPUT_TOKENS, SENDBACKS_PER_RUN_MAX } from ".
 import { fill, quoteData } from "./model-input.mts";
 import { prompt } from "./prompts.mts";
 import { RULES } from "./scanner/index.mts";
-import { answers, audits, decisions, flags, notes, runs, sendBacks, sessions, sites, usageCounters } from "./schema.mts";
+import { answers, audits, decisions, diffs, flags, notes, runs, sendBacks, sessions, sites, usageCounters } from "./schema.mts";
 import type { ReviewStamp } from "./stamp.mts";
 import type { Workspace } from "./sent.mts";
 
@@ -256,7 +256,7 @@ export async function draftNote(
     findings: findingsBlock(classes, hidden),
     claim: (await unsupportedClaim(db, t.run.reviewStamp as ReviewStamp | null)).map((s, i) => quoteData(`claim[${i + 1}] ${s}`)).join("\n") || "(none)",
     site_notes: (site?.rules?.notes ?? []).map((n) => quoteData(`- ${clean(n).slice(0, 300)}`)).join("\n") || "(none)",
-    already_sent: t.sent.slice(-SENT_NOTES_MAX).map((n, i) => quoteData(`note[${i + 1}] ${clean(n).slice(0, NOTE_MAX_CHARS)}`)).join("\n") || "(none)",
+    already_sent: (await hideFiles(db, t.run.id, hidden, t.sent.slice(-SENT_NOTES_MAX))).map((n, i) => quoteData(`note[${i + 1}] ${clean(n).slice(0, NOTE_MAX_CHARS)}`)).join("\n") || "(none)",
   });
   const result = await gateway.call({
     purpose: "note",
@@ -275,6 +275,24 @@ export async function draftNote(
     .values({ sessionId: t.run.latestSessionId, flagsKey: key, promptVersion: p.version, text, callId: result.callId })
     .onConflictDoNothing({ target: [notes.sessionId, notes.flagsKey, notes.promptVersion] });
   return { ok: true, note: { text, source: "ai", why: null, ...base } };
+}
+
+/**
+ * Earlier notes as the model may see them: a note to the agent cites every file, so each name of a file a
+ * model may not see (a flag's, or any file of the run's diffs not sent to models) is replaced first.
+ */
+async function hideFiles(db: Db, runId: string, hidden: (file: string) => boolean, list: string[]): Promise<string[]> {
+  if (list.length === 0) return list;
+  const flagged = await db.select({ file: flags.file }).from(flags).where(eq(flags.runId, runId));
+  const diffFiles = await db.select({ files: diffs.files }).from(sessions).innerJoin(diffs, eq(diffs.id, sessions.diffId)).where(eq(sessions.runId, runId));
+  const names = new Set<string>();
+  for (const f of flagged) if (hidden(f.file)) names.add(f.file);
+  for (const d of diffFiles) for (const f of d.files) {
+    if (!f.sentToModels || hidden(f.path)) names.add(f.path);
+    if (f.oldPath && hidden(f.oldPath)) names.add(f.oldPath);
+  }
+  const ordered = [...names].filter(Boolean).sort((a, b) => b.length - a.length);
+  return list.map((n) => ordered.reduce((text, name) => text.split(name).join("(a file not shown)"), n));
 }
 
 /** The claim's sentences the run's audit didn't find in the diff. */

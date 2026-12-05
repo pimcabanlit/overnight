@@ -239,6 +239,20 @@ test("the note never names an excluded file or a lock file to the model, and kee
   assert.ok(forB.ok && forB.note.source === "ai" && forB.note.text === drafted.note.text);
   assert.equal(fake.received.length, 1);
 
+  // An earlier note cites the lock file to the agent; shown again to the model, the name is replaced.
+  const lockFlag = (await flagsOf(db, three.id)).find((f) => f.ruleId === "lock-file")!;
+  const [d] = await db.insert(decisions).values({ workspaceId: "demo", runId: three.id, sessionId: three.latestSessionId, actorKind: "visitor", actorId: VISITOR_A, action: "send_back", detail: {} }).returning();
+  await db.insert(sendBacks).values({ runId: three.id, decisionId: d!.id, round: 1, note: "1. Put the lock file back. (package-lock.json)\n2. Remove the log. (styles/vendor/x.js line 2)", flagIds: [lockFlag.id], state: "replayed" });
+  fake.respond = (r) => {
+    const n = (r.user.match(/^class\[\d+\]/gm) ?? []).length;
+    return { text: JSON.stringify({ opening: "Please fix these.", items: Array.from({ length: n }, (_, i) => ({ class: i + 1, text: "Fix it." })) }) };
+  };
+  const round2 = await draftNote(db, gateway, "demo", A, three.id, { capPerDay: 10, now: T0 });
+  assert.ok(round2.ok && round2.note.source === "ai" && !round2.note.flagIds.includes(lockFlag.id));
+  const user2 = fake.received.at(-1)!.user;
+  assert.match(user2, /<already_sent>\nnote\[1\] 1\. Put the lock file back\. \(\(a file not shown\)\)/);
+  assert.ok(!user2.includes("package-lock.json") && !user2.includes("styles/vendor"), "an earlier note never names a hidden file to the model");
+
   // A malformed answer twice: the rules draft, said so.
   fake.respond = () => ({ text: "not json" });
   const bad = await draftNote(db, gateway, "demo", B, (await runOf(db, "demo", 2)).id, { capPerDay: 5, now: T0 });
