@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Overnight spikes</title></head>
+<body>
+<h1>Overnight spikes (throwaway, never merged)</h1>
+<ul>
+  <li>Spike 2: <code>GET /api/spike/db</code>, one query, timed.</li>
+  <li>Spike 3: <code>GET /api/spike/cached</code> (CDN-cached, tag <code>demo</code>) and <code>POST /api/spike/purge</code>.</li>
+  <li>Spike 5: <code>spike-collect</code> (scheduled; use Run now) hands off to <code>POST /api/spike/review</code> (background).</li>
+</ul>
+</body>
+</html>

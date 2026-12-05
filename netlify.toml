@@ -2,3 +2,8 @@
 
 # Build settings are added when the framework is chosen. Check every key
 # against the schema above (see the netlify-config skill) before adding it.
+
+# Throwaway spike branch (Phase 1, task 4), never merged: publish only spikes/public, so the
+# function sources and docs aren't served as static files.
+[build]
+  publish = "spikes/public"

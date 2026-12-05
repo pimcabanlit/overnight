@@ -1,0 +1,11 @@
+{
+  "name": "overnight-spikes",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway spikes for Phase 1, task 4. Never merged.",
+  "dependencies": {
+    "@netlify/cache": "4.2.2",
+    "@netlify/database": "2.0.4",
+    "@netlify/functions": "6.1.2"
+  }
+}
