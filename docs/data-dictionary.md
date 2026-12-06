@@ -34,7 +34,9 @@ send-backs, drafted notes and the reviewer's sign-in are written by `POST /api/a
 `refused` holds the API's code and is not a round; the limits gained `NOTE_MAX_OUTPUT_TOKENS`; the
 validation rules gained the new actions, the note and the passphrase. **v1.1 (Dec 6), Phase 4, task 4:**
 migration `20261205234946_session_run_diff` adds `sessions.run_diff_id`; `send_backs.checks` has its exact
-shape, and a demo replay carries its checks too.
+shape, and a demo replay carries its checks too. **v1.2 (Dec 6), Phase 5, task 1:** trends are counted from these
+tables (no new table or column); the limits gained `TREND_PATHS_MAX`, `MINUTES_PER_SKIM_RUN` and `NOISE_MIN_ANSWERS`, and
+the validation rules gained `range`.
 
 ## Conventions
 
@@ -341,6 +343,9 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `SUMMARY_MAX_OUTPUT_TOKENS` | 2,000 | A summary's answer, thinking included; the budget reserves this much before the call |
 | `SUMMARY_SENTENCE_MAX_CHARS` | 500 | One sentence of a summary, or its "what it didn't touch" |
 | `AUDIT_MAX_OUTPUT_TOKENS` | 4,000 | An audit's answer, thinking included; the budget reserves this much before the call |
+| `TREND_PATHS_MAX` | 8 | Folders listed in "paths that keep getting flagged" (`netlify/lib/trends.mts`) |
+| `MINUTES_PER_SKIM_RUN` | 5 | What clearing one skim run is taken to save (a full read of its diff): an assumption, and the trends page says so |
+| `NOISE_MIN_ANSWERS` | 2 | A rule is "likely noise" once it has this many answers and more than half are `wrong` or `doesnt_matter` |
 | `NOTE_MAX_OUTPUT_TOKENS` | 1,500 | A drafted note's answer, thinking included; the budget reserves this much before the call |
 | `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
 | `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
@@ -411,6 +416,7 @@ writes nothing.
 | --- | --- |
 | A run, flag or session ID in a path or body | A UUID that exists in the workspace named; otherwise `404` |
 | `workspace` | `demo` or `live` |
+| `range` | For the trends: `7` or `14` mornings, default `14` (`400 bad_range`) |
 | `action` | `answer`, `approve`, `archive`, `send_back`, `sign_in`, `sign_out`; the last two in `live` only (`400 live_only`) |
 | `runId` | For `approve`, `archive` and `send_back`, and the note route: a UUID (`400 bad_run_id`), then a run of the workspace named (`404`) |
 | `passphrase` | For `sign_in`: a string of 1 to `PASSPHRASE_MAX_CHARS` (200), compared in constant time; five wrong tries in 10 minutes lock sign-in for 10 (`usage_counters` key `login:fail:<window>`) |

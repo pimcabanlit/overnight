@@ -338,6 +338,15 @@ wait for a free run slot and Pim's go-ahead.
    noisy), and minutes of attention saved (runs cleared at "skim").
    Done when: the trends page draws from the demo workspace's rows, and each number matches a SQL query
    written in the test.
+   Status (Dec 6): built (`netlify/lib/trends.mts`, `GET /api/trends` cached and `GET /api/mine/trends`
+   for a demo visitor's own rows, the trends page) and tested (`test/trends.test.mts`): the ten stand-in
+   seed runs over two mornings (run 1's recorded follow-up arrives on the second), two visitors' answers,
+   send-back and decisions through the act route, and every number (runs by tier each morning, the
+   totals, the paths, each rule's answers, each agent's send-backs and rounds to approve, the skim runs
+   cleared) checked against plain SQL written in the test; everyone's trends count nobody's decisions,
+   and a visitor's count only their own. `scripts/check-pages.mjs` opens `/trends` with and without a
+   visitor's rows at 375px and 1280px. On the real demo workspace this waits for the seed runs (after
+   Dec 7) and the migration that stores them; minutes saved is an assumption (5 a skim run), and says so.
 2. **Team rules.** Per site: sensitive paths, excluded paths and the team's review notes, read from a
    `REVIEW.md`-style file on the site's production branch, never from the agent's own diff, so a run
    can't rewrite its reviewer's instructions. Send-back reasons can be saved as a rule that rides along

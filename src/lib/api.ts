@@ -6,6 +6,7 @@ export type { Card, CardFlag, ClaimSentence, DiffFileView, Morning, RunDetail } 
 export type { LineRef } from "../../netlify/lib/schema.mts";
 export type { ReviewStamp } from "../../netlify/lib/stamp.mts";
 export type { TierReasons, Tier } from "../../netlify/lib/tiers.mts";
+export type { Trends } from "../../netlify/lib/trends.mts";
 
 export type Loaded<T> = { state: "loading" } | { state: "failed"; notFound: boolean } | { state: "ok"; body: T };
 

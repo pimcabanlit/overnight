@@ -1,0 +1,147 @@
+{
+  "trends": {
+    "workspace": "demo",
+    "range": 14,
+    "actor": "visitor",
+    "morningsAvailable": 2,
+    "mornings": [
+      {
+        "day": "2026-12-10",
+        "counts": {
+          "skim": 2,
+          "one_look": 4,
+          "look_closely": 3
+        },
+        "total": 9
+      },
+      {
+        "day": "2026-12-11",
+        "counts": {
+          "skim": 0,
+          "one_look": 0,
+          "look_closely": 1
+        },
+        "total": 1
+      }
+    ],
+    "totals": {
+      "runsReviewed": 10,
+      "sendBacks": 1,
+      "convergedFirstRound": 1,
+      "flagsAnswered": 6,
+      "auditCatches": 2
+    },
+    "paths": [
+      {
+        "path": "tests/",
+        "runs": 2,
+        "flags": 3
+      },
+      {
+        "path": "src/home/",
+        "runs": 2,
+        "flags": 2
+      },
+      {
+        "path": "package.json",
+        "runs": 1,
+        "flags": 2
+      },
+      {
+        "path": "src/checkout/",
+        "runs": 1,
+        "flags": 2
+      },
+      {
+        "path": ".github/workflows/",
+        "runs": 1,
+        "flags": 1
+      },
+      {
+        "path": "db/migrations/",
+        "runs": 1,
+        "flags": 1
+      },
+      {
+        "path": "package-lock.json",
+        "runs": 1,
+        "flags": 1
+      },
+      {
+        "path": "src/auth/",
+        "runs": 1,
+        "flags": 1
+      }
+    ],
+    "rules": [
+      {
+        "ruleId": "debug-left",
+        "fixed": 0,
+        "intentional": 0,
+        "doesntMatter": 2,
+        "wrong": 0,
+        "total": 2,
+        "noisy": true
+      },
+      {
+        "ruleId": "test-deleted",
+        "fixed": 1,
+        "intentional": 0,
+        "doesntMatter": 0,
+        "wrong": 0,
+        "total": 1,
+        "noisy": false
+      },
+      {
+        "ruleId": "test-skipped",
+        "fixed": 0,
+        "intentional": 0,
+        "doesntMatter": 1,
+        "wrong": 0,
+        "total": 1,
+        "noisy": false
+      },
+      {
+        "ruleId": "auth-path",
+        "fixed": 1,
+        "intentional": 0,
+        "doesntMatter": 0,
+        "wrong": 0,
+        "total": 1,
+        "noisy": false
+      },
+      {
+        "ruleId": "todo-added",
+        "fixed": 0,
+        "intentional": 0,
+        "doesntMatter": 0,
+        "wrong": 1,
+        "total": 1,
+        "noisy": false
+      }
+    ],
+    "agents": [
+      {
+        "agent": "claude",
+        "runs": 5,
+        "sentBack": 1,
+        "sendBacks": 1,
+        "approved": 2,
+        "roundsToApprove": 0.5
+      },
+      {
+        "agent": "codex",
+        "runs": 5,
+        "sentBack": 0,
+        "sendBacks": 0,
+        "approved": 1,
+        "roundsToApprove": 0
+      }
+    ],
+    "attention": {
+      "skimCleared": 2,
+      "minutesPerRun": 5,
+      "minutes": 10
+    }
+  }
+}
