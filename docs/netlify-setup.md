@@ -118,3 +118,8 @@ Filled in from the first gateway calls, seed runs and deploys.
    API key with sending access only. Then, with Pim's go-ahead, on `overnight-pim` for Functions in production:
    `RESEND_API_KEY` (secret), `BRIEFING_EMAIL_TO`, `BRIEFING_EMAIL_FROM` and `BRIEFING_EMAIL_ON=true`. It sends
    after the next live collection, which runs only on a published deploy.
+   **Done Dec 6** (Pim): a Resend account with no domain yet, so the sender is Resend's test address
+   (`BRIEFING_EMAIL_FROM` = `Overnight <onboarding@resend.dev>`), which reaches only the account's own address;
+   `BRIEFING_EMAIL_TO` is that address. All four are set for Production only (Personal can't narrow scopes, so
+   they show all scopes; the key is marked secret). Nothing has been sent: the first email goes after the
+   first live collection on a published deploy. A verified domain later only changes `BRIEFING_EMAIL_FROM`.
