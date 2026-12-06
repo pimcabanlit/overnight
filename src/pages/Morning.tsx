@@ -143,7 +143,7 @@ function Coverage({ m, workspace, collectedAt }: { m: MorningBody; workspace: "d
           : "No summary or audit made yet."}
       </Typography>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: "4px 20px" }}>
-        <Typography variant="body2"><Link component={RouterLink} to={`/sent?workspace=${workspace}`}>What we sent, and what it cost</Link></Typography>
+        <Typography variant="body2"><Link component={RouterLink} to={`/sent?workspace=${workspace}`}>AI Gateway: what we sent, and what it cost</Link></Typography>
         <Typography variant="body2"><Link component={RouterLink} to={workspace === "live" ? "/briefing?workspace=live" : "/briefing"}>This morning's briefing</Link></Typography>
       </Box>
     </Box>

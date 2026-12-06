@@ -44,7 +44,7 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
             Trends
           </Box>
           <Box component={NavLink} to="/sent" sx={navItem}>
-            What we sent
+            AI Gateway
           </Box>
           <Box component={NavLink} to="/try" sx={navItem}>
             Try your diff

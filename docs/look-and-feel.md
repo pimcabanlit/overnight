@@ -35,7 +35,7 @@ changing.
 | A run | The agent's story checked sentence by sentence, the flags, the lines, the decision | Unsupported sentences struck through in the "look closely" colour; Approve locked until every flag is answered |
 | Send back | Three steps: the note, the follow-up, the decision | Only the new diff is checked, against three named checks |
 | Trends | What the mornings teach: tiers by morning, flagged paths, noisy rules, send-backs by agent | Every number is a count of rows, and says so |
-| What we sent | Every AI Gateway call for a run | The exact text, the model, the tokens and the credits |
+| AI Gateway (what we sent) | Every AI Gateway call, as a list by run or by call, and a run's own calls | The exact text, the model, the tokens and the credits |
 | How it works | A drawer on every page | Names the primitive behind each part of the screen |
 
 ## Rules
@@ -158,7 +158,7 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 
 ## The top bar
 
-On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, Try your diff,
+On every page: the mark and name (to the morning), the nav (Morning, Trends, AI Gateway, Try your diff,
 Self-check, How it works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
@@ -293,16 +293,33 @@ and rethink the approach.").
   `--surface` (adjacent pairs pass for colour-blind readers; fixed and intentional are close for full
   colour vision, so every segment has its count in words).
 
-### What we sent (`/runs/:id/sent`)
+### AI Gateway (`/sent`, and a run's calls at `/runs/:id/sent`)
 
-One card per gateway call: the purpose (summary, audit, note), the provider and model, the prompt
+The nav calls it **AI Gateway** (Pim, Dec 6; it was "What we sent"), and links to it say what it holds
+("AI Gateway: what we sent, and what it cost").
+
+**`/sent`, the list** (Pim's mock of Dec 6, after GitHub's pull request list): the heading "AI Gateway"
+and one line; the totals in one line (calls, credits, tokens in → out, answered and how many didn't check
+out or weren't sent, and the providers); then one bordered list. Its bar holds two MUI tabs, **By run**
+(the default: one row per run, its summary and audit together, and one row each for the calls with no run,
+such as this morning's briefing) and **Every call**, each with its count, and, behind a divider, four
+filters (Purpose, Model, Run, and the order: newest, oldest, most credits), kept in the address. Under the
+bar, column headers in small caps that line up with the numbers: Run (or Call), Tokens in → out, Credits,
+Calls (or Time). Each row: a tick, a cross or an amber warning (answered, an answer that didn't check out,
+not sent by the budget; said in words for screen readers), the title, linked to the run's calls, and one
+quiet line of the purposes in small caps, the models in mono and the time, plus "1 answer didn't check out
+and was asked again" in coral when the gateway's one retry fixed it. At 375px only Credits stays on the
+right and titles wrap to two lines. A line under the list says an answer that didn't check out is still
+billed, and listed.
+
+**A run's calls** (`/runs/:id/sent`): a link back to every call, then one card per gateway call: the purpose (summary, audit, note), the provider and model, the prompt
 version, the tokens and credits, the time and the outcome; then the exact data blocks sent, in an inset
 mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent". Above
 the cards (built Phase 3, task 4), **What this review read**: the session, the diff hash, the rules
 version, the writer and auditor, the cost, the files read by the rules and the models, those read by the
 rules only, "not fully read" in amber when it applies, and **Not checked**. A call refused by the budget
 says "Not sent: today's AI budget was spent" and shows no text. A call reused from the cache is marked
-"Reused". `/sent` lists the workspace's calls without their text, each linking to its run's page.
+"Reused".
 
 ### The self-check (`/self-check`)
 
@@ -342,7 +359,7 @@ indigo. A quiet night says so.
 ### Try your own diff (`/try`)
 
 Built (Phase 6, task 2). "Review a diff of your own" and one paragraph; then, in plain words, where
-the paste goes (AI Gateway, the two models, secrets redacted first, the call listed on What we sent by cost only,
+the paste goes (AI Gateway, the two models, secrets redacted first, the call listed on the AI Gateway page by cost only,
 never the code or its file names) and "Don't paste code
 you can't share", with the 16 KB and 20-file caps. The form: "The diff" (a mono textarea with a live "N of 16 KB"
 count that turns coral and says "too large to review" past the cap, which disables the button), the task and the

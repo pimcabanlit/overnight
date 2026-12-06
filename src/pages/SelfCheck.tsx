@@ -52,7 +52,7 @@ function Body({ s }: { s: SelfCheckBody }) {
       {latest ? <Runs score={latest} /> : <Exam s={s} />}
       {earlier.length > 0 && <Earlier scores={earlier} />}
       <Typography variant="body2">
-        Every call the self-check makes goes through AI Gateway inside the day's budget and its own cap, and is listed on <Link component={RouterLink} to="/sent">What we sent</Link> as "Self-check".
+        Every call the self-check makes goes through AI Gateway inside the day's budget and its own cap, and is listed on <Link component={RouterLink} to="/sent">AI Gateway</Link> as "Self-check".
       </Typography>
     </>
   );

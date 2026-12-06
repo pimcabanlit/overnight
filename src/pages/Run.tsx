@@ -48,9 +48,9 @@ type RunTab = "agent" | "summary" | "files" | "session";
 const RUN_TABS: RunTab[] = ["agent", "summary", "files", "session"];
 const TAB_NAMES: Record<RunTab, string> = { agent: "Agent", summary: "Summary", files: "Files", session: "Session" };
 // "Files changed" in full from 600px; on a phone the four tabs fit only with "Files", so " changed" is read, not shown.
-const phoneHidden = { position: { xs: "absolute", sm: "static" }, width: { xs: 1, sm: "auto" }, height: { xs: 1, sm: "auto" }, overflow: { xs: "hidden", sm: "visible" }, clip: { xs: "rect(0 0 0 0)", sm: "auto" }, whiteSpace: "nowrap" } as const;
+const phoneHidden = { position: { xs: "absolute", sm: "static" }, width: { xs: "1px", sm: "auto" }, height: { xs: "1px", sm: "auto" }, overflow: { xs: "hidden", sm: "visible" }, clip: { xs: "rect(0 0 0 0)", sm: "auto" }, whiteSpace: "nowrap" } as const;
 
-const hidden = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
+const hidden = { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
 function TabLabel({ name, count, tone, what, more }: { name: string; count: number; tone?: string; what: string; more?: string }) {
   return (
