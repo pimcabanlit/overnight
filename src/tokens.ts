@@ -22,6 +22,27 @@ export const tokens = {
 
 export type TokenName = keyof typeof tokens;
 
+/**
+ * Paper: the morning briefing on white (look-and-feel.md, Paper), for the pop-up on arrival, /briefing and
+ * the email, from Pim's mockup of Dec 6. The tier numbers in `paper-look` and `paper-one` are large text
+ * only (24px bold and up); smaller coral text uses `paper-look-text`.
+ */
+export const paper = {
+  "paper": "#FFFFFF",
+  "paper-wash": "#F5F6FB",
+  "paper-tint": "#EEF0FB",
+  "paper-line": "#E3E6EE",
+  "paper-ink": "#11151C",
+  "paper-body": "#3F4656",
+  "paper-muted": "#5B6475",
+  "paper-accent": "#262B78",
+  "paper-skim": "#2E51ED",
+  "paper-look": "#E0532E",
+  "paper-look-text": "#9A3412",
+  "paper-look-fill": "#FDE8E1",
+  "paper-one": "#C47F00",
+} as const;
+
 /** Tier fills at 13 to 15% and borders at 40 to 45% (look-and-feel.md, Colour). */
 export const tierTints = {
   skimFill: "rgba(128, 171, 250, 0.15)",

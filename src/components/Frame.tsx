@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { TopBar } from "./TopBar.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
+import { BriefingPopup } from "./BriefingPopup.tsx";
 import { fonts, groundAt, tierTints, tokens } from "../tokens.ts";
 import { useDawnShare } from "../lib/dawn.tsx";
 
@@ -46,6 +47,7 @@ export function Frame({ children }: { children: ReactNode }) {
         </Box>
       </Box>
       <HowItWorks open={howOpen} onClose={() => setHowOpen(false)} />
+      <BriefingPopup />
     </>
   );
 }
