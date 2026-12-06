@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { Panel } from "../components/bits.tsx";
 import { FlagBox, type PersonAnswer } from "../components/FlagBox.tsx";
@@ -41,15 +43,49 @@ function LinesButton({ l, onSelect, current }: { l: LineRef; onSelect: (l: LineR
   );
 }
 
+/** The run's tabs (look-and-feel.md, A run; Pim, Dec 6): the agent's story, the summary, the diff, what the review read. */
+type RunTab = "agent" | "summary" | "files" | "session";
+const RUN_TABS: RunTab[] = ["agent", "summary", "files", "session"];
+const TAB_NAMES: Record<RunTab, string> = { agent: "Agent", summary: "Summary", files: "Files", session: "Session" };
+// "Files changed" in full from 600px; on a phone the four tabs fit only with "Files", so " changed" is read, not shown.
+const phoneHidden = { position: { xs: "absolute", sm: "static" }, width: { xs: 1, sm: "auto" }, height: { xs: 1, sm: "auto" }, overflow: { xs: "hidden", sm: "visible" }, clip: { xs: "rect(0 0 0 0)", sm: "auto" }, whiteSpace: "nowrap" } as const;
+
+const hidden = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
+
+function TabLabel({ name, count, tone, what, more }: { name: string; count: number; tone?: string; what: string; more?: string }) {
+  return (
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+      <span>
+        {name}
+        {more && <Box component="span" sx={phoneHidden}> {more}</Box>}
+      </span>
+      {count > 0 && (
+        <Box component="span" sx={{ minWidth: 22, px: "7px", py: "1px", borderRadius: "999px", background: tokens.raised, color: tone ?? tokens.body, fontFamily: fonts.mono, fontSize: 12, lineHeight: "18px", textAlign: "center" }}>
+          {count}
+          <Box component="span" sx={hidden}> {what}</Box>
+        </Box>
+      )}
+    </Box>
+  );
+}
+
 const same = (a: LineRef | null, b: LineRef) => !!a && a.file === b.file && a.side === b.side && a.start === b.start && a.end === b.end;
 
 /** One run (look-and-feel.md, A run): the story checked line by line, the lines, the flags, what this review read. */
 export function Run({ workspace }: { workspace: "demo" | "live" }) {
   const { id = "" } = useParams();
   const loaded = useJson<RunDetail>(`/api/runs/${encodeURIComponent(id)}?workspace=${workspace}`);
-  const [sel, flagId, select] = useSelection();
+  const [sel, flagId, selectLines] = useSelection();
+  // A link to some lines (a flag from the morning) opens on the diff; otherwise on the agent's story.
+  const [tab, setTab] = useState<RunTab>(sel ? "files" : "agent");
+  // Choosing lines anywhere (a flag, an audit mark, a file) shows them in "Files changed".
+  const select = (l: LineRef, id?: string) => {
+    selectLines(l, id);
+    setTab("files");
+  };
   const run = loaded.state === "ok" ? loaded.body : null;
   const card = run?.card ?? null;
+  const struck = card?.claim.filter((c) => c.verdict === "unsupported").length ?? 0;
 
   // With nothing chosen, the first flag's lines, else the first unsupported sentence's, else the first file.
   const firstRef = useMemo(() => {
@@ -134,81 +170,104 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
           )}
 
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.6fr) minmax(300px, 1fr)" }, gap: "24px", alignItems: "start" }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: "24px", minWidth: 0 }}>
-              <Box component="section" aria-labelledby="story" sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <Typography id="story" component="h2" sx={h2}>The agent's story, checked line by line</Typography>
-                {card.audit.status === "unavailable" && <Typography sx={{ color: tokens["look-text"] }}>Audit unavailable: the second model's answer didn't check out, so this run is look closely.</Typography>}
-                {card.audit.status === "none" && !card.noChanges && card.kind === "reviewed" && card.state === "done" && <Typography variant="body2">{notAuditedLine(run.stamp?.aiStopped)}</Typography>}
-                {card.claim.length === 0 ? (
-                  <Typography variant="body2">The agent left no summary of its own.</Typography>
-                ) : (
-                  <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
-                    {card.claim.map((s, i) => (
-                      <Box component="li" key={i} sx={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                        <Box sx={{ flex: "none", display: "inline-flex", width: 26, height: 26, borderRadius: "50%", alignItems: "center", justifyContent: "center", background: s.verdict === "unsupported" ? tierTints.lookFill : s.verdict === "supported" ? tierTints.skimFill : tokens.raised }}>
-                          {s.verdict === "unsupported" ? <Cross color={tokens.look} /> : s.verdict === "supported" ? <Tick color={tokens.skim} /> : <Warn color={tokens.muted} />}
-                        </Box>
-                        <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
-                          <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: s.verdict === "unsupported" ? tokens["look-text"] : s.verdict === "supported" ? tokens.skim : tokens.muted }}>
-                            {s.verdict === "unsupported" ? "Not supported" : s.verdict === "supported" ? "Supported" : s.verdict === "unchecked" ? "Can't be checked from the diff" : "Not checked"}
+            <Box sx={{ display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 }}>
+              <Tabs
+                value={tab}
+                onChange={(_, v: RunTab) => setTab(v)}
+                variant="scrollable"
+                scrollButtons={false}
+                aria-label="This run"
+                sx={{ minHeight: 44, borderBottom: `1px solid ${tokens.line}`, "& .MuiTabs-indicator": { background: tokens.primary, height: 3, borderRadius: "3px 3px 0 0" } }}
+              >
+                {RUN_TABS.map((t) => (
+                  <Tab
+                    key={t}
+                    value={t}
+                    id={`tab-${t}`}
+                    aria-controls={tab === t ? `panel-${t}` : undefined}
+                    label={<TabLabel name={TAB_NAMES[t]} count={t === "agent" ? struck : t === "files" ? (run.diff?.files.length ?? 0) : 0} tone={t === "agent" ? tokens["look-text"] : undefined} what={t === "agent" ? "not supported" : "files"} more={t === "files" ? "changed" : undefined} />}
+                    sx={{ minHeight: 44, minWidth: 0, px: { xs: "10px", sm: "14px" }, textTransform: "none", fontFamily: fonts.body, fontSize: 15, fontWeight: 600, color: tokens.muted, "&.Mui-selected": { color: tokens.ink }, "&:hover": { color: tokens.ink } }}
+                  />
+                ))}
+              </Tabs>
+              <Box role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} sx={{ minWidth: 0 }}>
+                {tab === "agent" && (
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {card.audit.status === "unavailable" && <Typography sx={{ color: tokens["look-text"] }}>Audit unavailable: the second model's answer didn't check out, so this run is look closely.</Typography>}
+                  {card.audit.status === "none" && !card.noChanges && card.kind === "reviewed" && card.state === "done" && <Typography variant="body2">{notAuditedLine(run.stamp?.aiStopped)}</Typography>}
+                  {card.claim.length === 0 ? (
+                    <Typography variant="body2">The agent left no summary of its own.</Typography>
+                  ) : (
+                    <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
+                      {card.claim.map((s, i) => (
+                        <Box component="li" key={i} sx={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                          <Box sx={{ flex: "none", display: "inline-flex", width: 26, height: 26, borderRadius: "50%", alignItems: "center", justifyContent: "center", background: s.verdict === "unsupported" ? tierTints.lookFill : s.verdict === "supported" ? tierTints.skimFill : tokens.raised }}>
+                            {s.verdict === "unsupported" ? <Cross color={tokens.look} /> : s.verdict === "supported" ? <Tick color={tokens.skim} /> : <Warn color={tokens.muted} />}
                           </Box>
-                          <Box component={s.verdict === "unsupported" ? "del" : "span"} sx={{ fontFamily: fonts.mono, fontSize: 14, overflowWrap: "anywhere", color: s.verdict === "unsupported" ? tokens["look-text"] : tokens.body, textDecorationColor: tokens.look, textDecorationThickness: "2px" }}>
-                            {s.text}
+                          <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
+                            <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: s.verdict === "unsupported" ? tokens["look-text"] : s.verdict === "supported" ? tokens.skim : tokens.muted }}>
+                              {s.verdict === "unsupported" ? "Not supported" : s.verdict === "supported" ? "Supported" : s.verdict === "unchecked" ? "Can't be checked from the diff" : "Not checked"}
+                            </Box>
+                            <Box component={s.verdict === "unsupported" ? "del" : "span"} sx={{ fontFamily: fonts.mono, fontSize: 14, overflowWrap: "anywhere", color: s.verdict === "unsupported" ? tokens["look-text"] : tokens.body, textDecorationColor: tokens.look, textDecorationThickness: "2px" }}>
+                              {s.text}
+                            </Box>
+                            <Box>{s.lines.map((l, j) => <LinesButton key={j} l={l} onSelect={select} current={same(sel, l)} />)}</Box>
                           </Box>
-                          <Box>{s.lines.map((l, j) => <LinesButton key={j} l={l} onSelect={select} current={same(sel, l)} />)}</Box>
                         </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                )}
-                {card.audit.mismatch && (
-                  <Box sx={{ display: "flex", gap: "10px", alignItems: "flex-start", p: "12px 14px", borderRadius: "10px", border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, color: tokens["one-text"] }}>
-                    <Warn color={tokens.one} />
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }}>
-                      <Box component="b" sx={{ fontSize: 14 }}>What the claim leaves out</Box>
-                      <Typography sx={{ color: tokens["one-text"], fontSize: 15 }}>{card.audit.mismatch.text}</Typography>
-                      <Box>{card.audit.mismatch.lines.map((l, j) => <LinesButton key={j} l={l} onSelect={select} current={same(sel, l)} />)}</Box>
-                    </Box>
-                  </Box>
-                )}
-              </Box>
-
-              <Box component="section" aria-labelledby="plain" sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <Typography id="plain" component="h2" sx={h2}>In plain words</Typography>
-                {card.summary?.status === "ok" ? (
-                  <>
-                    <Box component="ul" sx={{ m: 0, pl: "18px", display: "flex", flexDirection: "column", gap: "6px" }}>
-                      {card.summary.sentences.map((s, i) => (
-                        <li key={i}>
-                          <Typography component="span">{s.text}</Typography>{" "}
-                          <Typography component="span" variant="body2">({s.files.map((f, j) => <Mono key={j}>{j ? `, ${f}` : f}</Mono>)})</Typography>
-                        </li>
                       ))}
                     </Box>
-                    {card.summary.untouched && <Typography variant="body2">What it didn't touch: {card.summary.untouched}</Typography>}
-                  </>
-                ) : (
-                  <Typography variant="body2">{card.summary ? "The summary's answer didn't check out." : card.noChanges ? "The agent made no changes." : "No summary yet."}</Typography>
+                  )}
+                  {card.audit.mismatch && (
+                    <Box sx={{ display: "flex", gap: "10px", alignItems: "flex-start", p: "12px 14px", borderRadius: "10px", border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, color: tokens["one-text"] }}>
+                      <Warn color={tokens.one} />
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }}>
+                        <Box component="b" sx={{ fontSize: 14 }}>What the claim leaves out</Box>
+                        <Typography sx={{ color: tokens["one-text"], fontSize: 15 }}>{card.audit.mismatch.text}</Typography>
+                        <Box>{card.audit.mismatch.lines.map((l, j) => <LinesButton key={j} l={l} onSelect={select} current={same(sel, l)} />)}</Box>
+                      </Box>
+                    </Box>
+                  )}
+                </Box>
                 )}
-              </Box>
-
-              <Box component="section" aria-labelledby="lines" sx={{ display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
-                <Typography id="lines" component="h2" sx={h2}>Lines</Typography>
-                {file ? <DiffView file={file} selected={shown} /> : <Typography variant="body2">{card.noChanges ? "The agent made no changes." : "No diff stored for this run."}</Typography>}
-                {run.diff && run.diff.files.length > 1 && (
-                  <Box component="nav" aria-label="Files in this diff" sx={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
-                    {run.diff.files.map((f) => {
-                      const first = f.hunks[0]?.lines.find((l) => l.kind !== " ") ?? f.hunks[0]?.lines[0];
-                      const ref: LineRef = { file: f.path, side: first?.kind === "-" ? "old" : "new", start: (first?.kind === "-" ? first.oldNo : first?.newNo) ?? 1, end: (first?.kind === "-" ? first.oldNo : first?.newNo) ?? 1 };
-                      return (
-                        <Box key={f.path} component="button" type="button" onClick={() => select(ref)} aria-current={file?.path === f.path ? "true" : undefined}
-                          sx={{ font: "inherit", fontFamily: fonts.mono, fontSize: 12, minHeight: 32, px: "8px", borderRadius: "6px", border: `1px solid ${tokens.line}`, background: file?.path === f.path ? tokens.raised : "none", color: tokens.body, cursor: "pointer", overflowWrap: "anywhere", textAlign: "left" }}>
-                          {f.path}
-                        </Box>
-                      );
-                    })}
-                  </Box>
+                {tab === "summary" && (
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {card.summary?.status === "ok" ? (
+                    <>
+                      <Box component="ul" sx={{ m: 0, pl: "18px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                        {card.summary.sentences.map((s, i) => (
+                          <li key={i}>
+                            <Typography component="span">{s.text}</Typography>{" "}
+                            <Typography component="span" variant="body2">({s.files.map((f, j) => <Mono key={j}>{j ? `, ${f}` : f}</Mono>)})</Typography>
+                          </li>
+                        ))}
+                      </Box>
+                      {card.summary.untouched && <Typography variant="body2">What it didn't touch: {card.summary.untouched}</Typography>}
+                    </>
+                  ) : (
+                    <Typography variant="body2">{card.summary ? "The summary's answer didn't check out." : card.noChanges ? "The agent made no changes." : "No summary yet."}</Typography>
+                  )}
+                </Box>
                 )}
+                {tab === "files" && (
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
+                  {file ? <DiffView file={file} selected={shown} /> : <Typography variant="body2">{card.noChanges ? "The agent made no changes." : "No diff stored for this run."}</Typography>}
+                  {run.diff && run.diff.files.length > 1 && (
+                    <Box component="nav" aria-label="Files in this diff" sx={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                      {run.diff.files.map((f) => {
+                        const first = f.hunks[0]?.lines.find((l) => l.kind !== " ") ?? f.hunks[0]?.lines[0];
+                        const ref: LineRef = { file: f.path, side: first?.kind === "-" ? "old" : "new", start: (first?.kind === "-" ? first.oldNo : first?.newNo) ?? 1, end: (first?.kind === "-" ? first.oldNo : first?.newNo) ?? 1 };
+                        return (
+                          <Box key={f.path} component="button" type="button" onClick={() => select(ref)} aria-current={file?.path === f.path ? "true" : undefined}
+                            sx={{ font: "inherit", fontFamily: fonts.mono, fontSize: 12, minHeight: 32, px: "8px", borderRadius: "6px", border: `1px solid ${tokens.line}`, background: file?.path === f.path ? tokens.raised : "none", color: tokens.body, cursor: "pointer", overflowWrap: "anywhere", textAlign: "left" }}>
+                            {f.path}
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  )}
+                </Box>
+                )}
+                {tab === "session" && (run.stamp ? <StampPanel stamp={run.stamp} sentHref={`/runs/${card.id}/sent?workspace=${workspace}`} /> : <Panel label="What this review read"><Typography variant="body2">Not reviewed yet.</Typography></Panel>)}
               </Box>
             </Box>
 
@@ -233,7 +292,6 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                 ))}
               </Box>
               <Decision workspace={workspace} card={card} mine={mine.state === "ok" ? mine.body : null} unanswered={unanswered.length} onChanged={() => setRefresh((n) => n + 1)} />
-              {run.stamp ? <StampPanel stamp={run.stamp} sentHref={`/runs/${card.id}/sent?workspace=${workspace}`} /> : <Panel label="What this review read"><Typography variant="body2">Not reviewed yet.</Typography></Panel>}
             </Box>
           </Box>
         </>

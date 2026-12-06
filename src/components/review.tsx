@@ -93,12 +93,11 @@ export const TIER_INFO: Record<Tier, { name: string; hint: string; why: string; 
 };
 export const TIER_ORDER: Tier[] = ["look_closely", "one_look", "skim"];
 
-/** The tier as a word in its colour, after a dot (look-and-feel.md, Rule 2: never colour alone). */
+/** The tier as a word in its colour (look-and-feel.md, Rule 2: never colour alone). */
 export function TierLabel({ tier }: { tier: Tier }) {
   const t = TIER_INFO[tier];
   return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: 13, letterSpacing: "0.04em", textTransform: "uppercase", color: t.text }}>
-      <Box component="span" aria-hidden="true" sx={{ width: 8, height: 8, borderRadius: "50%", background: t.color, flex: "none" }} />
+    <Box component="span" sx={{ fontWeight: 600, fontSize: 13, letterSpacing: "0.04em", textTransform: "uppercase", color: t.text }}>
       {t.name}
     </Box>
   );

@@ -219,7 +219,7 @@ for (const width of [375, 1280]) {
     await page.addInitScript(() => sessionStorage.setItem("overnight:briefing-seen", "1"));
     let current = "";
     // The browser logs a 404 it fetched as a console error; on the page that tests the "no such run" state, that one is expected.
-    page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && !(current.startsWith("failed-") && /status of 500/.test(m.text())) && !(current === "try-refused" && /status of 400/.test(m.text())) && problems.push(`${width} ${reducedMotion}: ${m.text()}`));
+    page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && !(current.startsWith("failed-") && /status of 500/.test(m.text())) && !(current === "try-refused" && /status of 400/.test(m.text())) && problems.push(`${width} ${reducedMotion} (${current}): ${m.text()} ${m.location()?.url ?? ""}`));
     page.on("pageerror", (e) => problems.push(`${width} ${reducedMotion}: ${e.message}`));
     for (const [name, path] of pages) {
       current = name;
@@ -289,6 +289,18 @@ for (const width of [375, 1280]) {
     if (!inView) problems.push(`flag at ${width} ${reducedMotion}: the deleted test's lines aren't in view`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `flag-lands-${width}.png`) });
     // Done when (Phase 4, task 2): Approve stays disabled until every flag is answered.
+    // The run's tabs (look-and-feel.md, A run): the agent's story first, the review's coverage under Session,
+    // and an audit mark's lines switching to Files changed.
+    current = "tabs";
+    await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
+    if ((await page.getByRole("tab", { name: /^Agent/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: the run doesn't open on Agent`);
+    await page.getByRole("tab", { name: "Session" }).click();
+    if (!(await page.getByRole("heading", { name: "What this review read" }).isVisible())) problems.push(`tabs at ${width}: Session doesn't show what the review read`);
+    await page.getByRole("tab", { name: /^Agent/ }).click();
+    await page.getByRole("button", { name: /^tests\/login\.test\.js/ }).first().click();
+    if ((await page.getByRole("tab", { name: /^Files changed/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: an audit mark's lines don't open Files changed`);
+    if (!(await page.getByRole("region", { name: /The diff of tests\/login\.test\.js/ }).isVisible())) problems.push(`tabs at ${width}: the diff isn't shown`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `run-tabs-${width}.png`) });
     current = "answers";
     await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
     const approve = page.getByRole("button", { name: "Approve", exact: true });
@@ -480,4 +492,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the run's tabs, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
