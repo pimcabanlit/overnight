@@ -380,7 +380,7 @@ morning.
 **By email** (Pim chose Resend, Dec 6). After a good collection of the live workspace, the background function
 sends that morning's briefing to one address, `BRIEFING_EMAIL_TO` (Pim's), through Resend's API with plain
 `fetch` (`netlify/lib/email.mts`, no new dependency): `POST https://api.resend.com/emails` with the
-`RESEND_API_KEY`, an `Idempotency-Key` of the collection's id, the HTML and a plain-text copy. It is off unless
+`RESEND_API_KEY`, an `Idempotency-Key` of the workspace and day (so a retry after a timeout can't send it twice), the HTML and a plain-text copy. It is off unless
 `BRIEFING_EMAIL_ON` is `true` and every setting is valid, sends at most once a day (`usage_counters`
 `briefing-email:live`, given back on a failure so the next collection retries), never throws into the
 collection, and logs only its outcome. Every value from a run is escaped, and every link is the site's own

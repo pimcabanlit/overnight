@@ -3,7 +3,7 @@
 // anyone else: Overnight collects no visitor's email address, and the address lives only in a setting. Off
 // unless BRIEFING_EMAIL_ON is true and the key, the sender and the address are all set. Once a day at most
 // (`usage_counters` key `briefing-email:<workspace>`, given back on a failure so the next collection retries),
-// with Resend's Idempotency-Key on the collection's id. Every value from an agent's run is escaped for HTML.
+// with Resend's Idempotency-Key on the workspace and day, so a retry after a timeout can't send it twice. Every value from an agent's run is escaped for HTML.
 // The key is read only here, sent only to api.resend.com, and never logged.
 import { and, eq, sql } from "drizzle-orm";
 import { briefing, type Briefing } from "./briefing.mts";
@@ -139,7 +139,8 @@ export async function sendBriefingEmail(
   try {
     const res = await deps.fetch(RESEND_URL, {
       method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "idempotency-key": `overnight-briefing-${collectionId}`, "user-agent": "overnight-briefing" },
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json", // Per workspace and day, not per collection: a retry after a timeout (when Resend may have sent it) is the same request.
+        "idempotency-key": `overnight-briefing-${workspace}-${day}`, "user-agent": "overnight-briefing" },
       body: JSON.stringify({ from, to: [to], subject, html, text, tags: [{ name: "kind", value: "briefing" }] }),
       redirect: "error",
       signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),

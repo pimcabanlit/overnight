@@ -48,7 +48,7 @@ test("done when: one message to the configured address, and none when the settin
   assert.equal(req.url, RESEND_URL);
   assert.equal(req.method, "POST");
   assert.equal(req.headers.get("authorization"), "Bearer re_test_not_a_real_key");
-  assert.equal(req.headers.get("idempotency-key"), `overnight-briefing-${collectionId}`);
+  assert.equal(req.headers.get("idempotency-key"), "overnight-briefing-live-2026-12-10", "one per day, so a retry after a timeout is the same request");
   const body = await req.json();
   assert.deepEqual(body.to, ["pim@example.com"], "only the configured address");
   assert.equal(body.from, "Overnight <briefing@example.com>");
