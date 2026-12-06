@@ -21,6 +21,7 @@ import { answers, audits, decisions, diffs, flags, notes, runs, sendBacks, sessi
 import type { ReviewStamp } from "./stamp.mts";
 import type { Workspace } from "./sent.mts";
 import { mySavedNotes } from "./team-rules.mts";
+import type { NoteWhy } from "./note-messages.mts";
 
 /** What each rule asks the agent to do, in plain words: the rules-only draft, and the model's starting point. */
 export const RULE_ASKS: Record<string, string> = {
@@ -56,8 +57,8 @@ export type Note = {
   text: string;
   /** "ai": worded by the writer model (or its cache); "rules": drafted from the rules alone. */
   source: "ai" | "rules";
-  /** Why a rules-only draft: no gateway set, this person's daily cap, or the model's answer didn't check out. */
-  why: "off" | "cap" | "unavailable" | null;
+  /** Why a rules-only draft: no gateway set, this person's daily cap, today's AI budget spent, or the model's answer didn't check out. */
+  why: NoteWhy | null;
   flagIds: string[];
   classes: { ruleId: string; refs: NoteRef[] }[];
   /** The round this note would be (1 to 3). */
@@ -161,6 +162,8 @@ export function composeNote(opening: string, classes: NoteClass[], items: string
   const text = `${opening}\n\n${lines.join("\n")}`;
   return text.length <= NOTE_MAX_CHARS ? text : `${text.slice(0, NOTE_MAX_CHARS - 1)}…`;
 }
+
+export { NOTE_WHY_MESSAGES } from "./note-messages.mts";
 
 /** Team notes appended to a drafted note, at most. */
 const TEAM_NOTES_MAX = 10;
@@ -284,7 +287,7 @@ export async function draftNote(
     maxOutputTokens: NOTE_MAX_OUTPUT_TOKENS,
     parse: (text) => parseNote(text, classes.length),
   });
-  if (!result.ok) return rulesOnly("unavailable");
+  if (!result.ok) return rulesOnly(result.outcome === "refused_budget" ? "budget" : "unavailable");
   const text = composeNote(result.value.opening, classes, result.value.items);
   await db
     .insert(notes)

@@ -39,7 +39,9 @@ tables (no new table or column); the limits gained `TREND_PATHS_MAX`, `MINUTES_P
 the validation rules gained `range`. **v1.3 (Dec 6), Phase 5, task 2:** migration `20261206005931_team_rules` adds
 `sites.rules_status` and the `saved_notes` table; team rules are read by the collector from each site's production
 URL (Team rules, below); the limits gained `RULES_TIMEOUT_MS`, `SAVED_NOTES_MAX` and `SAVED_NOTE_MAX_CHARS`; the
-validation rules gained a send-back's `saveNote`.
+validation rules gained a send-back's `saveNote`. **v1.4 (Dec 6), Phase 5, task 3:** no migration; `runs.review_stamp`
+gained `aiStopped` (why the review asked no model); the caps and the cost guard are written down in one place (Caps
+and the cost guard, below).
 
 ## Conventions
 
@@ -125,7 +127,7 @@ The sites a workspace watches.
 | `tier` | `text` | `look_closely`, `one_look`, `skim`, or null until reviewed (and for a run still working or cancelled) |
 | `tier_reasons` | `jsonb` | `{ reasons: [{ kind, tier, … }], raisedByAudit: { from, reason, lines } or null }`. Each reason names the tier it asks for: `flag` (with `ruleId`, `flagId`, `file`, `lines`), `unsupported_claim` and `mismatch` (look closely, with lines), `unsupported_summary` (one look), `not_fully_read` (look closely, with the files left out), `audit_unavailable` (look closely), `not_audited` and `no_changes` (one look), `run_error` (look closely). Set by `netlify/lib/tiers.mts` at each collection |
 | `status` | `text` | `open`, `approved`, `archived` (the live workspace; the demo's per visitor is in `decisions`) |
-| `review_stamp` | `jsonb` | What the last review read and sent (`netlify/lib/stamp.mts`): `{ reviewedAt, session: { id, netlifySessionId, n }, diffHash, rulesVersion, fullyRead, filesRead, filesLeftOut, filesNotSent, writer: { provider, model }, auditor, summary: { status, promptVersion, callId }, audit, credits, notChecked: [text] }`. `filesRead` are read by the rules and the models, `filesNotSent` by the rules only; `credits` sums the run's own gateway calls; `notChecked` always names behaviour at run time and the preview's look, plus anything left out, not sent or not audited. Null until reviewed |
+| `review_stamp` | `jsonb` | What the last review read and sent (`netlify/lib/stamp.mts`): `{ reviewedAt, session: { id, netlifySessionId, n }, diffHash, rulesVersion, fullyRead, filesRead, filesLeftOut, filesNotSent, writer: { provider, model }, auditor, summary: { status, promptVersion, callId }, audit, credits, aiStopped, notChecked: [text] }`. `aiStopped` is `budget` when the run's latest summary or audit call was refused by today's budget, `off` when there is no gateway and no stored audit, otherwise null (missing on stamps written before v1.4). `filesRead` are read by the rules and the models, `filesNotSent` by the rules only; `credits` sums the run's own gateway calls; `notChecked` always names behaviour at run time and the preview's look, plus anything left out, not sent or not audited. Null until reviewed |
 | `send_backs` | `integer` | 0 to 3 |
 
 ### `sessions`
@@ -377,6 +379,27 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | Rate limit on `ai` | 10 requests a minute per IP | Code-based rule, one of the two Personal allows |
 | Rate limit on `act` | 30 requests a minute per IP | The other rule |
 | Reviewer sign-in | 5 failures in 10 minutes locks it for 10 | `usage_counters` |
+
+## Caps and the cost guard
+
+What stops Overnight spending, each with the plain message a person sees (Phase 5, task 3; tested in
+`test/caps.test.mts`). AI Gateway has no cap of its own on this team (the AI Credit Usage Limit stops agent
+runs only), so these are the only guard.
+
+| Guard | Where | At the cap |
+|---|---|---|
+| Daily gateway budget, `GATEWAY_CREDITS_PER_DAY` | `budget_days`, reserved atomically before each call at its most possible cost, then trued up | No call is made; a `refused_budget` row says so on "what we sent". The run's stamp says "The claim: not audited, because today's AI budget is spent. The next collection tries again."; the morning says "Today's AI budget is spent: N runs not explained or audited yet."; a note is drafted from the rules: "Drafted from the rules: today's AI budget is spent, so no model was asked." A run nobody audited is never skim |
+| Gateway off (no budget or no valid `OVERNIGHT_MODELS`) | `gatewayFromEnv` returns null | Nothing is called; rules still flag every run; the stamp, the morning and the note say the AI Gateway is off |
+| Drafted notes, `CAP_NOTES_PER_VISITOR_PER_DAY` | `usage_counters` `note:<kind>:<id>`; a cache hit doesn't count | The note is drafted from the rules: "Drafted from the rules: today's AI drafts for you are used. Try again tomorrow, or edit this one." |
+| Real send-backs, `SENDBACKS_ON` and `CAP_SENDBACKS_PER_DAY` | Live only; `usage_counters` `sendback:live`, claimed before the API call and given back on a refusal | `409`: "Real send-backs are off in this workspace, so nothing was sent." `429`: "Today's send-backs are used up. Nothing was sent; try again tomorrow." |
+| Rounds, `SENDBACKS_PER_RUN_MAX` | Per run, both workspaces, on the note route and the act route | `409`: "Three rounds: step back and rethink the approach." |
+| Rate limits | `rateLimit` in `netlify/functions/ai.mts` and `act.mts`, the two functions a visitor can make spend (Personal allows two code-based rules) | Netlify answers `429` before the function runs; the page says "Too many actions in a minute. Wait a moment and try again." |
+| Demo pages from the CDN | `/api/morning`, `/api/runs/:id`, `/api/runs/:id/sent`, `/api/sent` and `/api/trends` with `workspace=demo`: `netlify-cdn-cache-control: public, durable, s-maxage=3600`, tag `demo` | A judge's repeat visit doesn't wake the function or the database; personal routes (`/api/mine`, the note, the act route) are `private, no-store` |
+
+Two choices, said plainly. A demo send-back has no per-visitor cap: it replays a recording, calls no API and
+spends nothing, and the rounds bound it. The per-visitor note cap counts against the visitor cookie, so
+someone who clears cookies gets a new allowance; what really bounds spend is the daily budget, the rate
+limit and the note cache, which no cookie changes.
 
 ## Scanner rules
 

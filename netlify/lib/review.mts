@@ -7,7 +7,7 @@ import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
 import { REVIEW_RUNS_MAX } from "./limits.mts";
 import { audits, diffs, flags, gatewayCalls, runs, sessions, summaries } from "./schema.mts";
-import { buildStamp, type ReviewStamp } from "./stamp.mts";
+import { buildStamp, type AiStopped, type ReviewStamp } from "./stamp.mts";
 import { computeTier } from "./tiers.mts";
 import { modelView } from "./model-input.mts";
 import type { DiffFile } from "./schema.mts";
@@ -67,6 +67,23 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
   }
 
   const cover = row?.diff ? coverage(row.diff) : null;
+  // Why no model was asked, said on the stamp and counted on the morning (Phase 5, task 3).
+  let aiStopped: AiStopped = null;
+  if (row?.diff && run.state === "done") {
+    if (!gateway && !audited) aiStopped = "off";
+    else if (gateway) {
+      // The latest summary or audit call for this run was refused by today's budget.
+      for (const purpose of ["summary", "audit"]) {
+        const [last] = await db
+          .select({ outcome: gatewayCalls.outcome })
+          .from(gatewayCalls)
+          .where(and(eq(gatewayCalls.runId, run.id), eq(gatewayCalls.workspaceId, workspaceId), eq(gatewayCalls.purpose, purpose)))
+          .orderBy(desc(gatewayCalls.createdAt))
+          .limit(1);
+        if (last?.outcome === "refused_budget") aiStopped = "budget";
+      }
+    }
+  }
   // The flags the run has reached: a demo run's recorded send-back is played on a click, not reached.
   const open = (
     await db
@@ -88,7 +105,7 @@ export async function reviewRun(db: Db, gateway: Gateway | null, workspaceId: st
   });
   await db
     .update(runs)
-    .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null, reviewStamp: await stampFor(db, workspaceId, run.id, row ?? null, cover, summary, audited) })
+    .set({ tier: result?.tier ?? null, tierReasons: result?.reasons ?? null, reviewStamp: await stampFor(db, workspaceId, run.id, row ?? null, cover, summary, audited, aiStopped) })
     .where(and(eq(runs.id, run.id), eq(runs.workspaceId, workspaceId)));
 }
 
@@ -101,6 +118,7 @@ async function stampFor(
   cover: ReturnType<typeof coverage> | null,
   summary: SummaryRow | null,
   audited: AuditRow | null,
+  aiStopped: AiStopped,
 ): Promise<ReviewStamp> {
   const callIds = [summary?.callId, audited?.callId].filter((id): id is string => !!id);
   const calls = callIds.length ? await db.select({ id: gatewayCalls.id, provider: gatewayCalls.provider, model: gatewayCalls.model }).from(gatewayCalls).where(inArray(gatewayCalls.id, callIds)) : [];
@@ -120,6 +138,7 @@ async function stampFor(
     summary: summary && { status: summary.status, promptVersion: summary.promptVersion, callId: summary.callId },
     audit: audited && { status: audited.status, promptVersion: audited.promptVersion, callId: audited.callId },
     credits: Number(spent?.credits ?? 0),
+    aiStopped,
   });
 }
 

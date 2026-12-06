@@ -345,6 +345,15 @@ The team's AI Credit Usage Limit stops agent runs only, not AI Gateway, so Overn
    the data changes (spike 3). Personal can't cap auto-scale (1 to 4 units) or change the 5-minute sleep
    (spike 2), and a wake adds about 1.2 seconds to the first query, so the cache is what keeps it asleep.
 
+How the app says so (Phase 5, task 3): every cap answers with a plain sentence, never a code, and the
+data dictionary's "Caps and the cost guard" lists each one with its words. A review that asked no model
+records why on the run's stamp (`aiStopped`: `budget` or `off`); the morning counts those runs in its
+coverage box, the run's story and its "Not checked" list say it, and a note drafted from the rules says
+whether the budget, the person's cap or the gateway being off stopped the AI. `test/caps.test.mts` checks
+each refusal, a budget too small for any call (no provider call, a `refused_budget` row each, nothing
+reserved), the two `rateLimit` configs against the data dictionary (and that no other visitor-facing
+function can spend), and the demo routes' CDN headers.
+
 How the daily budget counts (Phase 3, task 1): before a call, its most possible cost (the input at one
 token per 2 characters, a deliberate over-count, plus every output token allowed) is added to today's
 `budget_days` row with one conditional upsert that succeeds only while the total stays at or under the

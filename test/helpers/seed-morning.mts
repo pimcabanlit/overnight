@@ -58,7 +58,7 @@ export function scripted(r: Received) {
  * Collects and reviews the ten stand-in seed runs into `workspace`, through the real collector and
  * review step. `tweak` can change a fake run (its state, or more sessions) before the collection.
  */
-export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live", opts: { db?: Db; tweak?: (run: FakeRun, n: number) => void; rulesFetch?: typeof fetch } = {}) {
+export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live", opts: { db?: Db; tweak?: (run: FakeRun, n: number) => void; rulesFetch?: typeof fetch; creditsPerDay?: number } = {}) {
   const db = opts.db ?? (await testDb()).db;
   fake.received = [];
   fake.respond = scripted;
@@ -80,7 +80,7 @@ export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live",
   }
   const now = new Date("2026-12-10T00:00:00Z");
   const opened = await openCollection(db, workspace, now);
-  const gw = createGateway({ db, models: MODELS as unknown as Models, creditsPerDay: 50, clients: fake.clients() });
+  const gw = createGateway({ db, models: MODELS as unknown as Models, creditsPerDay: opts.creditsPerDay ?? 50, clients: fake.clients() });
   const outcome = await runCollection(db, createAgentRunners({ token: api.token, fetch: api.fetch, sleep: noSleep }), opened!.id, () => now, { gateway: gw, rulesFetch: opts.rulesFetch ?? null });
   return { db, api, outcome, collectionId: opened!.id };
 }

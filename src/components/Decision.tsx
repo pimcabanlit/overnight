@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { standing } from "../../netlify/lib/standing.mts";
+import { NOTE_WHY_MESSAGES } from "../../netlify/lib/note-messages.mts";
 import { act, draftNote, type Card, type Decision as DecisionRow, type Mine, type Note, type SendBackDone } from "../lib/api.ts";
 import { Cross, Tick } from "./review.tsx";
 import { fonts, tierTints, tokens } from "../tokens.ts";
@@ -11,11 +12,6 @@ const h2 = { fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0, col
 const NOTE_MAX = 2000;
 const SAVED_NOTE_MAX = 300;
 const ROUNDS = 3;
-const WHY_RULES: Record<string, string> = {
-  off: "Drafted from the rules: the AI Gateway is off here.",
-  cap: "Drafted from the rules: today's AI drafts for you are used.",
-  unavailable: "Drafted from the rules: the model's draft didn't check out.",
-};
 
 /**
  * The decision (look-and-feel.md, A run: The decision, and Send back). Approve stays disabled, with the
@@ -148,7 +144,7 @@ export function Decision({
             <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <Box component="label" htmlFor="note" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink }}>The note to the agent</Box>
               <Typography variant="body2" id="note-source">
-                {note.source === "ai" ? `Drafted through AI Gateway from ${note.flagIds.length} open ${note.flagIds.length === 1 ? "flag" : "flags"}. Yours to edit.` : `${WHY_RULES[note.why ?? "off"]} Yours to edit.`}
+                {note.source === "ai" ? `Drafted through AI Gateway from ${note.flagIds.length} open ${note.flagIds.length === 1 ? "flag" : "flags"}. Yours to edit.` : `${NOTE_WHY_MESSAGES[note.why ?? "off"]} Yours to edit.`}
               </Typography>
               <Box component="ul" aria-label="Flags it cites" sx={{ display: "flex", flexWrap: "wrap", gap: "6px", m: 0, p: 0, listStyle: "none" }}>
                 {note.classes.map((c) => (
