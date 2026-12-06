@@ -4,30 +4,15 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
+import { GatewayList, PURPOSES, type GatewayCall } from "../components/GatewayList.tsx";
 import { fonts, tokens } from "../tokens.ts";
 
-// "What we sent" (look-and-feel.md, What we sent): one card per AI Gateway call, with exactly what it
-// carried, and the run's review stamp (Phase 3, task 4). Every value comes from /api/runs/:id/sent or
+// The AI Gateway page (look-and-feel.md, AI Gateway): the workspace's calls as a list (GatewayList), and a
+// run's own page with one card per call, exactly what it carried, and the run's review stamp (Phase 3, task 4). Every value comes from /api/runs/:id/sent or
 // /api/sent, which read the gateway_calls rows; all text is shown through React, never as markup.
 
 type Sent = { user?: string; refused?: true; diffHash?: string; filesSent?: string[]; filesLeftOut?: string[]; filesNotSent?: string[] };
-type Call = {
-  id: string;
-  purpose: string;
-  provider: string;
-  model: string;
-  promptVersion: string;
-  inputTokens: number | null;
-  outputTokens: number | null;
-  credits: number | null;
-  ms: number | null;
-  outcome: string;
-  createdAt: string;
-  shared: boolean;
-  runId: string | null;
-  runTitle?: string | null;
-  sent: Sent;
-};
+type Call = GatewayCall & { sent: Sent };
 type RunBody = { run: { id: string; title: string; state: string; tier: string | null }; stamp: ReviewStamp | null; calls: Call[] };
 type MorningBody = { calls: Call[] };
 
@@ -38,7 +23,6 @@ const OUTCOMES: Record<string, string> = {
   error: "Error",
   refused_budget: "Not sent: today's AI budget was spent",
 };
-const PURPOSES: Record<string, string> = { summary: "Summary", audit: "Audit", note: "Send-back note", selfcheck: "Self-check", try: "Try your own diff" };
 
 
 
@@ -99,16 +83,23 @@ export function Sent() {
   return (
     <>
       <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>
-        {run ? `Every AI Gateway call for “${run.run.title || "this run"}”` : `Every AI Gateway call${id ? " for this run" : ""}`}
+        {run ? `AI Gateway calls for “${run.run.title || "this run"}”` : id ? "AI Gateway calls for this run" : "AI Gateway"}
       </Typography>
-      <Typography>The exact data each model received in the {workspace} workspace, the model, the tokens and the credits, with secrets shown as redacted and excluded files never sent.</Typography>
+      <Typography sx={{ maxWidth: 760 }}>
+        {id
+          ? "The exact data each model received, the model, the tokens and the credits, with secrets shown as redacted and excluded files never sent."
+          : `Every call to AI Gateway in the ${workspace} workspace. Open a run to see exactly what each model received, with secrets redacted.`}
+      </Typography>
+      {id && (
+        <Typography variant="body2">
+          <Link component={RouterLink} to={workspace === "live" ? "/sent?workspace=live" : "/sent"}>← Every AI Gateway call</Link>
+        </Typography>
+      )}
       {loaded.state === "loading" && <Status>Loading what was sent…</Status>}
       {loaded.state === "failed" && <Status>{loaded.notFound ? "There's no such run in this workspace." : "Couldn't load what was sent. Try again in a moment."}</Status>}
       {run?.stamp && <StampPanel stamp={run.stamp} />}
       {loaded.state === "ok" && calls.length === 0 && <Status>No AI Gateway call has been made {id ? "for this run" : "in this workspace"} yet.</Status>}
-      {calls.map((c) => (
-        <CallCard key={c.id} call={c} withText={!!id} workspace={workspace} />
-      ))}
+      {id ? calls.map((c) => <CallCard key={c.id} call={c} withText workspace={workspace} />) : calls.length > 0 && <GatewayList calls={calls} workspace={workspace} />}
     </>
   );
 }

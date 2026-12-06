@@ -360,6 +360,26 @@ for (const width of [375, 1280]) {
     if (shown !== 2) problems.push(`filter at ${width}: ${shown} cards shown for skim, not 2`);
     if ((await page.getByRole("button", { name: /^2\s*Skim/ }).getAttribute("aria-pressed")) !== "true") problems.push(`filter at ${width}: aria-pressed not set`);
     // Done when (Phase 5, task 1): the trends draw from the demo's rows, with this visitor's own answers.
+    // The AI Gateway list (look-and-feel.md, AI Gateway; Pim's mock of Dec 6): one row per run, every call,
+    // a filter, and a run's row opening its own page of calls.
+    current = "gateway";
+    await page.goto(base + "/sent?workspace=live", { waitUntil: "networkidle" });
+    const groupsWanted = new Set(sentMorning.calls.map((c) => c.runId ?? `none:${c.purpose}`)).size;
+    const rowsNow = () => page.getByRole("region", { name: "AI Gateway calls" }).getByRole("listitem").count();
+    const rowsBecome = async (n) => { for (let i = 0; i < 20 && (await rowsNow()) !== n; i++) await page.waitForTimeout(100); };
+    if ((await rowsNow()) !== groupsWanted) problems.push(`gateway at ${width}: ${await rowsNow()} rows by run, not ${groupsWanted}`);
+    await page.getByRole("tab", { name: /^Every call/ }).click();
+    await rowsBecome(sentMorning.calls.length);
+    if ((await rowsNow()) !== sentMorning.calls.length) problems.push(`gateway at ${width}: ${await rowsNow()} rows for every call, not ${sentMorning.calls.length}`);
+    await page.getByLabel("Purpose").selectOption("audit");
+    const audits = sentMorning.calls.filter((c) => c.purpose === "audit").length;
+    await rowsBecome(audits);
+    if ((await rowsNow()) !== audits) problems.push(`gateway at ${width}: the audit filter shows ${await rowsNow()} rows, not ${audits}`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `gateway-calls-${width}.png`), fullPage: true });
+    await page.goto(base + "/sent?workspace=live", { waitUntil: "networkidle" });
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `gateway-runs-${width}.png`), fullPage: true });
+    await page.getByRole("region", { name: "AI Gateway calls" }).getByRole("link").first().click();
+    await page.waitForURL(/\/runs\/[^/]+\/sent\?workspace=live/).catch(() => problems.push(`gateway at ${width}: a run's row doesn't open its calls`));
     current = "trends-mine";
     await page.context().addCookies([{ name: "overnight_visitor", value: "11111111-1111-4111-8111-111111111111", url: base + "/api" }]);
     await page.goto(base + "/trends", { waitUntil: "networkidle" });
@@ -492,4 +512,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the run's tabs, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the run's tabs, the AI Gateway list by run and by call with a filter, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

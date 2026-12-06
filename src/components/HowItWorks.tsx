@@ -32,7 +32,7 @@ const sections = [
   },
   {
     title: "Your data",
-    text: "In the demo, a random ID in a cookie keeps your answers and decisions for you only, until Jan 31, 2027. Diffs, with secrets redacted and excluded files left out, go to the two models named under What we sent, through AI Gateway. The live workspace reads the sample site's runs with a token kept only on the server.",
+    text: "In the demo, a random ID in a cookie keeps your answers and decisions for you only, until Jan 31, 2027. Diffs, with secrets redacted and excluded files left out, go to the two models named on the AI Gateway page. The live workspace reads the sample site's runs with a token kept only on the server.",
   },
 ];
 
