@@ -14,6 +14,10 @@ import type { ModelSetting, Models } from "../lib/models.mts";
 import { createProviderClients } from "../lib/providers.mts";
 import { audits, evalScores, gatewayCalls } from "../lib/schema.mts";
 import { runSelfCheck } from "../lib/selfcheck.mts";
+import { prepareDiff } from "../lib/diff.mts";
+import { scan } from "../lib/scanner/index.mts";
+import { computeTier } from "../lib/tiers.mts";
+import { coverage } from "../lib/review.mts";
 import { REAL_SET } from "../lib/spike-real-eval.mts";
 
 const M: Record<string, ModelSetting> = {
@@ -36,7 +40,24 @@ export default async (req: Request) => {
     const scores = await db.select().from(evalScores).orderBy(desc(evalScores.createdAt)).limit(60);
     const calls = await db.select().from(gatewayCalls).where(eq(gatewayCalls.purpose, "selfcheck")).orderBy(desc(gatewayCalls.createdAt)).limit(200);
     const marks = await db.select().from(audits).orderBy(desc(audits.id)).limit(100);
+    const url = new URL(req.url);
+    const pv = url.searchParams.get("prompt");
+    const tiers = pv
+      ? REAL_SET.cases.map((c) => {
+          const p = prepareDiff(c.diff, { bytesReceived: Buffer.byteLength(c.diff), complete: true, excludedPaths: REAL_SET.site.excludedPaths });
+          const flags = scan(p.parsed, REAL_SET.site);
+          const a = marks.find((m) => m.diffHash === p.hash && m.promptVersion === pv && m.status === "ok");
+          const t = computeTier({
+            runState: "done",
+            flags: flags.map((f, i) => ({ id: `e${i}`, ruleId: f.ruleId, severity: f.severity, file: f.file, lineStart: f.lineStart, lineEnd: f.lineEnd, side: f.side })),
+            diff: coverage({ text: p.text, files: p.files, fullyRead: p.fullyRead }),
+            audit: a ? { status: "ok", marks: a.marks as never, mismatch: a.mismatch as never, needsPerson: a.needsPerson as never } : null,
+          });
+          return { n: c.n, found: !!a, tier: t?.tier, reasons: t?.reasons.reasons.map((r) => r.kind), raised: !!t?.reasons.raisedByAudit };
+        })
+      : null;
     return Response.json({
+      tiers,
       audits: marks.map((a) => ({ model: a.model, promptVersion: a.promptVersion, diffHash: a.diffHash, status: a.status, marks: a.marks, mismatch: a.mismatch })),
       scores: scores.map((s) => ({ at: s.createdAt, eval: s.evalVersion, writer: s.writerModel, auditor: s.auditorModel, status: s.status, caught: s.caught, planted: s.planted, falseAlarms: s.falseAlarms, verdictsRight: s.verdictsRight, credits: s.credits, details: s.details })),
       calls: calls.map((c) => ({ at: c.createdAt, provider: c.provider, model: c.model, promptVersion: c.promptVersion, outcome: c.outcome, inputTokens: c.inputTokens, outputTokens: c.outputTokens, credits: c.credits, ms: c.ms })),
