@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import { useTheme } from "@mui/material/styles";
 import { BriefingSheet } from "./BriefingSheet.tsx";
 import { useJson, type Briefing } from "../lib/api.ts";
 import { paper, tokens } from "../tokens.ts";
@@ -42,8 +40,6 @@ export function BriefingPopup() {
 function Popup({ workspace }: { workspace: "demo" | "live" }) {
   const loaded = useJson<Briefing>(`/api/briefing?workspace=${workspace}`);
   const [open, setOpen] = useState(true);
-  const theme = useTheme();
-  const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const close = () => {
     markSeen();
     setOpen(false);
@@ -54,12 +50,11 @@ function Popup({ workspace }: { workspace: "demo" | "live" }) {
       open={open}
       onClose={close}
       scroll="body"
-      fullWidth
-      maxWidth="md"
-      fullScreen={phone}
+      maxWidth={false}
       aria-labelledby="briefing-popup-title"
       slotProps={{
-        paper: { sx: { background: { xs: paper.paper, sm: "transparent" }, boxShadow: "none", m: { xs: 0, sm: "32px" }, borderRadius: { xs: 0, sm: "16px" } } },
+        // Edge to edge on a phone (no gutters), a centred sheet from 600px up.
+        paper: { sx: { background: { xs: paper.paper, sm: "transparent" }, boxShadow: "none", m: { xs: 0, sm: "32px" }, width: { xs: "100%", sm: "calc(100% - 64px)" }, maxWidth: { xs: "100%", sm: 900 }, minHeight: { xs: "100%", sm: "auto" }, borderRadius: { xs: 0, sm: "16px" } } },
         backdrop: { sx: { background: "rgba(18, 24, 31, 0.72)" } },
       }}
     >

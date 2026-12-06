@@ -317,7 +317,7 @@ indigo. A quiet night says so.
   a visit (the tab's session), never on `/briefing` and never on a quiet morning, with the workspace of the page
   they arrived on. It closes with its × button (top right of the band), Escape, a click outside, or any link in
   it, and doesn't come back that visit. Focus moves into it and back to the page when it closes; the headline is
-  an h2, so the page under it keeps its one h1. Full screen at 375px.
+  an h2, so the page under it keeps its one h1. Edge to edge at 375px.
 - **`/briefing`.** The same sheet with the headline as the page's h1, and a link to the other workspace's
   briefing under it. The morning page's summary panel links to it ("This morning's briefing").
 - **The email.** The same layout in tables with inline styles, on white, with the PNG pictures from the site's
