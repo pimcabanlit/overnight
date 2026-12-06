@@ -4,7 +4,7 @@
 // audit found, its flags), other notable changes, and "the bigger picture": one sentence over the night,
 // written once by the writer model right after the morning's review and stored on the collection's row,
 // or built from the rules when no model was asked. `/briefing` is the page (and the email's "View online").
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
 import { fill, quoteData } from "./model-input.mts";
@@ -131,12 +131,11 @@ export async function briefing(db: Db, workspace: Workspace): Promise<Briefing> 
   const m = await morning(db, workspace);
   const ranked = m.runs.filter((c) => c.tier !== null);
   const [top, ...rest] = ranked;
-  const [row] = await db
-    .select({ bigPicture: collections.bigPicture })
-    .from(collections)
-    .where(and(eq(collections.workspaceId, workspace), eq(collections.state, "done")))
-    .orderBy(desc(collections.day))
-    .limit(1);
+  // The same morning as the cards: the collection `morning()` read (its bigger picture is null if it failed).
+  const day = m.collection?.day ?? null;
+  const [row] = day
+    ? await db.select({ bigPicture: collections.bigPicture }).from(collections).where(and(eq(collections.workspaceId, workspace), eq(collections.day, day)))
+    : [];
   return {
     workspace,
     day: m.collection?.day ?? null,

@@ -41,6 +41,11 @@ test("done when: the demo morning's numbers, top item, notable changes and bigge
   assert.equal(sent.provider, "gemini", "the writer");
   assert.ok(!sent.user.includes("diff --git") && !sent.user.includes("@@"), "no diff is sent");
   assert.match(sent.user, /run\[1\] tier=look_closely rules=test-deleted,auth-path title=/);
+  // A later morning whose collection failed: its cards' sentence never comes from an earlier night.
+  await db.insert(collections).values({ workspaceId: "demo", day: "2026-12-11", from: new Date("2026-12-10T00:00:00Z"), to: new Date("2026-12-11T00:00:00Z"), state: "failed", errorCode: "internal" });
+  const later = await briefing(db, "demo");
+  assert.deepEqual([later.day, later.bigPicture?.source], ["2026-12-11", "rules"]);
+  await db.delete(collections).where(eq(collections.day, "2026-12-11"));
   // Reading the briefing again asks nothing.
   fake.received = [];
   await briefing(db, "demo");
