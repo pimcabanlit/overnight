@@ -467,7 +467,11 @@ this order if time runs short.
    bigger picture. The collection writes that sentence once per morning, after its review, in one writer
    call with no code in it (the night's tiers, flag rules and quoted titles; `prompts/briefing.md`), inside
    the daily budget, stored on the collection's row; refused, failed or off, the page counts the rules'
-   flags instead and says so. Pim chose **Resend** for the email (Dec 6), the next PR.
+   flags instead and says so. Pim chose **Resend** for the email (Dec 6). **The email is built against a
+   fake Resend:** after a good live collection, one message to `BRIEFING_EMAIL_TO` with an idempotency key,
+   at most once a day, none when `BRIEFING_EMAIL_ON` is off or a setting is missing; every value escaped.
+   Turning it on needs Pim's Resend account, a verified sender and the secret key, set with Pim's go-ahead
+   (`docs/netlify-setup.md`, follow-ups).
 
 ### Phase 7: Launch and submission (Mon Dec 14, buffer to Tue Dec 15, 3:59 PM)
 

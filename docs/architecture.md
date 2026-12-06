@@ -377,6 +377,16 @@ the rules' flags instead ("Of 10 runs, 2 changed tests, …") and the page says 
 fails the collection. `GET /api/briefing` is read-only and the same for everyone, cached on the CDN like the
 morning.
 
+**By email** (Pim chose Resend, Dec 6). After a good collection of the live workspace, the background function
+sends that morning's briefing to one address, `BRIEFING_EMAIL_TO` (Pim's), through Resend's API with plain
+`fetch` (`netlify/lib/email.mts`, no new dependency): `POST https://api.resend.com/emails` with the
+`RESEND_API_KEY`, an `Idempotency-Key` of the workspace and day (so a retry after a timeout can't send it twice), the HTML and a plain-text copy. It is off unless
+`BRIEFING_EMAIL_ON` is `true` and every setting is valid, sends at most once a day (`usage_counters`
+`briefing-email:live`, given back on a failure so the next collection retries), never throws into the
+collection, and logs only its outcome. Every value from a run is escaped, and every link is the site's own
+(`URL`): each run, "Open Overnight" and "View online" (`/briefing?workspace=live`). The demo workspace's briefing
+is never emailed, and no visitor's address is ever collected.
+
 ## The MCP endpoint
 
 Built (Phase 6, task 3). An agent (Claude Code, Cursor, an Agent Runner) can read its review before it starts:

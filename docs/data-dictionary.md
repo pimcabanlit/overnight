@@ -53,7 +53,9 @@ and `audits` have `diff_hash` `try:<sha256 of the diff's hash and the task>`, so
 **v1.7 (Dec 6), Phase 6, task 3:** no migration; the limits gained `MCP_BODY_MAX_BYTES`, the MCP endpoint's request.
 **v1.8 (Dec 6), Phase 6, task 5:** migration `20261206033135_big_picture` adds `collections.big_picture`;
 `gateway_calls.purpose` gained `briefing` (no run); the limits gained `BIG_PICTURE_MAX_CHARS`, `BIG_PICTURE_MAX_OUTPUT_TOKENS`
-and `NOTABLE_MAX`.
+and `NOTABLE_MAX`. **v1.9 (Dec 6), Phase 6, task 5:** no migration; the briefing email through Resend: the settings gained
+`BRIEFING_EMAIL_ON`, `RESEND_API_KEY` (secret), `BRIEFING_EMAIL_TO` and `BRIEFING_EMAIL_FROM`; `usage_counters` gained the key
+`briefing-email:<workspace>`; the limits gained `EMAIL_TIMEOUT_MS`.
 
 ## Conventions
 
@@ -311,7 +313,7 @@ notes on the site, after the rules file's notes; a demo visitor's are theirs alo
 
 | Table | Columns | Notes |
 | --- | --- | --- |
-| `usage_counters` | `key` `text`, `day` `date`, `count` `integer`; primary key (`key`, `day`) | Keys: `note:<visitorId>`, `sendback:live`, `login:fail`, `try:visitor:<visitorId>`, `try:all`. Increased with `insert … on conflict … do update … where count < cap returning count`, so two requests can't both pass |
+| `usage_counters` | `key` `text`, `day` `date`, `count` `integer`; primary key (`key`, `day`) | Keys: `note:<visitorId>`, `sendback:live`, `login:fail`, `try:visitor:<visitorId>`, `try:all`, `briefing-email:live` (one briefing email a day, given back on a failure). Increased with `insert … on conflict … do update … where count < cap returning count`, so two requests can't both pass |
 | `budget_days` | `day` `date` primary key, `credits` `numeric` | Added to in the same transaction as each `gateway_calls` row |
 | `reviewer_sessions` | `token_hash` `text` primary key, `created_at`, `expires_at` | 12 hours |
 
@@ -371,6 +373,10 @@ never put in `netlify.toml`, the repo or a `VITE_` variable. A change takes effe
 | `SELFCHECK_ON` | No | `false` | The daily self-check (Phase 6, task 1): scores the current models and prompts when they changed |
 | `CAP_TRIES_PER_VISITOR_PER_DAY` | No | `3` | "Try your own diff" reviews with AI per visitor a day; every try counts, a cache hit too |
 | `CAP_TRIES_PER_DAY` | No | `50` | The same across the whole site, so many visitors can't use up the day's budget on tries |
+| `BRIEFING_EMAIL_ON` | No | `false` | The morning briefing by email after the live workspace's collection (Phase 6, task 5): sent only when this is `true` and the three below are set |
+| `RESEND_API_KEY` | Yes | None | Resend's API key, scoped to sending, read only by `netlify/lib/email.mts` and sent only to `api.resend.com` |
+| `BRIEFING_EMAIL_TO` | No | None | The one address the briefing goes to (Pim's). Exactly one plain address; anything else sends nothing. No visitor's address is ever collected |
+| `BRIEFING_EMAIL_FROM` | No | None | The sender, an address on a domain verified in Resend, optionally with a name (`Overnight <briefing@…>`) |
 | `SELFCHECK_CREDITS_MAX` | No | `5` | The most one self-check spends: it starts no further run once its calls pass this; `0` stops it. The daily budget still applies |
 
 Never set: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or their `*_BASE_URL` (each turns the
@@ -415,6 +421,7 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
 | `BIG_PICTURE_MAX_CHARS`, `BIG_PICTURE_MAX_OUTPUT_TOKENS` | 240, 400 | The briefing's one sentence, and the writer's answer for it (the budget reserves this much before the call) |
 | `NOTABLE_MAX` | 3 | "Other notable changes" under the briefing's top item |
+| `EMAIL_TIMEOUT_MS` | 10,000 | The call to Resend; past it the day is given back and the next collection tries again |
 | `MCP_BODY_MAX_BYTES` | 16 KB | One request to `POST /mcp` (`413` past it); a real one is a few hundred bytes |
 | `MORNING_RUNS_MAX` | 100 | Runs on one morning's page: the newest open runs, and those decided since the latest collection opened |
 | `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |
