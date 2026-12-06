@@ -12,6 +12,8 @@ export default async (req: Request) => {
     db: getDb,
     api: () => agentRunnersFromEnv(Netlify.env),
     gateway: (db) => gatewayFromEnv(Netlify.env, db),
+    // Each watched site's rules file, read from its stored production URL (netlify/lib/team-rules.mts).
+    rulesFetch: fetch,
   });
   console.log(`collect-background: ${typeof outcome === "string" ? outcome : outcome.state}`);
 };

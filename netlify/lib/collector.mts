@@ -6,6 +6,7 @@ import { AgentRunnersError, type AgentRunners, type ApiRun, type ApiSession } fr
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
 import { reviewWorkspace } from "./review.mts";
+import { refreshRules } from "./team-rules.mts";
 import { checkArrived } from "./converge.mts";
 import { prepareDiff, redactSecrets, sanitize } from "./diff.mts";
 import { CLAIM_MAX_CHARS, PROMPT_MAX_CHARS, TITLE_MAX_CHARS } from "./limits.mts";
@@ -69,7 +70,7 @@ export async function runCollection(
   api: AgentRunners,
   collectionId: string,
   now: () => Date = () => new Date(),
-  opts: { gateway?: Gateway | null } = {},
+  opts: { gateway?: Gateway | null; rulesFetch?: typeof fetch | null } = {},
 ): Promise<CollectionOutcome> {
   const [claimed] = await db
     .update(collections)
@@ -80,7 +81,7 @@ export async function runCollection(
 
   const counts: Counts = { runsSeen: 0, runsNew: 0, sessionsNew: 0 };
   try {
-    await collectWorkspace(db, api, claimed.workspaceId, claimed.from, claimed.to, counts);
+    await collectWorkspace(db, api, claimed.workspaceId, claimed.from, claimed.to, counts, opts.rulesFetch ?? null, now);
     // Steps 6 and 7. With no gateway (no budget or models set), nothing is sent to a model.
     await reviewWorkspace(db, opts.gateway ?? null, claimed.workspaceId);
     await db.update(collections).set({ state: "done", finishedAt: now(), ...counts }).where(eq(collections.id, collectionId));
@@ -94,10 +95,13 @@ export async function runCollection(
   }
 }
 
-async function collectWorkspace(db: Db, api: AgentRunners, workspaceId: string, from: Date, to: Date, counts: Counts) {
+async function collectWorkspace(db: Db, api: AgentRunners, workspaceId: string, from: Date, to: Date, counts: Counts, rulesFetch: typeof fetch | null, now: () => Date) {
   const watched = await db.select().from(sites).where(eq(sites.workspaceId, workspaceId));
   const [ws] = await db.select({ replays: workspaces.replaysSendBacks }).from(workspaces).where(eq(workspaces.id, workspaceId));
-  for (const site of watched) {
+  for (const stored of watched) {
+    // The team's rules, read from the site's production URL before any run is scanned (Phase 5, task 2):
+    // never from a run's diff, so a run that edits the file is reviewed by the rules it tried to change.
+    const site = rulesFetch ? await refreshRules(db, stored, rulesFetch, now()) : stored;
     const listed = await api.listRuns({ siteId: site.netlifySiteId, accountId: site.netlifyAccountId, from, to });
     const seen = new Set(listed.map((r) => r.id));
     // Runs stored while still working, or sent back since, created before this window: read again by ID.

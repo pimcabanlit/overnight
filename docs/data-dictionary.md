@@ -36,7 +36,10 @@ validation rules gained the new actions, the note and the passphrase. **v1.1 (De
 migration `20261205234946_session_run_diff` adds `sessions.run_diff_id`; `send_backs.checks` has its exact
 shape, and a demo replay carries its checks too. **v1.2 (Dec 6), Phase 5, task 1:** trends are counted from these
 tables (no new table or column); the limits gained `TREND_PATHS_MAX`, `MINUTES_PER_SKIM_RUN` and `NOISE_MIN_ANSWERS`, and
-the validation rules gained `range`.
+the validation rules gained `range`. **v1.3 (Dec 6), Phase 5, task 2:** migration `20261206005931_team_rules` adds
+`sites.rules_status` and the `saved_notes` table; team rules are read by the collector from each site's production
+URL (Team rules, below); the limits gained `RULES_TIMEOUT_MS`, `SAVED_NOTES_MAX` and `SAVED_NOTE_MAX_CHARS`; the
+validation rules gained a send-back's `saveNote`.
 
 ## Conventions
 
@@ -90,7 +93,8 @@ The sites a workspace watches.
 | `rules_path` | `text` | Default `OVERNIGHT.md` |
 | `rules` | `jsonb` | The parsed rules file: `sensitivePaths`, `excludedPaths`, `notes` (each capped; Team rules below) |
 | `rules_hash` | `text` | SHA-256 of the file as read |
-| `rules_read_at` | `timestamptz` | |
+| `rules_read_at` | `timestamptz` | When the collector last tried to read the file |
+| `rules_status` | `text` | What that read found: `ok` (rules stored), `missing` (no file: no team rules), `too_large` or `no_sections` (ignored: no team rules), `unreachable` (the read failed: the rules read before are kept); null until read |
 
 ### `collections`
 
@@ -274,6 +278,20 @@ Drafted notes, cached.
 | `text` | `text` | |
 | `call_id` | `uuid` | |
 
+### `saved_notes`
+
+A send-back's reason a person saved (Phase 5, task 2). It rides along at the end of that person's next drafted
+notes on the site, after the rules file's notes; a demo visitor's are theirs alone, never shown to anyone else.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | |
+| `workspace_id`, `site_id` | | |
+| `actor_kind`, `actor_id` | `text` | As in `answers` |
+| `text` | `text` | One line, `SAVED_NOTE_MAX_CHARS`; unique with the site and the actor, so a repeat isn't stored twice |
+| `send_back_id` | `uuid` → `send_backs` | The send-back it was saved with (saved only when one was played or started) |
+| `created_at` | `timestamptz` | The newest `SAVED_NOTES_MAX` per person and site are kept |
+
 ### `usage_counters`, `budget_days`, `reviewer_sessions`
 
 | Table | Columns | Notes |
@@ -336,7 +354,10 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `CLAIM_MAX_CHARS` | 4,000 | The agent's own summary |
 | `NOTE_MAX_CHARS` | 2,000 | A send-back note, drafted or edited |
 | `ANSWER_WORD_MAX` | 80 characters | A word on an answer |
-| `RULES_FILE_MAX_BYTES` | 16 KB | A site's rules file; each list at most 50 entries of 200 characters |
+| `RULES_FILE_MAX_BYTES` | 16 KB | A site's rules file; each list at most 50 entries of 200 characters (`RULES_LIST_MAX`, `RULES_ENTRY_MAX_CHARS`) |
+| `RULES_TIMEOUT_MS` | 10,000 | Reading a site's rules file; no redirect is followed |
+| `SAVED_NOTES_MAX` | 20 | Saved notes kept per person and site, the newest; a drafted note carries at most 10 team notes |
+| `SAVED_NOTE_MAX_CHARS` | 300 | One saved note |
 | `SENDBACKS_PER_RUN_MAX` | 3 | Then "step back and rethink" |
 | `MODEL_TIMEOUT_MS` | 50,000 | Below a synchronous function's 60 seconds |
 | `MODEL_INPUT_MAX_CHARS` | 200,000 | The numbered diff in one model call; files past it are left out and listed. Far below the gateway's 200k-token input |
@@ -403,9 +424,19 @@ never from a run's diff. Its sections, each a list:
 - Keep the session timeout at 30 minutes.
 ```
 
-Sensitive paths add to `auth-path`; excluded paths are scanned but never sent to a model; notes ride
-along with each drafted note as data. A file over `RULES_FILE_MAX_BYTES` or with no such sections is
-ignored, and the site's card says so.
+Sensitive paths add to `auth-path`; excluded paths are scanned but never sent to a model; notes go to
+the note's writer model as quoted data and ride along at the end of each drafted note, under "Also, as the
+team asks:", where the reviewer can edit them before sending. A file over `RULES_FILE_MAX_BYTES` or with no
+such sections is ignored, and the morning's coverage box says so.
+
+How it is read (Phase 5, task 2, `netlify/lib/team-rules.mts`): at each collection, before any run is scanned,
+from `production_url`'s origin joined with `rules_path` (https only, no credentials, no `..`, no other host),
+with no redirect followed, at most `RULES_FILE_MAX_BYTES` read and `RULES_TIMEOUT_MS`. Headings match without
+regard to case; a list item is one line, cleaned and capped; a path entry must be a relative path pattern
+(backticks and a leading `./` are dropped; `..`, an absolute path or a space refuses it). A `404` means no team
+rules; any other failure keeps the rules read before. A run whose diff edits the file gets the `rules-file`
+flag, and the edit changes nothing about its review: the same flags, the same files sent and the same notes
+(`test/team-rules.test.mts`).
 
 ## Validation rules
 
@@ -423,6 +454,7 @@ writes nothing.
 | `answer` | `wrong`, `intentional` or `doesnt_matter`; `fixed` is refused (`400 fixed_by_send_back_only`): only a send-back's checks set it |
 | `word` | Optional string, trimmed, at most `ANSWER_WORD_MAX` |
 | A note to send back | A string, 1 to `NOTE_MAX_CHARS`, after control characters (line breaks kept) are removed and it is trimmed (`400 bad_note`) |
+| `saveNote` | Optional with a send-back: a string of 1 to `SAVED_NOTE_MAX_CHARS` after control characters are removed and spaces collapsed (`400 bad_saved_note`); saved only when the send-back is played or started |
 | A send-back | Then, in order: the run is `done` and reviewed (`409 not_done`), fewer than `SENDBACKS_PER_RUN_MAX` rounds (`409 rounds_used`), a flag left to send (`409 nothing_to_send`); in the demo a recording left to play (`409 no_recording`); in `live`, `SENDBACKS_ON` (`409 sendbacks_off`), today's cap (`429 daily_cap`, `usage_counters` key `sendback:live`), then the API's own refusals with their codes (`busy` and `no_follow_up` `409`, `slots_full`, `credits` and `rate_limited` `429`) |
 | A drafted note | `CAP_NOTES_PER_VISITOR_PER_DAY` per person (`usage_counters` key `note:<kind>:<id>`), counted only for a call the cache didn't answer |
 | An action in `live` | A valid `overnight_reviewer` session; otherwise `401` |

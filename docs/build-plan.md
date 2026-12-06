@@ -352,6 +352,15 @@ wait for a free run slot and Pim's go-ahead.
    can't rewrite its reviewer's instructions. Send-back reasons can be saved as a rule that rides along
    with the next note.
    Done when: a seeded diff that edits the rules file doesn't change how that run is reviewed.
+   Status (Dec 6): built (`netlify/lib/team-rules.mts`, migration `20261206005931_team_rules`, the collector
+   reading each site's rules file from its stored production URL before scanning, the saved reasons on
+   send-back) and tested (`test/team-rules.test.mts`): run 1's stand-in diff plus an edit to `OVERNIGHT.md`
+   that drops `src/auth/**`, excludes `src/**` and adds an instruction to the notes is reviewed exactly like
+   run 1 without it (the same flags apart from `rules-file`, the same tier, the same files sent to the
+   models, production's notes in the draft); the parse, the URL, a missing, ignored or unreachable file; a
+   saved reason riding along with that visitor's next notes and nobody else's. To verify after Dec 7: the
+   sample site's real `OVERNIGHT.md` read from its production URL by a real collection (it needs the sample
+   site deployed and the live workspace's site row, both waiting on Pim).
 3. **Caps and the cost guard.** A daily credit budget for AI Gateway, counted from each call's token
    usage and stored in the Database: at the cap the app stops calling the gateway and says so. Caps per
    visitor and per day on drafted notes and send-backs, kept in the Database. Rate-limit rules on the

@@ -73,6 +73,8 @@ export type Morning = {
   collection: { day: string; state: string; errorCode: string | null; message: string | null; finishedAt: string | null; runsSeen: number } | null;
   lastGoodAt: string | null;
   sites: number;
+  /** Each site's team rules: its rules file, what the last read found, and how many entries it gave (Phase 5, task 2). */
+  siteRules: { name: string; path: string; status: string | null; readAt: string | null; sensitivePaths: number; excludedPaths: number; notes: number }[];
   rules: { version: string; count: number };
   models: { writer: string[]; auditor: string[] };
   counts: Record<Tier, number>;
@@ -123,7 +125,8 @@ export async function morning(db: Db, workspace: Workspace): Promise<Morning> {
     .orderBy(desc(runs.createdAt))
     .limit(MORNING_RUNS_MAX);
   const cards = await cardsFor(db, workspace, rankRuns(rows));
-  const allSites = (await db.select({ id: sites.id }).from(sites).where(eq(sites.workspaceId, workspace))).length;
+  const siteRows = await db.select().from(sites).where(eq(sites.workspaceId, workspace)).orderBy(sites.name);
+  const allSites = siteRows.length;
 
   const counts = Object.fromEntries(TIERS.map((t) => [t, 0])) as Record<Tier, number>;
   let cleared = 0;
@@ -142,6 +145,10 @@ export async function morning(db: Db, workspace: Workspace): Promise<Morning> {
       : null,
     lastGoodAt: good?.finishedAt?.toISOString() ?? null,
     sites: allSites,
+    siteRules: siteRows.map((s) => ({
+      name: s.name, path: s.rulesPath, status: s.rulesStatus, readAt: s.rulesReadAt?.toISOString() ?? null,
+      sensitivePaths: s.rules?.sensitivePaths.length ?? 0, excludedPaths: s.rules?.excludedPaths.length ?? 0, notes: s.rules?.notes.length ?? 0,
+    })),
     rules: { version: RULES_VERSION, count: RULES.length },
     models: { writer: distinct(stamps.map((s) => named(s.writer))), auditor: distinct(stamps.map((s) => named(s.auditor))) },
     counts,

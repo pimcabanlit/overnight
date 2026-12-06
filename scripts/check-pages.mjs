@@ -45,7 +45,7 @@ async function api(url, res, req) {
       const flags = run.card.flags;
       const ref = (f) => (f.lines ? `${f.file} ${f.lines.start === f.lines.end ? `line ${f.lines.start}` : `lines ${f.lines.start}-${f.lines.end}`}${f.lines.side === "old" ? " (removed)" : ""}` : f.file);
       const note = `Before this change can be approved, please fix the following, everywhere it occurs.\n\n${flags.map((f, i) => `${i + 1}. Fix every ${f.ruleId} finding. (${ref(f)})`).join("\n")}`;
-      return json(200, { note: { text: note, source: "rules", why: "off", flagIds: flags.map((f) => f.id), classes: flags.map((f) => ({ ruleId: f.ruleId, refs: [f.lines] })), round: 1 } });
+      return json(200, { note: { text: note, source: "rules", why: "off", flagIds: flags.map((f) => f.id), classes: flags.map((f) => ({ ruleId: f.ruleId, refs: [f.lines] })), round: 1, teamNotes: ["Name the file and the line for each thing to change."] } });
     }
     if (b.action === "approve" || b.action === "archive") {
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
@@ -53,6 +53,7 @@ async function api(url, res, req) {
     }
     if (b.action === "send_back") {
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
+      if (b.saveNote !== undefined && (typeof b.saveNote !== "string" || b.saveNote.length > 300)) return json(400, { error: "bad_saved_note", message: "A reason to save is one line of 1 to 300 characters." });
       return json(200, { sendBack: { id: "s1", round: 1, state: "replayed", flagIds: run.card.flags.map((f) => f.id), played: { n: 2, claim: "Put back the login test and the 30-minute timeout.", added: 41, removed: 1, files: 2 }, checks: { fixed: { ok: true, failed: [] }, noNewFlags: { ok: true, failed: [] }, nothingElse: { ok: true, failed: [] }, passed: true } } });
     }
     const flag = Object.values(runDemo).flatMap((r) => r.card.flags).find((f) => f.id === b.flagId);
@@ -150,6 +151,9 @@ for (const width of [375, 1280]) {
     await noteBox.waitFor();
     if (!/tests\/login\.test\.js lines 1-40 \(removed\)/.test(await noteBox.inputValue())) problems.push(`send-back at ${width}: the note doesn't cite the deleted test's lines`);
     await noteBox.fill((await noteBox.inputValue()) + "\nThanks.");
+    // Phase 5, task 2: the team's notes ride along, and a reason can be saved for next time.
+    if (!(await page.getByText(/The team's notes ride along at the end: 1 from the site's rules file on production/).isVisible())) problems.push(`send-back at ${width}: no line on the team's notes`);
+    await page.getByLabel("Save a reason for next time (optional)").fill("Keep the session timeout at 30 minutes.");
     if (!(await page.getByText(/In the demo this plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-note-${width}.png`), fullPage: true });
     const sendButton = page.getByRole("button", { name: /^Send back to / });

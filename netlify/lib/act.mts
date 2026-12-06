@@ -19,6 +19,7 @@ import type { Checks } from "./converge.mts";
 import { PASSPHRASE_MAX_CHARS, signIn, signOut } from "./reviewer.mts";
 import { cleanNote, SENDBACK_MESSAGES, sendBack, slotsLeft } from "./sendback.mts";
 import { WORKSPACES, type Workspace } from "./sent.mts";
+import { cleanSavedNote, saveNote, SAVED_NOTE_MAX_CHARS } from "./team-rules.mts";
 
 export const ACTIONS = ["answer", "approve", "archive", "send_back", "sign_in", "sign_out"] as const;
 
@@ -45,6 +46,7 @@ export const ACT_MESSAGES: Record<string, string> = {
   bad_run_id: "That run doesn't exist here.",
   run_not_found: "That run doesn't exist here.",
   bad_note: `A note is 1 to ${NOTE_MAX_CHARS} characters.`,
+  bad_saved_note: `A reason to save is one line of 1 to ${SAVED_NOTE_MAX_CHARS} characters.`,
   bad_passphrase: "Type the passphrase.",
   live_only: "Signing in is for the live workspace.",
   open_flags: "Answer every flag before approving.",
@@ -175,7 +177,7 @@ export type ActDeps = { db: () => Promise<Db>; env: Env; api: () => AgentRunners
  * first stored action). The actions:
  * - answer: { flagId, answer, word? }
  * - approve, archive: { runId }
- * - send_back: { runId, note }
+ * - send_back: { runId, note, saveNote? }
  * - sign_in: { passphrase } and sign_out, in the live workspace only.
  */
 export async function handleAct(req: Request, deps: ActDeps): Promise<Response> {
@@ -200,6 +202,7 @@ export async function handleAct(req: Request, deps: ActDeps): Promise<Response> 
   // Each action's fields, checked before the database is touched.
   let word: string | null = null;
   let note: string | null = null;
+  let toSave: string | null = null;
   if (action === "answer") {
     if (typeof body.flagId !== "string" || !UUID.test(body.flagId)) return refuse(400, "bad_flag_id");
     if (body.answer === "fixed") return refuse(400, "fixed_by_send_back_only");
@@ -212,6 +215,11 @@ export async function handleAct(req: Request, deps: ActDeps): Promise<Response> 
     if (action === "send_back") {
       note = cleanNote(body.note);
       if (note === null) return refuse(400, "bad_note");
+      // Optional: a reason to save as this person's note on the site, riding along with their next notes.
+      if (body.saveNote !== undefined && body.saveNote !== null && body.saveNote !== "") {
+        toSave = cleanSavedNote(body.saveNote);
+        if (toSave === null) return refuse(400, "bad_saved_note");
+      }
     }
   } else {
     if (workspace !== "live") return refuse(400, "live_only");
@@ -258,7 +266,12 @@ export async function handleAct(req: Request, deps: ActDeps): Promise<Response> 
     const stored = result.status !== 404 && !(result.code in SENDBACK_MESSAGES);
     return refuse(result.status, result.code === "not_found" ? "run_not_found" : result.code, { message: result.message }, stored ? setCookie : undefined);
   }
-  return json(200, { sendBack: result.sendBack }, setCookie);
+  if (toSave) {
+    // Saved only with a send-back that was made (played or started), on the run's own site.
+    const [run] = await d.select({ siteId: runs.siteId }).from(runs).where(and(eq(runs.id, body.runId as string), eq(runs.workspaceId, ws)));
+    if (run) await saveNote(d, ws, actor, run.siteId, toSave, result.sendBack.id, now);
+  }
+  return json(200, { sendBack: result.sendBack, saved: toSave }, setCookie);
 }
 
 export type MySendBack = { id: string; round: number; state: string; refusalCode: string | null; note: string; flagIds: string[]; checks: Checks | null; createdAt: string };

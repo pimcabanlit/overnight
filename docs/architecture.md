@@ -64,7 +64,9 @@ flowchart LR
    request's own origin (netlify-setup.md, lesson 10) with the key in the `x-overnight-key` header. If
    that doesn't answer `202`, the collection ends `failed` with `handover_unauthorized` (a `401`: team
    login, spike 5) or `handover_failed`. Off unless `COLLECT_ON` is `true`.
-2. **List the runs.** For each site in `sites` of the live workspace, the module calls
+2. **List the runs.** For each site in `sites` of the live workspace, the team's rules file is read first
+   from the site's production URL (`netlify/lib/team-rules.mts`; data-dictionary.md, Team rules), and its
+   rules are what this collection's scan and review use. Then the module calls
    `listAgentRunners` with `site_id`, `account_id` and `from` (the last finished collection's `to`, or
    24 hours back for the first). The background function first claims the collection (`queued` to
    `running`), so a retried call does nothing. A run still `new`, `running`, `await_input` or
@@ -191,7 +193,10 @@ Each site's own rules come from a rules file (`OVERNIGHT.md` by default) fetched
 the site's production URL stored in `sites` (never a URL from a request), never from the run's diff, so
 a run can't rewrite its reviewer's instructions. It adds sensitive paths, excluded paths and notes for
 the send-back drafts. A diff that edits that file is itself flagged (`rules-file`), and the edit has no
-effect on the run's review.
+effect on the run's review. Built (Phase 5, task 2): the collector reads the file through
+`netlify/lib/team-rules.mts` (https only, the stored origin, no redirects, size and time capped) and stores the
+parsed lists with `rules_status`; a reviewer can also save a send-back's reason (`saved_notes`), which rides
+along with their own next notes on that site. Neither changes what the summary or the audit is sent.
 
 ## The AI Gateway calls
 

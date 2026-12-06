@@ -140,7 +140,9 @@ workspace" with "Signed in as reviewer" when Pim is). The current page's nav ite
 - **The greeting.** The date and time of the collection in mono caps, then the headline: "Good
   morning. 10 runs came in overnight." or "Quiet night: nothing to review." and one line on how the
   review was made.
-- **The coverage box** beside it: collected when and from how many sites, the rules version and count,
+- **The coverage box** beside it: collected when and from how many sites, each site's team rules (its rules
+  file, read from production, with how many sensitive paths, excluded paths and notes, or why it is
+  ignored), the rules version and count,
   "writer and auditor from two providers, through AI Gateway", and a link to what was sent and what it
   cost.
 - **The tier buttons.** Three buttons, one per tier: the count in Sora 44px in the tier's colour, the
@@ -196,7 +198,10 @@ send-back says whether real send-backs are on. Coming back to a run shows the la
 1. **The note.** A labelled textarea with the drafted note ("Drafted through AI Gateway from the 2 open
    flags. Yours to edit."), chips for the flags it cites, and a character count out of 2,000. The button
    "Send back to Claude", with "In the demo this plays a recorded real session. Nothing is billed." In
-   the live workspace: the day's remaining send-backs and the round ("Round 1 of 3").
+   the live workspace: the day's remaining send-backs and the round ("Round 1 of 3"). The team's notes ride
+   along at the end of the note, under "Also, as the team asks:", with a line saying where they come from.
+   Below it, an optional one-line field, "Save a reason for next time", kept for that person only and
+   saved only when the note is sent.
 2. **The follow-up session.** "Recorded replay" in the demo, the size of its own diff, and the three
    checks, each with a tick or a cross: **Fixed**, **No new flags**, **Nothing else**. Then the flags it
    cleared.

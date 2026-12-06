@@ -20,6 +20,7 @@ import { RULES } from "./scanner/index.mts";
 import { answers, audits, decisions, diffs, flags, notes, runs, sendBacks, sessions, sites, usageCounters } from "./schema.mts";
 import type { ReviewStamp } from "./stamp.mts";
 import type { Workspace } from "./sent.mts";
+import { mySavedNotes } from "./team-rules.mts";
 
 /** What each rule asks the agent to do, in plain words: the rules-only draft, and the model's starting point. */
 export const RULE_ASKS: Record<string, string> = {
@@ -61,6 +62,8 @@ export type Note = {
   classes: { ruleId: string; refs: NoteRef[] }[];
   /** The round this note would be (1 to 3). */
   round: number;
+  /** The team's notes that ride along at the end: the rules file's, then this person's saved ones (Phase 5, task 2). */
+  teamNotes: string[];
 };
 
 export type Targets = {
@@ -159,6 +162,17 @@ export function composeNote(opening: string, classes: NoteClass[], items: string
   return text.length <= NOTE_MAX_CHARS ? text : `${text.slice(0, NOTE_MAX_CHARS - 1)}…`;
 }
 
+/** Team notes appended to a drafted note, at most. */
+const TEAM_NOTES_MAX = 10;
+const TEAM_NOTES_HEADING = "Also, as the team asks:";
+
+/** The drafted note with the team's notes after it, as data the reviewer sees and edits: one "- " line each, capped. */
+export function withTeamNotes(text: string, teamNotes: string[]): string {
+  if (teamNotes.length === 0) return text;
+  const full = `${text}\n\n${TEAM_NOTES_HEADING}\n${teamNotes.map((n) => `- ${n}`).join("\n")}`;
+  return full.length <= NOTE_MAX_CHARS ? full : `${full.slice(0, NOTE_MAX_CHARS - 1)}…`;
+}
+
 export const rulesNote = (classes: NoteClass[]) => composeNote(RULES_OPENING, classes, classes.map((c) => RULE_ASKS[c.ruleId] ?? ASK_FALLBACK));
 
 const clean = (v: unknown) => (typeof v === "string" ? sanitize(v).replace(/\s+/g, " ").trim() : "");
@@ -236,8 +250,11 @@ export async function draftNote(
   if (t.flags.length === 0) return { ok: false, code: "nothing_to_send" };
   const classes = classesOf(t.flags);
   const flagIds = t.flags.map((f) => f.id);
-  const base = { flagIds, classes: classes.map((c) => ({ ruleId: c.ruleId, refs: c.flags.map(refOf) })), round: t.rounds + 1 };
-  const rulesOnly = (why: Note["why"]): DraftResult => ({ ok: true, note: { text: rulesNote(classes), source: "rules", why, ...base } });
+  // The site's rules (from its production rules file) and this person's saved notes ride along.
+  const [site] = await db.select({ rules: sites.rules }).from(sites).where(and(eq(sites.id, t.run.siteId), eq(sites.workspaceId, workspace)));
+  const teamNotes = [...new Set([...(site?.rules?.notes ?? []).map(clean).filter(Boolean), ...(await mySavedNotes(db, workspace, actor, t.run.siteId))])].slice(0, TEAM_NOTES_MAX);
+  const base = { flagIds, classes: classes.map((c) => ({ ruleId: c.ruleId, refs: c.flags.map(refOf) })), round: t.rounds + 1, teamNotes };
+  const rulesOnly = (why: Note["why"]): DraftResult => ({ ok: true, note: { text: withTeamNotes(rulesNote(classes), teamNotes), source: "rules", why, ...base } });
 
   const p = prompt("note");
   const key = flagsKey(flagIds);
@@ -245,11 +262,10 @@ export async function draftNote(
     .select({ text: notes.text })
     .from(notes)
     .where(and(eq(notes.sessionId, t.run.latestSessionId), eq(notes.flagsKey, key), eq(notes.promptVersion, p.version)));
-  if (cached) return { ok: true, note: { text: cached.text, source: "ai", why: null, ...base } };
+  if (cached) return { ok: true, note: { text: withTeamNotes(cached.text, teamNotes), source: "ai", why: null, ...base } };
   if (!gateway) return rulesOnly("off");
   if (!(await claimNote(db, actor, opts.capPerDay, now))) return rulesOnly("cap");
 
-  const [site] = await db.select({ rules: sites.rules }).from(sites).where(and(eq(sites.id, t.run.siteId), eq(sites.workspaceId, workspace)));
   const excluded = (site?.rules?.excludedPaths ?? []).map(globMatcher);
   const hidden = (file: string) => file !== "*" && (isLockFile(file) || excluded.some((m) => m(file)));
   const user = fill(p.user, {
@@ -274,7 +290,7 @@ export async function draftNote(
     .insert(notes)
     .values({ sessionId: t.run.latestSessionId, flagsKey: key, promptVersion: p.version, text, callId: result.callId })
     .onConflictDoNothing({ target: [notes.sessionId, notes.flagsKey, notes.promptVersion] });
-  return { ok: true, note: { text, source: "ai", why: null, ...base } };
+  return { ok: true, note: { text: withTeamNotes(text, teamNotes), source: "ai", why: null, ...base } };
 }
 
 /**
