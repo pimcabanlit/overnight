@@ -1,0 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The sample shop (overnight-sample-pim) is its own Netlify project, deployed from this folder alone.
+# This file stops the Netlify CLI from reading Overnight's netlify.toml and functions in the folder
+# above it: a deploy from here is the shop's static files only, with no build and no functions.
+[build]
+  publish = "."
