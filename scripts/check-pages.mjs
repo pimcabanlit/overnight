@@ -22,12 +22,18 @@ const fixture = async (name) => JSON.parse(await readFile(new URL(`./fixtures/${
 const sentRun = await fixture("sent-run.json");
 const sentMorning = await fixture("sent-morning.json");
 const morningDemo = await fixture("morning-demo.json");
+// The trends: everyone's, and visitor A's own (`WRITE_TRENDS_FIXTURES=1 node --test test/trends.test.mts`),
+// served to a request that carries a visitor cookie.
+const trendsDemo = await fixture("trends-demo.json");
+const trendsMine = await fixture("trends-mine.json");
 const runDemo = Object.fromEntries((await Promise.all(["run-demo-1.json", "run-demo-9.json"].map(fixture))).map((r) => [r.card.id, r]));
 const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-12-11", state: "failed", errorCode: "token_expired", message: "Overnight can't read the runs: the token has expired.", finishedAt: "2026-12-11T00:01:00.000Z", runsSeen: 0 }, lastGoodAt: null, sites: 1, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
 async function api(url, res, req) {
   const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   const workspace = url.searchParams.get("workspace") ?? "demo";
   // A visitor's own rows: none yet in the demo; read-only in the live workspace (not signed in). Actions are echoed back.
+  if (url.pathname === "/api/mine/trends") return json(200, workspace === "demo" && /overnight_visitor=/.test(req.headers.cookie ?? "") ? trendsMine : { trends: null });
+  if (url.pathname === "/api/trends") return json(200, workspace === "live" ? { ...trendsDemo, workspace: "live", actor: "reviewer", morningsAvailable: 0, mornings: [], totals: { runsReviewed: 0, sendBacks: 0, convergedFirstRound: 0, flagsAnswered: 0, auditCatches: 0 }, paths: [], rules: [], agents: [], attention: { ...trendsDemo.attention, skimCleared: 0, minutes: 0 } } : trendsDemo);
   if (url.pathname === "/api/mine") return json(200, { canAct: workspace === "demo", answers: [], open: null, decisions: [], sendBacks: [] });
   if ((url.pathname === "/api/act" || url.pathname === "/api/ai/note") && req.method === "POST") {
     let text = "";
@@ -83,7 +89,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["missing", "/nope"]];
+const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["trends-live", "/trends?workspace=live"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["missing", "/nope"]];
 const browser = await chromium.launch();
 const problems = [];
 if (shotsAt) await mkdir(shotsAt, { recursive: true });
@@ -168,6 +174,19 @@ for (const width of [375, 1280]) {
     const shown = await page.locator("article").count();
     if (shown !== 2) problems.push(`filter at ${width}: ${shown} cards shown for skim, not 2`);
     if ((await page.getByRole("button", { name: /^2\s*Skim/ }).getAttribute("aria-pressed")) !== "true") problems.push(`filter at ${width}: aria-pressed not set`);
+    // Done when (Phase 5, task 1): the trends draw from the demo's rows, with this visitor's own answers.
+    current = "trends-mine";
+    await page.context().addCookies([{ name: "overnight_visitor", value: "11111111-1111-4111-8111-111111111111", url: base + "/api" }]);
+    await page.goto(base + "/trends", { waitUntil: "networkidle" });
+    await page.getByText("Likely noise").first().waitFor();
+    for (const name of ["Runs by tier, each morning", "Paths that keep getting flagged", "Which rules are noise", "Send-backs by agent"]) {
+      if (!(await page.getByRole("heading", { name }).isVisible())) problems.push(`trends at ${width}: no "${name}" panel`);
+    }
+    if (!(await page.getByRole("img", { name: /^Runs by tier over 2 mornings/ }).isVisible())) problems.push(`trends at ${width}: the tier chart isn't drawn`);
+    if (!(await page.getByText(/your own answers and decisions, nobody else's/).isVisible())) problems.push(`trends at ${width}: it doesn't say whose rows it counts`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `trends-mine-${width}.png`), fullPage: true });
+    await page.context().clearCookies();
+    await page.goto(base + "/demo", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "How it works" }).click();
     await page.getByRole("dialog").waitFor();
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `how-it-works-${width}.png`) });
@@ -180,4 +199,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

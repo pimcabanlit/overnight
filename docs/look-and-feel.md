@@ -215,14 +215,23 @@ and rethink the approach.").
 - A range toggle (7 or 14 mornings), shown only when there are that many mornings.
 - Four totals: runs reviewed, send-backs (and how many converged in one round), flags answered, audit
   catches.
-- Four panels: runs by tier for each morning (stacked bars in the tier colours), paths that keep getting
-  flagged (bars), which rules are noise (each rule's answers as a stacked bar of fixed, intentional,
-  doesn't matter and wrong, tagged "Likely noise" when more than half are "doesn't matter"), and
-  send-backs by agent, with "Patterns, not a ranking".
+- Four panels: runs by tier for each morning (stacked bars in the tier colours, from two mornings up,
+  with a table of the numbers), paths that keep getting flagged (bars, by folder, with runs and flags
+  beside them), which rules are noise (each rule's answers as a stacked bar of fixed `--skim`,
+  intentional `--muted`, doesn't matter `--one` and wrong `--look`, 2px gaps between segments and the
+  counts written under each bar; tagged "Likely noise" when it has at least two answers and more than half
+  are "wrong" or "doesn't matter", "Too few answers to tell" under two), and send-backs by agent, with
+  "Patterns, not a ranking".
+- Attention saved, in one line: skim runs cleared, times 5 minutes, with "an assumption, not a
+  measurement".
+- A workspace switch (Demo, Live) beside the range toggle.
 - Every chart has a text equivalent (a table or the numbers beside the bars) and a title on each bar.
 - **Only real rows.** In the demo workspace the trends count the demo morning and this visitor's own
   answers and decisions, and say so; a panel with too little data says "Not enough mornings yet" instead
-  of drawing a chart.
+  of drawing a chart. Built (Phase 5, task 1, Dec 6): the tier colours are fixed by Rule 2, so their
+  bars always carry a table, and the answer colours were run through the dataviz palette check on
+  `--surface` (adjacent pairs pass for colour-blind readers; fixed and intentional are close for full
+  colour vision, so every segment has its count in words).
 
 ### What we sent (`/runs/:id/sent`)
 

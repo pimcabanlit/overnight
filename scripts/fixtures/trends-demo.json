@@ -1,0 +1,99 @@
+{
+  "workspace": "demo",
+  "range": 14,
+  "actor": "none",
+  "morningsAvailable": 2,
+  "mornings": [
+    {
+      "day": "2026-12-10",
+      "counts": {
+        "skim": 2,
+        "one_look": 4,
+        "look_closely": 3
+      },
+      "total": 9
+    },
+    {
+      "day": "2026-12-11",
+      "counts": {
+        "skim": 0,
+        "one_look": 0,
+        "look_closely": 1
+      },
+      "total": 1
+    }
+  ],
+  "totals": {
+    "runsReviewed": 10,
+    "sendBacks": 0,
+    "convergedFirstRound": 0,
+    "flagsAnswered": 0,
+    "auditCatches": 2
+  },
+  "paths": [
+    {
+      "path": "tests/",
+      "runs": 2,
+      "flags": 3
+    },
+    {
+      "path": "src/home/",
+      "runs": 2,
+      "flags": 2
+    },
+    {
+      "path": "package.json",
+      "runs": 1,
+      "flags": 2
+    },
+    {
+      "path": "src/checkout/",
+      "runs": 1,
+      "flags": 2
+    },
+    {
+      "path": ".github/workflows/",
+      "runs": 1,
+      "flags": 1
+    },
+    {
+      "path": "db/migrations/",
+      "runs": 1,
+      "flags": 1
+    },
+    {
+      "path": "package-lock.json",
+      "runs": 1,
+      "flags": 1
+    },
+    {
+      "path": "src/auth/",
+      "runs": 1,
+      "flags": 1
+    }
+  ],
+  "rules": [],
+  "agents": [
+    {
+      "agent": "claude",
+      "runs": 5,
+      "sentBack": 0,
+      "sendBacks": 0,
+      "approved": 0,
+      "roundsToApprove": null
+    },
+    {
+      "agent": "codex",
+      "runs": 5,
+      "sentBack": 0,
+      "sendBacks": 0,
+      "approved": 0,
+      "roundsToApprove": null
+    }
+  ],
+  "attention": {
+    "skimCleared": 0,
+    "minutesPerRun": 5,
+    "minutes": 0
+  }
+}
