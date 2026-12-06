@@ -51,7 +51,8 @@ changing.
    file and lines and open the diff there in one click.
 4. **A person decides, visibly.** Approve, archive and send back are buttons a person presses; nothing
    happens on its own. Approve stays disabled, with the reason beside it, until every flag is answered.
-5. **Honest coverage on every run.** "What this review read" sits beside every decision: the diff hash,
+5. **Honest coverage on every run.** "What this review read" is one tab away from every decision (the run's
+   "Session" tab): the diff hash,
    the files read, the rules version, the two models, what isn't checked, and a link to what was sent.
 6. **Untrusted text looks like data.** Diffs, the agent's claim and file names are set in the mono font
    inside an inset panel, escaped, and never styled by their own content.
@@ -183,7 +184,7 @@ only the home page keeps its one-line tagline.
 - **The cards**, grouped under a heading per tier (a dot in the tier colour, the tier's name and why
   runs land there). Short on purpose (Pim, Dec 6, from compact reference cards): the claim itself, the
   audit's sentences and the summary are on the run's page, one click away. Each card: the tier as a word
-  in its colour after a dot (no chip), and the agent and the time on the right; the ask as the title,
+  in its colour (no chip, no dot), and the agent and the time on the right; the ask as the title,
   two lines at most; then three label and value rows, the labels in mono caps: **Audit** in a few words
   with its icon ("A claim the diff doesn't support" with a cross in `--look-text`, "Every sentence
   supported" or "Nothing contradicted, N can't be checked" with a tick in `--skim`, "The claim leaves
@@ -210,21 +211,27 @@ only the home page keeps its one-line tagline.
 
 - **The head.** The tier as a word in its colour, the agent, the site and the file count in mono, the line
   counts, and the ask as the page's `h1`.
-- **The agent's story, checked line by line.** An ordered list of the claim's sentences, each with a
+- **Tabs** above the left column (Pim, Dec 6), MUI Tabs with a `--primary` indicator, scrolling sideways
+  inside themselves at 375px: **Agent** (with a coral count of the sentences not supported), **Summary**,
+  **Files changed** (with the file count; "Files" at 375px, so all four fit) and **Session**. The page opens on Agent, or on Files changed when
+  the link carried lines (a flag on the morning). Choosing lines anywhere, a flag, an audit mark or a file,
+  switches to Files changed and lands on them.
+- **Agent: the story, checked line by line.** An ordered list of the claim's sentences, each with a
   tick ("Supported"), a cross ("Not supported") or a muted warning ("Can't be checked from the diff", for
   what the agent ran, why, or what was already true), the sentence, and its files and lines in mono.
   Unsupported sentences are struck through in `--look-text`. Under it, when the audit found one, **what
-  the claim leaves out** in an amber-ringed panel, with the files and values in code. Then **in plain
-  words**: the writer's summary.
-- **Lines.** The diff of the selected flag in an inset, scrollable box: line number, sign and text in
-  mono; removed lines with a coral edge and tint, added lines with a blue edge and tint.
+  the claim leaves out** in an amber-ringed panel, with the files and values in code.
+- **Summary**: the writer's summary in plain words, with what it didn't touch.
+- **Files changed: the lines.** The diff of the selected flag in an inset, scrollable box: line number,
+  sign and text in mono; removed lines with a coral edge and tint, added lines with a blue edge and tint;
+  then one button per file.
 - **Flags** (beside on wide screens, below on phones): each flag is a button with its rule, "person" or
   "look", and its reason, which shows its lines; under it the four answers as toggle buttons: Fixed,
   Wrong, Intentional, Doesn't matter ("Fixed" only after a send-back's checks pass). The heading counts
   the open flags.
 - **The decision.** "Send back with a note" and **Approve**, disabled with "Answer every flag before
   approving" beside it until every flag is answered. Archive is a quiet text button.
-- **What this review read.** The diff hash, the files read (or "not fully read" with the files left
+- **Session: what this review read.** The diff hash, the files read (or "not fully read" with the files left
   out), the rules version, the two models, "Not checked: behaviour at run time, how the preview looks",
   and the link to what was sent.
 - **States.** Audit unavailable (the story shows "Audit unavailable: the second model's answer didn't
