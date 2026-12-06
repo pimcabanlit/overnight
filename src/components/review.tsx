@@ -87,16 +87,18 @@ export function StampPanel({ stamp, sentHref }: { stamp: ReviewStamp; sentHref?:
 }
 
 export const TIER_INFO: Record<Tier, { name: string; hint: string; why: string; color: string; text: string; fill: string; line: string }> = {
-  look_closely: { name: "Look closely", hint: "a person reads every flag", why: "A sign-in, payments, migration, CI, dependency or secret path; a claim the diff doesn't support; or something not fully read.", color: tokens.look, text: tokens["look-text"], fill: tierTints.lookFill, line: tierTints.lookLine },
-  one_look: { name: "One look", hint: "a glance at each flag", why: "Flags on ordinary paths only, or the summary and audit not made yet.", color: tokens.one, text: tokens["one-text"], fill: tierTints.oneFill, line: tierTints.oneLine },
-  skim: { name: "Skim", hint: "approve in a few seconds", why: "No flag, the whole diff read, and nothing in the claim the diff contradicts.", color: tokens.skim, text: tokens.skim, fill: tierTints.skimFill, line: "rgba(128, 171, 250, 0.4)" },
+  look_closely: { name: "Look closely", hint: "Read every flag", why: "A sign-in, payments, migration, CI, dependency or secret path; a claim the diff doesn't support; or something not fully read.", color: tokens.look, text: tokens["look-text"], fill: tierTints.lookFill, line: tierTints.lookLine },
+  one_look: { name: "One look", hint: "A glance at each flag", why: "Flags on ordinary paths only, or the summary and audit not made yet.", color: tokens.one, text: tokens["one-text"], fill: tierTints.oneFill, line: tierTints.oneLine },
+  skim: { name: "Skim", hint: "Approve in seconds", why: "No flag, the whole diff read, and nothing in the claim the diff contradicts.", color: tokens.skim, text: tokens.skim, fill: tierTints.skimFill, line: "rgba(128, 171, 250, 0.4)" },
 };
 export const TIER_ORDER: Tier[] = ["look_closely", "one_look", "skim"];
 
-export function TierChip({ tier }: { tier: Tier }) {
+/** The tier as a word in its colour, after a dot (look-and-feel.md, Rule 2: never colour alone). */
+export function TierLabel({ tier }: { tier: Tier }) {
   const t = TIER_INFO[tier];
   return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", px: "10px", py: "4px", borderRadius: "999px", fontWeight: 600, fontSize: 13, color: t.text, background: t.fill, border: `1px solid ${t.line}` }}>
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: 13, letterSpacing: "0.04em", textTransform: "uppercase", color: t.text }}>
+      <Box component="span" aria-hidden="true" sx={{ width: 8, height: 8, borderRadius: "50%", background: t.color, flex: "none" }} />
       {t.name}
     </Box>
   );

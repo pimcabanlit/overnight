@@ -10,7 +10,7 @@ suggestion) and C (Morning edition), and over the Ember, Daybreak and Blue ink p
 on the design canvas "Overnight design directions". Phase 2, task 1 (Dec 5) built the tokens
 (`src/tokens.ts`, held to the Colour table by a test), the MUI theme, the fonts, the top bar, the "how it
 works" drawer and the dawn frame; the screens are placeholders until Phases 3 to 5. Phase 4, task 1 (Dec 6) built the morning and a run's
-page from the read routes: on a card, flags of the same rule share one chip with a count ("payments-path ×2");
+page from the read routes: on a card, flags of the same rule share one link with a count ("payments-path ×2");
 in a diff, the selected lines carry a 6px `--one` edge and a stronger tint, and ligatures are off so the
 text is exactly the diff's.
 
@@ -160,48 +160,56 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, Try your diff,
 Self-check, How it works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
-`aria-current="page"`. At 375px the nav wraps under the mark.
+`aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
+puts a kicker ("What we sent · demo workspace") over its heading (Pim, Dec 6); each starts with its `h1`, and
+only the home page keeps its one-line tagline.
 
 ## Screen by screen
 
 ### The morning (`/demo`, `/live`)
 
-- **The greeting.** The date and time of the collection in mono caps, then the headline: "Good
-  morning. 10 runs came in overnight." or "Quiet night: nothing to review." and one line on how the
-  review was made.
-- **The coverage box** beside it: collected when and from how many sites, each site's team rules (its rules
-  file, read from production, with how many sensitive paths, excluded paths and notes, or why it is
-  ignored), the rules version and count,
-  "writer and auditor from two providers, through AI Gateway", and a link to what was sent and what it
-  cost.
-- **The tier buttons.** Three buttons, one per tier: the count in Sora 44px in the tier's colour, the
-  tier's name, a hint ("a person reads every flag", "a glance at each flag", "approve in a few
-  seconds"). Pressing one filters the cards to that tier (`aria-pressed`); pressing it again shows all.
+- **The greeting.** No kicker: the top bar already names the workspace. The headline, "Good morning.
+  Here's what your agents did overnight." (or "Quiet night: nothing to review."), then one line with the
+  count and how the review was made: "10 runs finished while you were away. Each one was flagged by rules,
+  explained by one model and checked by another, so you know where to look first." (When the budget is spent or
+  the gateway is off, only "10 runs finished while you were away, sorted by how closely each needs reading.")
+  (Pim, Dec 6: the old
+  "Good morning. 10 runs came in overnight." read too punchy.)
+- **The tier buttons.** Three buttons, one per tier: the count in Sora 40px in the tier's colour, centred
+  beside the tier's name and a hint ("Read every flag", "A glance at each flag", "Approve in seconds").
+  Pressing one filters the cards to that tier (`aria-pressed`); pressing it again shows all.
 - **The progress bar.** Runs cleared out of the morning's total, `role="progressbar"`, filling from
   `--primary` through `--skim` to `--first-light`, with "4 of 10 cleared" in mono beside it.
 - **The cards**, grouped under a heading per tier (a dot in the tier colour, the tier's name and why
-  runs land there). Each card: the tier chip, the agent and the time; the ask as the card's title; "The
-  agent says" in an inset panel, struck through in `--look-text` with "Audit: not supported" and the
-  reason when the audit disagrees, or a tick and "Audit: every sentence supported" (or, when some sentences
-  are about things no diff can show, those in `--muted` and "Audit: nothing the diff contradicts; N
-  sentences can't be checked from it"); the flags as mono
-  chips in the tier colour, or "No flags"; the line counts (+ in `--skim`, − in `--look`) and file
-  count; then **Approve** on a skim card, or **Review** on any card with flags. A cleared card dims to
-  60%.
+  runs land there). Short on purpose (Pim, Dec 6, from compact reference cards): the claim itself, the
+  audit's sentences and the summary are on the run's page, one click away. Each card: the tier as a word
+  in its colour after a dot (no chip), and the agent and the time on the right; the ask as the title,
+  two lines at most; then three label and value rows, the labels in mono caps: **Audit** in a few words
+  with its icon ("A claim the diff doesn't support" with a cross in `--look-text`, "Every sentence
+  supported" or "Nothing contradicted, N can't be checked" with a tick in `--skim`, "The claim leaves
+  something out", "Unavailable", "Not made yet", "No changes made"); **Flags**, each rule a mono link in
+  its severity's colour that opens the diff at its lines ("payments-path ×3"), or "None"; **Changes**, the
+  line counts (+ in `--skim`, − in `--look`) and file count. Then Preview, when there is one, and
+  **Review**. A cleared card dims to 60% and says "Approved" or "Archived".
+- **How this morning was read**, one quiet block under the cards (it was a box beside the greeting until
+  Dec 6): collected when and from how many sites, each site's team rules (its rules file, read from
+  production, with how many sensitive paths, excluded paths and notes, or why it is ignored), the rules
+  version and count, the writer and auditor from two providers through AI Gateway, and links to what was
+  sent and what it cost, and to this morning's briefing.
 - **States.** Quiet night (no runs: the headline says so and the tier buttons show 0); waiting (a run
   still working: a muted card "Still working, picked up next morning"); failed or cancelled runs (a card
   with the run's state and no tier); collection failed (a banner with the reason, for example "the token
   has expired", above the last good morning); explained tomorrow (the day's AI budget spent: the card has
-  its flags and tier, and "Summary and audit tomorrow" in place of the audit line, and the coverage box says
-  in ink, semibold, "Today's AI budget is spent: N runs not explained or audited yet. Rules still flagged them;
+  its flags and tier, and "Not made yet" as its audit, and an amber banner above the tier buttons says
+  "Today's AI budget is spent: N runs not explained or audited yet. Rules still flagged them;
   the next collection tries again."; on the run, the story says why it isn't audited, the budget or the gateway
   being off, and a note drafted from the rules says the same); all cleared (the
   ground at `--dawn`, the bar full, and "All 10 cleared. Have a good day.").
 
 ### A run (`/demo/runs/:id`)
 
-- **The head.** The tier chip, the agent, the file count and line counts, and the ask as the page's
-  `h1`.
+- **The head.** The tier as a word in its colour, the agent, the site and the file count in mono, the line
+  counts, and the ask as the page's `h1`.
 - **The agent's story, checked line by line.** An ordered list of the claim's sentences, each with a
   tick ("Supported"), a cross ("Not supported") or a muted warning ("Can't be checked from the diff", for
   what the agent ran, why, or what was already true), the sentence, and its files and lines in mono.
@@ -326,13 +334,13 @@ indigo. A quiet night says so.
 
 ### Try your own diff (`/try`)
 
-Built (Phase 6, task 2). The kicker, "Review a diff of your own", and one paragraph; then, in plain words, where
+Built (Phase 6, task 2). "Review a diff of your own" and one paragraph; then, in plain words, where
 the paste goes (AI Gateway, the two models, secrets redacted first, the call listed on What we sent by cost only,
 never the code or its file names) and "Don't paste code
 you can't share", with the 16 KB and 20-file caps. The form: "The diff" (a mono textarea with a live "N of 16 KB"
 count that turns coral and says "too large to review" past the cap, which disables the button), the task and the
 claim (both optional), and "Review this diff" with a line on the daily tries. While it runs, a status line. A
-refusal is a coral alert with the plain message. The result: "The review" with the tier chip, the models and the
+refusal is a coral alert with the plain message. The result: "The review" with the tier in its colour, the models and the
 cost, and the tries left; an amber note when only the rules ran (and why); then "Flags, from the rules" and "The
 claim, audited" side by side (one column at 375px), each line reference a link that marks its lines in the diff
 below and scrolls to them, the claim struck in coral where it isn't supported and the mismatch in amber; "In plain

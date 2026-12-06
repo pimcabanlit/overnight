@@ -2,7 +2,6 @@ import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker } from "../components/bits.tsx";
 import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
 import { fonts, tokens } from "../tokens.ts";
@@ -99,11 +98,10 @@ export function Sent() {
   const calls = loaded.state === "ok" ? loaded.body.calls : [];
   return (
     <>
-      <Kicker>What we sent · {workspace === "demo" ? "demo workspace" : "live workspace"}</Kicker>
       <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>
         {run ? `Every AI Gateway call for “${run.run.title || "this run"}”` : `Every AI Gateway call${id ? " for this run" : ""}`}
       </Typography>
-      <Typography>The exact data each model received, the model, the tokens and the credits, with secrets shown as redacted and excluded files never sent.</Typography>
+      <Typography>The exact data each model received in the {workspace} workspace, the model, the tokens and the credits, with secrets shown as redacted and excluded files never sent.</Typography>
       {loaded.state === "loading" && <Status>Loading what was sent…</Status>}
       {loaded.state === "failed" && <Status>{loaded.notFound ? "There's no such run in this workspace." : "Couldn't load what was sent. Try again in a moment."}</Status>}
       {run?.stamp && <StampPanel stamp={run.stamp} />}
