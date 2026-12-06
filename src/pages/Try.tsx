@@ -49,8 +49,8 @@ export function Try() {
           audit and tier a morning does, live.
         </Typography>
         <Typography variant="body2">
-          What you paste is sent through Netlify's AI Gateway to the two models named below, with anything that looks like a secret redacted first, and kept with
-          the call on <Link component={RouterLink} to="/sent">What we sent</Link>. Don't paste code you can't share. At most {DIFF_MAX / 1024} KB and 20 files.
+          What you paste is sent through Netlify's AI Gateway to the two models named below, with anything that looks like a secret redacted first. The text sent is kept
+          with the call on our side; <Link component={RouterLink} to="/sent">What we sent</Link> lists the call and its cost, never your code or its file names. Don't paste code you can't share. At most {DIFF_MAX / 1024} KB and 20 files.
         </Typography>
       </Box>
 

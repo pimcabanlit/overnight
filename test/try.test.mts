@@ -200,3 +200,16 @@ test("a try never shares the morning's summary cache: its task can't become a re
   assert.equal(fake.received.length, 0);
   assert.equal(b.result.summary?.status, "ok");
 });
+
+test("\"what we sent\" lists a try's calls by cost only: never what the visitor pasted, nor its file names", async () => {
+  const { db } = await testDb();
+  fake.respond = scripted;
+  await handleTry(post({ diff: await seed("06-snow.diff") }), deps(db));
+  const { morningSent } = await import("../netlify/lib/sent.mts");
+  const { calls } = await morningSent(db, "demo");
+  assert.equal(calls.length, 2);
+  for (const c of calls) {
+    assert.equal(c.purpose, "try");
+    assert.deepEqual(Object.keys(c.sent).filter((k) => (c.sent as Record<string, unknown>)[k] !== undefined), ["promptVersion"]);
+  }
+});

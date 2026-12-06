@@ -182,8 +182,8 @@ the page says why; a run the audit didn't check is never skim. A try's summaries
 their own key (`try:` and a hash of the diff with the task), apart from the morning's, because the summary cache
 is keyed by the diff alone: a visitor's task can never become, overwrite or read a real run's summary of the same
 diff. The same diff and task pasted again costs nothing (it still counts as a try). Nothing is
-stored but the two `gateway_calls` rows (`try`, demo workspace, no run), which `/sent` lists without their text,
-and the caches. The visitor cookie is set only when a model may be asked.
+stored but the two `gateway_calls` rows (`try`, demo workspace, no run) and the caches. `/sent` lists those calls
+by cost only, never their text, their diff's hash or their file names, which are what a visitor pasted. The visitor cookie is set only when a model may be asked.
 
 ## The Agent Runners module
 

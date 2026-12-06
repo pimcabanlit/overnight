@@ -49,7 +49,9 @@ function toCall(c: CallRow, shared: boolean, withText: boolean): SentCall {
     outcome: c.outcome,
     createdAt: c.createdAt.toISOString(),
     shared,
-    sent: withText ? sent : { ...sent, user: undefined },
+    // A visitor's "try your own diff" call is listed for its cost only: never its text, its diff's hash
+    // or its file names, which are what that visitor pasted, on a public and cached page.
+    sent: c.purpose === "try" ? { promptVersion: sent.promptVersion, refused: sent.refused } : withText ? sent : { ...sent, user: undefined },
   };
 }
 

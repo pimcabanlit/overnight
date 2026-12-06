@@ -388,6 +388,9 @@ for (const width of [375, 1280]) {
     const landed = await page.locator("[data-selected='true']").count();
     if (landed !== tdLines.end - tdLines.start + 1) problems.push(`try at ${width}: the test-deleted flag lands on ${landed} lines, not ${tdLines.end - tdLines.start + 1}`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `try-reviewed-${width}.png`), fullPage: true });
+    // The button has just come back from "Reviewing…" (disabled): let its colour transition finish first.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
     for (const p of await page.evaluate(lowContrast)) problems.push(`contrast on try's review at ${width}: ${p}`);
     if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`try's review at ${width}: sideways scroll`);
     await page.context().addCookies([{ name: "overnight_mock", value: "budget", url: base + "/" }]);

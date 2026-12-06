@@ -271,7 +271,8 @@ Earlier scores in a list. With no score, the exam itself, and a line saying whet
 ### Try your own diff (`/try`)
 
 Built (Phase 6, task 2). The kicker, "Review a diff of your own", and one paragraph; then, in plain words, where
-the paste goes (AI Gateway, the two models, secrets redacted first, listed on What we sent) and "Don't paste code
+the paste goes (AI Gateway, the two models, secrets redacted first, the call listed on What we sent by cost only,
+never the code or its file names) and "Don't paste code
 you can't share", with the 16 KB and 20-file caps. The form: "The diff" (a mono textarea with a live "N of 16 KB"
 count that turns coral and says "too large to review" past the cap, which disables the button), the task and the
 claim (both optional), and "Review this diff" with a line on the daily tries. While it runs, a status line. A
