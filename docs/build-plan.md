@@ -414,6 +414,19 @@ this order if time runs short.
    caught, false alarms on the clean runs) and stores the score, and a page shows it. A change to a
    prompt or model must not lower it. Done when: the page shows a stored score with its date, models and
    prompt versions, and a test shows a worse prompt fails the comparison.
+   Status (Dec 6): built and tested against the fakes (`netlify/lib/selfcheck.mts`, migration
+   `20261206022718_eval_scores`, `test/selfcheck.test.mts`). The eval set is the ten seed runs embedded
+   in the functions (`npm run embed:eval`): each one's ask, claim and diff (the stand-ins until the real
+   seed runs exist) with the data dictionary's expected flags, audit and tier. A scheduled function
+   (`selfcheck`, 00:30 UTC, after the collection) hands off to a background one that runs each diff
+   through the same scanner, summary, audit and tiers as a morning, and stores `caught` of `planted`,
+   `false_alarms` of `clean` and the claim verdicts right, with the models, prompt versions, rules
+   version and credits. A combination already scored is never scored again, a run left unaudited makes
+   the score incomplete (never a baseline), and the check stops at `SELFCHECK_CREDITS_MAX`. `/self-check`
+   shows the latest score with its date, models and prompt versions, run by run, and the comparison with
+   the score before it: a lax audit prompt (`audit-99` in the test) catches 6 of 8 instead of 8 and is
+   called worse. Off until Pim sets `SELFCHECK_ON`; a real score needs the gateway's settings and Pim's
+   go-ahead, and the handover waits for the site to be public, like the collection's (spike 5).
 2. **"Try your own diff".** A judge pastes a diff (capped in size) and gets the scanner, the summary and
    the audit live, rate limited and inside the daily budget. Done when: a pasted diff is reviewed within
    the caps, and an oversized or hostile one is refused or quoted as data.

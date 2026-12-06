@@ -123,6 +123,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
 | Database | `netlify/lib/db.mts`, `netlify/database/migrations/` | Drizzle on `drizzle-orm/netlify-db`; schema in `netlify/lib/schema.mts` |
 | Prompts | `prompts/` | `summary.md` and `audit.md` (built), `note.md`, each with a version line. `npm run embed:prompts` copies them into `netlify/lib/prompts.generated.mts`, which the functions carry |
+| The self-check | `netlify/functions/selfcheck.mts` (scheduled, 00:30 UTC), `netlify/functions/selfcheck-background.mts` (`POST /api/selfcheck/run`, the internal key), `netlify/functions/selfcheck-read.mts` (`GET /api/selfcheck`), logic in `netlify/lib/selfcheck.mts`, the eval set in `netlify/lib/eval-set.generated.mts` | Built (Phase 6, task 1). The self-check below |
 | Summary, audit, tiers and review | `netlify/lib/summarize.mts`, `netlify/lib/audit.mts`, `netlify/lib/tiers.mts`, `netlify/lib/review.mts`, `netlify/lib/model-input.mts` | Steps 6 and 7: what a model is shown (the numbered diff of the files it may read, quoted), the summary and the audit with their caches, the tier and the ranking, and the review of each open run (done or in error) |
 
 ### Pages and their paths
@@ -136,9 +137,28 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `/trends` | Trends for the demo workspace (and live, with a switch) |
 | `/runs/:id/sent` | What we sent: every gateway call for a run |
 | `/sent` | What we sent for the whole morning (the top bar's link) |
+| `/self-check` | How good is the reviewer: the self-check's scores (Phase 6, task 1) |
 
 The API sits under `/api/` (`/api/morning`, `/api/runs/:id`, `/api/trends`, `/api/mine`, `/api/mine/trends`, `/api/runs/:id/sent`,
-`/api/act`, `/api/ai/note`), each a function with a `config.path`.
+`/api/act`, `/api/ai/note`, `/api/selfcheck`), each a function with a `config.path`.
+
+## The self-check
+
+Built (Phase 6, task 1). The seed runs and what was written down before they ran (data-dictionary.md, Seed
+runs) are an eval set, embedded in the functions by `npm run embed:eval` with the sample site's own rules. Each
+morning at 00:30 UTC, after the collection, the scheduled `selfcheck` does nothing unless `SELFCHECK_ON` is
+`true`, the gateway is set, and the current models, prompt versions, rules version and eval set have no complete
+score yet; then it hands off to `selfcheck-background` with the internal key (the same handover as the
+collection, so the same `401` behind team login, spike 5). That function runs each eval diff through
+`prepareDiff`, the scanner, `summarize`, `audit` and `computeTier`, exactly as a morning does, with its calls
+recorded as `selfcheck` in the demo workspace with no run, and stores the score in `eval_scores`. The summary and
+audit caches answer any diff a model already read with the same prompt, so changing only the audit prompt pays
+only for audits. It stops starting runs once its own calls pass `SELFCHECK_CREDITS_MAX`; a run it didn't reach,
+or whose audit didn't come back, leaves the score incomplete, finished from the caches next time.
+`GET /api/selfcheck` serves the eval set's expectations (never its diffs) and the latest scores, each compared
+with the complete one before it on the same set, cached on the CDN for an hour (tag `selfcheck`). A candidate
+prompt can be scored before it ships (`runSelfCheck`'s `prompts`, cached by its own version): that is how the
+test shows a worse prompt failing the comparison. Nothing the self-check does writes a flag, a run or a decision.
 
 ## The Agent Runners module
 

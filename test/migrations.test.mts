@@ -19,7 +19,7 @@ test("every migration applies on an empty Postgres, and the workspaces are seede
     "select table_name from information_schema.tables where table_schema = 'public' order by table_name",
   );
   assert.deepEqual(tables.rows.map((r) => r.table_name), [
-    "answers", "audits", "budget_days", "collections", "decisions", "diffs", "flags", "gateway_calls",
+    "answers", "audits", "budget_days", "collections", "decisions", "diffs", "eval_scores", "flags", "gateway_calls",
     "notes", "reviewer_sessions", "runs", "saved_notes", "send_backs", "sessions", "sites", "summaries", "usage_counters", "workspaces",
   ]);
   await client.close();
@@ -28,7 +28,7 @@ test("every migration applies on an empty Postgres, and the workspaces are seede
 test("the data dictionary names every table the schema has", async () => {
   const { readFile } = await import("node:fs/promises");
   const doc = await readFile(new URL("../docs/data-dictionary.md", import.meta.url), "utf8");
-  for (const t of ["workspaces", "sites", "collections", "runs", "sessions", "diffs", "flags", "answers", "summaries", "audits", "gateway_calls", "decisions", "send_backs", "notes", "usage_counters", "budget_days", "reviewer_sessions", "saved_notes"]) {
+  for (const t of ["workspaces", "sites", "collections", "runs", "sessions", "diffs", "flags", "answers", "summaries", "audits", "gateway_calls", "decisions", "send_backs", "notes", "usage_counters", "budget_days", "reviewer_sessions", "saved_notes", "eval_scores"]) {
     assert.ok(doc.includes("`" + t + "`"), t);
   }
 });

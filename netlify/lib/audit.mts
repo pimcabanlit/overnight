@@ -11,7 +11,7 @@ import { jsonObject, type Gateway } from "./gateway.mts";
 import { AUDIT_MAX_OUTPUT_TOKENS, AUDIT_SENTENCES_MAX, LINES_PER_MARK_MAX, SUMMARY_SENTENCE_MAX_CHARS } from "./limits.mts";
 import { fill, modelView, quoteData } from "./model-input.mts";
 import type { ParsedFile } from "./diff.mts";
-import { prompt } from "./prompts.mts";
+import { prompt, type Prompt } from "./prompts.mts";
 import { audits, type DiffFile, type LineRef } from "./schema.mts";
 import type { SummaryRow } from "./summarize.mts";
 
@@ -123,7 +123,8 @@ export function parseAudit(answer: string, asked: { claim: string[]; summary: st
 
 export type AuditInput = {
   workspaceId: string;
-  runId: string;
+  /** Null for a call not about one stored run (the self-check's eval set). */
+  runId: string | null;
   diff: { hash: string; text: string; files: DiffFile[] };
   /** The agent's own summary (the session's `result`, already redacted and capped). */
   claim: string;
@@ -131,6 +132,10 @@ export type AuditInput = {
   summary: SummaryRow | null;
   /** Re-ask when the cached audit is `unavailable` (the next collection does; a page view never does). */
   retryUnavailable?: boolean;
+  /** "selfcheck" when the self-check asks (netlify/lib/selfcheck.mts); the call is recorded under it. */
+  purpose?: "selfcheck";
+  /** A prompt to use instead of prompts/audit.md: the self-check scores a candidate with it. Cached by its version. */
+  prompt?: Prompt;
 };
 
 export const claimHash = (claim: string) => createHash("sha256").update(claim).digest("hex");
@@ -143,7 +148,7 @@ const numbered = (source: Source, list: string[]) => list.map((s, i) => `${sourc
  * tomorrow, and its tier never counts that as clean.
  */
 export async function audit(db: Db, gateway: Gateway, input: AuditInput): Promise<AuditRow | null> {
-  const p = prompt("audit");
+  const p = input.prompt ?? prompt("audit");
   const model = gateway.models.auditor.model;
   const summary = input.summary?.status === "ok" ? input.summary : null;
   const cHash = claimHash(input.claim);
@@ -170,7 +175,7 @@ export async function audit(db: Db, gateway: Gateway, input: AuditInput): Promis
     diff: view.diff,
   });
   const result = await gateway.call({
-    purpose: "audit",
+    purpose: input.purpose ?? "audit",
     role: "auditor",
     workspaceId: input.workspaceId,
     runId: input.runId,

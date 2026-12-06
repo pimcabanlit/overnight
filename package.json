@@ -13,6 +13,7 @@
     "test": "node --test \"test/**/*.test.mts\"",
     "check": "npm run typecheck && npm test && npm run build",
     "embed:prompts": "node scripts/embed-prompts.mjs",
+    "embed:eval": "node scripts/embed-eval.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

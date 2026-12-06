@@ -7,6 +7,7 @@ export type { LineRef } from "../../netlify/lib/schema.mts";
 export type { ReviewStamp } from "../../netlify/lib/stamp.mts";
 export type { TierReasons, Tier } from "../../netlify/lib/tiers.mts";
 export type { Trends } from "../../netlify/lib/trends.mts";
+export type { SelfCheck, ScoreView as SelfCheckScore } from "../../netlify/lib/selfcheck.mts";
 
 export type Loaded<T> = { state: "loading" } | { state: "failed"; notFound: boolean } | { state: "ok"; body: T };
 

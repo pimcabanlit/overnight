@@ -169,14 +169,15 @@ test("done when: the two spending functions carry the rate-limit rules the data 
   assert.match(dictionary, /\| Rate limit on `ai` \| 10 requests a minute per IP \|/);
   assert.match(dictionary, /\| Rate limit on `act` \| 30 requests a minute per IP \|/);
 
-  // A function that can call the gateway or start a send-back is one of the two, or the collector, which
-  // runs on a schedule and behind the internal key, never on a visitor's request.
+  // A function that can call the gateway or start a send-back is one of the two, or the collector or the
+  // self-check, which run on a schedule and behind the internal key, never on a visitor's request.
   const dir = new URL("../netlify/functions/", import.meta.url);
   for (const name of await readdir(dir)) {
     const src = await readFile(new URL(name, dir), "utf8");
     const spends = /gatewayFromEnv|agentRunnersFromEnv/.test(src);
     const limited = /rateLimit:/.test(src);
-    if (name === "collect-background.mts") assert.match(src, /background: true/);
+    // The two background functions take only the internal key, never a visitor's request.
+    if (["collect-background.mts", "selfcheck-background.mts"].includes(name)) assert.match(src, /background: true/);
     else if (spends) assert.ok(limited, `${name} spends, so it needs a rate limit`);
     if (limited) assert.ok(["ai.mts", "act.mts"].includes(name), `Personal allows two code-based rules: ${name} would be a third`);
   }

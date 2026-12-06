@@ -128,8 +128,8 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 
 ## The top bar
 
-On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, How it
-works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, Self-check,
+How it works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark.
 
@@ -256,6 +256,17 @@ version, the writer and auditor, the cost, the files read by the rules and the m
 rules only, "not fully read" in amber when it applies, and **Not checked**. A call refused by the budget
 says "Not sent: today's AI budget was spent" and shows no text. A call reused from the cache is marked
 "Reused". `/sent` lists the workspace's calls without their text, each linking to its run's page.
+
+### The self-check (`/self-check`)
+
+Built (Phase 6, task 1). "How good is the reviewer": the ten seed runs as an exam, scored on the current models
+and prompts. The heading and one paragraph on what is scored, then a line saying the diffs are stand-ins until
+the real seed runs exist. The latest score: its date (mono), an amber note when it is incomplete, the comparison
+with the score before it (coral "Worse than … Don't ship this change.", blue "Better than …" or "The same as …"),
+four totals (planted risks caught, false alarms, claim verdicts right, cost) and the writer, auditor, prompt
+versions, rules version and eval set. Then run by run: what was written down, what Overnight did, and the result
+in words ("Caught", "Missed", "Clean, no alarm", "False alarm", "Not scored"), with each miss in plain words.
+Earlier scores in a list. With no score, the exam itself, and a line saying whether the self-check is on.
 
 ### How it works (a drawer from the top bar)
 

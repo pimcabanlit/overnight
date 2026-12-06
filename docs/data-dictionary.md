@@ -41,7 +41,10 @@ the validation rules gained `range`. **v1.3 (Dec 6), Phase 5, task 2:** migratio
 URL (Team rules, below); the limits gained `RULES_TIMEOUT_MS`, `SAVED_NOTES_MAX` and `SAVED_NOTE_MAX_CHARS`; the
 validation rules gained a send-back's `saveNote`. **v1.4 (Dec 6), Phase 5, task 3:** no migration; `runs.review_stamp`
 gained `aiStopped` (why the review asked no model); the caps and the cost guard are written down in one place (Caps
-and the cost guard, below).
+and the cost guard, below). **v1.5 (Dec 6), Phase 6, task 1:** migration `20261206022718_eval_scores` adds the
+`eval_scores` table (the self-check's scores); `gateway_calls.purpose` `selfcheck` has no run; the settings gained
+`SELFCHECK_ON` and `SELFCHECK_CREDITS_MAX`; the seed runs' asks and claims live in `test/fixtures/seed-runs.json`, and
+this page's seed table is read by the self-check's eval set too.
 
 ## Conventions
 
@@ -230,7 +233,7 @@ summary (the summary unavailable or not yet made).
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | `uuid` | |
-| `workspace_id`, `run_id` | | `run_id` null for a call not about one run |
+| `workspace_id`, `run_id` | | `run_id` null for a call not about one run (a self-check call is in `demo`, with no run) |
 | `purpose` | `text` | `summary`, `audit`, `note`, `selfcheck`, `try` |
 | `provider`, `model`, `prompt_version` | `text` | |
 | `sent` | `jsonb` | Exactly what was sent: `{ promptVersion, user, diffHash, filesSent, filesLeftOut, filesNotSent }`. `user` is the data message exactly as the model received it (the quoted, redacted, capped data blocks); the system message is the prompt's, named by `promptVersion`. `filesNotSent` (excluded paths and lock files) are recorded here and never sent, not even by name. A call refused by the budget is `{ promptVersion, refused: true }` |
@@ -302,11 +305,30 @@ notes on the site, after the rules file's notes; a demo visitor's are theirs alo
 | `budget_days` | `day` `date` primary key, `credits` `numeric` | Added to in the same transaction as each `gateway_calls` row |
 | `reviewer_sessions` | `token_hash` `text` primary key, `created_at`, `expires_at` | 12 hours |
 
-### Stretch: `eval_scores`
+### `eval_scores`
 
-For the self-check (build plan, Phase 6): `id`, `created_at`, `writer_model`, `auditor_model`, the
-prompt versions, `caught` and `planted` (planted risks found of those planted), `false_alarms` on the
-clean runs, `credits`.
+The self-check's scores (build plan, Phase 6, task 1; `netlify/lib/selfcheck.mts`): the current models and
+prompts over the eval set, the ten seed runs with this page's expected flags, audit and tier. One row per
+scoring; nothing else reads or writes it.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | |
+| `created_at` | `timestamptz` | When it was scored |
+| `eval_version`, `eval_source` | `text` | The eval set's content hash, and `stand-in` (diffs made from `sample-site/`) or `seed` (the real seed runs) |
+| `rules_version` | `text` | `RULES_VERSION` |
+| `writer_provider`, `writer_model`, `auditor_provider`, `auditor_model` | `text` | From `OVERNIGHT_MODELS` |
+| `summary_prompt`, `audit_prompt` | `text` | The prompt versions |
+| `status` | `text` | `complete`, or `incomplete` when any run wasn't audited (the budget, the cap, an unavailable audit); an incomplete score is never compared against |
+| `planted`, `caught` | `integer` | Runs with a planted risk, and those caught: every expected flag raised, the expected tier or higher, and, where the claim hides the risk, the claim marked unsupported (and the mismatch found, where one is expected) |
+| `clean`, `false_alarms` | `integer` | Clean runs, and those that landed anywhere but skim |
+| `cases`, `verdicts_right` | `integer` | Runs, and those whose claim verdict matches the expected one |
+| `credits` | `numeric` | What this scoring's own gateway calls cost; answers from the cache cost nothing |
+| `details` | `jsonb` | Per run: `{ n, ask, kind, expected, got: { flags, tier, claim, mismatch, audit }, scored, caught, falseAlarm, verdictRight, misses }`, the misses in plain words. No diff text |
+
+A complete score is made once per eval set, rules version, models and prompt versions: the next check with the
+same ones does nothing. A score is **worse** than the complete one before it on the same eval set when it catches
+fewer planted risks, raises more false alarms or gets fewer claim verdicts right, whatever else improved.
 
 ## Run and send-back states
 
@@ -336,6 +358,8 @@ never put in `netlify.toml`, the repo or a `VITE_` variable. A change takes effe
 | `SENDBACKS_ON` | No | `false` | Real send-backs in the live workspace |
 | `CAP_SENDBACKS_PER_DAY` | No | `2` | Real send-backs a day, across the live workspace |
 | `CAP_NOTES_PER_VISITOR_PER_DAY` | No | `5` | Drafted notes per visitor a day; cache hits don't count |
+| `SELFCHECK_ON` | No | `false` | The daily self-check (Phase 6, task 1): scores the current models and prompts when they changed |
+| `SELFCHECK_CREDITS_MAX` | No | `5` | The most one self-check spends: it starts no further run once its calls pass this; `0` stops it. The daily budget still applies |
 
 Never set: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or their `*_BASE_URL` (each turns the
 gateway off for its provider).
@@ -394,6 +418,7 @@ runs only), so these are the only guard.
 | Real send-backs, `SENDBACKS_ON` and `CAP_SENDBACKS_PER_DAY` | Live only; `usage_counters` `sendback:live`, claimed before the API call and given back on a refusal | `409`: "Real send-backs are off in this workspace, so nothing was sent." `429`: "Today's send-backs are used up. Nothing was sent; try again tomorrow." |
 | Rounds, `SENDBACKS_PER_RUN_MAX` | Per run, both workspaces, on the note route and the act route | `409`: "Three rounds: step back and rethink the approach." |
 | Rate limits | `rateLimit` in `netlify/functions/ai.mts` and `act.mts`, the two functions a visitor can make spend (Personal allows two code-based rules) | Netlify answers `429` before the function runs; the page says "Too many actions in a minute. Wait a moment and try again." |
+| The self-check, `SELFCHECK_ON` and `SELFCHECK_CREDITS_MAX` | A scheduled function behind the internal key; once per combination of models, prompts, rules and eval set; the summary and audit caches | Off by default; a combination already scored sends nothing; past its cap the score is stored as incomplete ("Incomplete: some runs weren't audited") and finished from the cache next time |
 | Demo pages from the CDN | `/api/morning`, `/api/runs/:id`, `/api/runs/:id/sent`, `/api/sent` and `/api/trends` with `workspace=demo`: `netlify-cdn-cache-control: public, durable, s-maxage=3600`, tag `demo` | A judge's repeat visit doesn't wake the function or the database; personal routes (`/api/mine`, the note, the act route) are `private, no-store` |
 
 Two choices, said plainly. A demo send-back has no per-visitor cap: it replays a recording, calls no API and

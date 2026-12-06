@@ -46,6 +46,9 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
           <Box component={NavLink} to="/sent" sx={navItem}>
             What we sent
           </Box>
+          <Box component={NavLink} to="/self-check" sx={navItem}>
+            Self-check
+          </Box>
           <Box component="button" type="button" aria-haspopup="dialog" onClick={onHowItWorks} sx={navItem}>
             How it works
           </Box>

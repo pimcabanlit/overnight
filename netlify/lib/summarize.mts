@@ -6,7 +6,7 @@ import type { Db } from "./db.mts";
 import { jsonObject, type Gateway } from "./gateway.mts";
 import { SUMMARY_MAX_OUTPUT_TOKENS, SUMMARY_SENTENCE_MAX_CHARS } from "./limits.mts";
 import { fill, modelView, quoteData } from "./model-input.mts";
-import { prompt } from "./prompts.mts";
+import { prompt, type Prompt } from "./prompts.mts";
 import { summaries, type DiffFile } from "./schema.mts";
 
 export type SummarySentence = { text: string; files: string[] };
@@ -39,12 +39,17 @@ export function parseSummary(text: string, filesSent: readonly string[]): Summar
 
 export type SummarizeInput = {
   workspaceId: string;
-  runId: string;
+  /** Null for a call not about one stored run (the self-check's eval set). */
+  runId: string | null;
   diff: { hash: string; text: string; files: DiffFile[] };
   /** The task the agent was given (the session's prompt, already redacted and capped). */
   task: string;
   /** Re-ask when the cached summary is `unavailable` (the next collection does; a page view never does). */
   retryUnavailable?: boolean;
+  /** "selfcheck" when the self-check asks (netlify/lib/selfcheck.mts); the call is recorded under it. */
+  purpose?: "selfcheck";
+  /** A prompt to use instead of prompts/summary.md: the self-check scores a candidate with it. Cached by its version. */
+  prompt?: Prompt;
 };
 
 /**
@@ -54,7 +59,7 @@ export type SummarizeInput = {
  * `unavailable`, never as an empty summary.
  */
 export async function summarize(db: Db, gateway: Gateway, input: SummarizeInput): Promise<SummaryRow | null> {
-  const p = prompt("summary");
+  const p = input.prompt ?? prompt("summary");
   const model = gateway.models.writer.model;
   const key = and(eq(summaries.diffHash, input.diff.hash), eq(summaries.model, model), eq(summaries.promptVersion, p.version));
   const [cached] = await db.select().from(summaries).where(key);
@@ -69,7 +74,7 @@ export async function summarize(db: Db, gateway: Gateway, input: SummarizeInput)
     diff: view.diff,
   });
   const result = await gateway.call({
-    purpose: "summary",
+    purpose: input.purpose ?? "summary",
     role: "writer",
     workspaceId: input.workspaceId,
     runId: input.runId,
