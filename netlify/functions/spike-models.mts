@@ -53,7 +53,7 @@ export default async (req: Request) => {
             diff: coverage({ text: p.text, files: p.files, fullyRead: p.fullyRead }),
             audit: a ? { status: "ok", marks: a.marks as never, mismatch: a.mismatch as never, needsPerson: a.needsPerson as never } : null,
           });
-          return { n: c.n, found: !!a, tier: t?.tier, reasons: t?.reasons.reasons.map((r) => r.kind), raised: !!t?.reasons.raisedByAudit };
+          return { n: c.n, found: !!a, tier: t?.tier, reasons: t?.reasons.reasons.map((r) => r.kind), raised: t?.reasons.raisedByAudit?.reason ?? null };
         })
       : null;
     return Response.json({
