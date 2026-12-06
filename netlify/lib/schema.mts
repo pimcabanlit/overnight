@@ -133,6 +133,8 @@ export const sessions = pgTable(
     credits: numeric("credits", { precision: 10, scale: 4 }),
     deployUrl: text("deploy_url"),
     diffId: uuid("diff_id").references(() => diffs.id),
+    /** The run's whole diff after this session (a send-back's convergence checks read it); null when not read. */
+    runDiffId: uuid("run_diff_id").references(() => diffs.id),
     /** RULES_VERSION when the scanner read this session's diff; null for a session with no diff. */
     rulesVersion: text("rules_version"),
     isSendBack: boolean("is_send_back").notNull().default(false),

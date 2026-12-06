@@ -11,6 +11,7 @@ import type { Actor } from "./actors.mts";
 import type { Db } from "./db.mts";
 import { sanitize } from "./diff.mts";
 import { NOTE_MAX_CHARS, SENDBACKS_PER_RUN_MAX } from "./limits.mts";
+import { checkFollowUp, type Checks } from "./converge.mts";
 import { noteTargets } from "./note.mts";
 import { decisions, diffs, runs, sendBacks, sessions, usageCounters } from "./schema.mts";
 import type { Workspace } from "./sent.mts";
@@ -38,7 +39,7 @@ type Env = { get(name: string): string | undefined };
 export type SendBackDeps = { env: Env; api: () => AgentRunners; now?: Date };
 
 export type Played = { n: number; claim: string; added: number; removed: number; files: number };
-export type SendBackDone = { id: string; round: number; state: "replayed" | "started"; flagIds: string[]; played: Played | null };
+export type SendBackDone = { id: string; round: number; state: "replayed" | "started"; flagIds: string[]; played: Played | null; checks: Checks | null };
 export type SendBackResult =
   | { ok: true; sendBack: SendBackDone }
   | { ok: false; status: number; code: string; message: string };
@@ -90,7 +91,7 @@ export async function sendBack(db: Db, workspace: Workspace, actor: Actor, input
   if (t.flags.length === 0) return refuse(409, "nothing_to_send");
   const flagIds = t.flags.map((f) => f.id);
   const round = t.rounds + 1;
-  const record = (state: "replayed" | "started" | "refused", extra: { netlifySessionId?: string | null; refusalCode?: string | null } = {}) =>
+  const record = (state: "replayed" | "started" | "refused", extra: { netlifySessionId?: string | null; refusalCode?: string | null; checks?: Checks | null } = {}) =>
     db.transaction(async (tx) => {
       const [d] = await tx
         .insert(decisions)
@@ -98,7 +99,7 @@ export async function sendBack(db: Db, workspace: Workspace, actor: Actor, input
         .returning({ id: decisions.id });
       const [s] = await tx
         .insert(sendBacks)
-        .values({ runId: t.run.id, decisionId: d!.id, round, note: input.note, flagIds, state, netlifySessionId: extra.netlifySessionId ?? null, refusalCode: extra.refusalCode ?? null })
+        .values({ runId: t.run.id, decisionId: d!.id, round, note: input.note, flagIds, state, netlifySessionId: extra.netlifySessionId ?? null, refusalCode: extra.refusalCode ?? null, checks: extra.checks ?? null })
         .returning({ id: sendBacks.id });
       if (state === "started") {
         await tx.update(runs).set({ sendBacks: sql`${runs.sendBacks} + 1` }).where(and(eq(runs.id, t.run.id), eq(runs.workspaceId, workspace)));
@@ -116,12 +117,14 @@ export async function sendBack(db: Db, workspace: Workspace, actor: Actor, input
       .orderBy(asc(sessions.n));
     const play = recorded[t.rounds];
     if (!play) return refuse(409, "no_recording");
-    const id = await record("replayed");
+    // The recording is reviewed on its own diff, against the flags this visitor sent it for.
+    const checks = await checkFollowUp(db, t.run.id, play.session.id, flagIds);
+    const id = await record("replayed", { checks });
     const files = play.files ?? [];
     return {
       ok: true,
       sendBack: {
-        id, round, state: "replayed", flagIds,
+        id, round, state: "replayed", flagIds, checks,
         played: { n: play.session.n, claim: play.session.claim, added: files.reduce((n, f) => n + f.added, 0), removed: files.reduce((n, f) => n + f.removed, 0), files: files.length },
       },
     };
@@ -133,7 +136,7 @@ export async function sendBack(db: Db, workspace: Workspace, actor: Actor, input
     const session = await deps.api().startSession(t.run.netlifyRunId, input.note);
     const sessionId = typeof session?.id === "string" && session.id ? sanitize(session.id).slice(0, 100) : null;
     const id = await record("started", { netlifySessionId: sessionId });
-    return { ok: true, sendBack: { id, round, state: "started", flagIds, played: null } };
+    return { ok: true, sendBack: { id, round, state: "started", flagIds, played: null, checks: null } };
   } catch (error) {
     if (!(error instanceof AgentRunnersError)) throw error;
     // A timeout or a lost connection may have started the session, so its slot stays used.

@@ -319,6 +319,14 @@ wait for a free run slot and Pim's go-ahead.
    fourth and says to step back and rethink the approach.
    Done when: the demo moment's recorded send-back clears its flags, a test with a fix that adds a new
    flag keeps the card open, and the fourth send-back is refused.
+   Status (Dec 6): built (`netlify/lib/converge.mts`, migration `20261205234946_session_run_diff`) and
+   tested against the fakes (`test/converge.test.mts`): the demo moment's recorded follow-up (the test and
+   the timeout put back) passes fixed, no new flags and nothing else, and clears both flags for that
+   visitor only, who can then approve; a live follow-up that also adds a TODO in a new file fails "no new
+   flags" and "nothing else", clears nothing and keeps the card open; a clean live follow-up clears the
+   flags; after three started send-backs the fourth is refused before any API call. The run page shows the
+   three checks with what failed. To verify after Dec 7: the real recorded send-back on seed run 1, and
+   spike 1's answer that `result_diff` holds only the session's own changes.
 
 ### Phase 5: Learn, guardrails and polish (Sun Dec 13)
 

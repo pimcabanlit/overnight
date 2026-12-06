@@ -58,7 +58,6 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   }, [card]);
   const shown = sel ?? firstRef;
   const file = run?.diff?.files.find((f) => f.path === shown?.file) ?? run?.diff?.files.find((f) => card?.flags.some((x) => x.file === f.path)) ?? run?.diff?.files[0] ?? null;
-  const openFlags = card?.flags.filter((f) => !f.cleared) ?? [];
 
   // The person's own answers (never cached), merged with what they answer here.
   const [refresh, setRefresh] = useState(0);
@@ -67,6 +66,10 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const canAct = mine.state === "ok" && mine.body.canAct;
+  // A demo visitor's replayed send-back whose checks passed clears its flags for them alone.
+  const clearedForMe = new Set((mine.state === "ok" ? (mine.body.sendBacks ?? []) : []).filter((s) => s.checks?.passed).flatMap((s) => s.flagIds));
+  const shownFlags = (card?.flags ?? []).map((f) => (clearedForMe.has(f.id) ? { ...f, cleared: true } : f));
+  const openFlags = shownFlags.filter((f) => !f.cleared);
   const answered: Record<string, MyAnswer> = { ...Object.fromEntries((mine.state === "ok" ? (mine.body.answers ?? []) : []).map((a) => [a.flagId, a])), ...local };
   const unanswered = openFlags.filter((f) => !answered[f.id]);
   const answer = async (flagId: string, value: PersonAnswer, word: string) => {
@@ -211,7 +214,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                 {workspace === "live" && !canAct && card.flags.length > 0 && <Typography variant="body2">Read-only: only the signed-in reviewer can answer here.</Typography>}
                 {workspace === "demo" && card.flags.length > 0 && <Typography variant="body2">Your answers are kept for you only, in this browser.</Typography>}
                 {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
-                {card.flags.map((f) => (
+                {shownFlags.map((f) => (
                   <FlagBox
                     key={f.id}
                     flag={f}

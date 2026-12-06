@@ -32,7 +32,9 @@ checks gained `action` and `fixed` refused from a person. **v1.0 (Dec 6), Phase 
 send-backs, drafted notes and the reviewer's sign-in are written by `POST /api/act` and `POST
 /api/ai/note`; `decisions.actor_kind` can be `system` (the collector's `reopen`); `send_backs.state`
 `refused` holds the API's code and is not a round; the limits gained `NOTE_MAX_OUTPUT_TOKENS`; the
-validation rules gained the new actions, the note and the passphrase.
+validation rules gained the new actions, the note and the passphrase. **v1.1 (Dec 6), Phase 4, task 4:**
+migration `20261205234946_session_run_diff` adds `sessions.run_diff_id`; `send_backs.checks` has its exact
+shape, and a demo replay carries its checks too.
 
 ## Conventions
 
@@ -135,6 +137,7 @@ The sites a workspace watches.
 | `credits` | `numeric` | From `usage`, when given |
 | `deploy_url` | `text` | |
 | `diff_id` | `uuid` → `diffs` | The diff this session is reviewed on. When a run is first collected: the run's whole diff, on its latest session (earlier sessions have none). A session collected later (a send-back): its own `result_diff` (spike 1 confirms it holds only that session's changes), or the run's whole diff when the API gives none, so a session is never reviewed on less than it changed |
+| `run_diff_id` | `uuid` → `diffs` | The run's whole diff after this session, kept for the last session of each collection; a send-back's checks read it (Phase 4, task 4) |
 | `is_send_back` | `boolean` | True for every session after the first |
 | `recorded` | `boolean` | `true` for the demo's recorded send-back |
 | `rules_version` | `text` | `RULES_VERSION` when the scanner read this session's diff; null for a session with no diff |
@@ -254,7 +257,7 @@ The audit trail.
 | `netlify_session_id` | `text` | Null for a replay |
 | `state` | `text` | `started`, `replayed`, `refused`, `done`, `checked` |
 | `refusal_code` | `text` | One of the module's codes |
-| `checks` | `jsonb` | `{ fixed, noNewFlags, nothingElse }`, each `true` or `false` with the files or flags that failed it |
+| `checks` | `jsonb` | `{ fixed, noNewFlags, nothingElse, passed }`: each of the three is `{ ok, failed }`, `failed` naming the flags (`rule in file`) or files that failed it; `passed` is all three. Set on a demo replay, and by the collector on a live send-back whose session arrived (state `checked`); null when the run's diff after it wasn't read |
 
 ### `notes`
 

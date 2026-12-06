@@ -115,7 +115,7 @@ export async function noteTargets(db: Db, workspace: Workspace, actor: Actor, ru
 /** This person's send-backs on a run, oldest first (each is tied to their decision row). */
 export async function mySendBacks(db: Db, workspace: Workspace, actor: Actor, runId: string) {
   return db
-    .select({ id: sendBacks.id, round: sendBacks.round, note: sendBacks.note, flagIds: sendBacks.flagIds, state: sendBacks.state, refusalCode: sendBacks.refusalCode, netlifySessionId: sendBacks.netlifySessionId, createdAt: decisions.createdAt })
+    .select({ id: sendBacks.id, round: sendBacks.round, note: sendBacks.note, flagIds: sendBacks.flagIds, state: sendBacks.state, refusalCode: sendBacks.refusalCode, netlifySessionId: sendBacks.netlifySessionId, checks: sendBacks.checks, createdAt: decisions.createdAt })
     .from(sendBacks)
     .innerJoin(decisions, eq(decisions.id, sendBacks.decisionId))
     .where(and(eq(sendBacks.runId, runId), eq(decisions.runId, runId), eq(decisions.workspaceId, workspace), eq(decisions.actorKind, actor.kind), eq(decisions.actorId, actor.id)))

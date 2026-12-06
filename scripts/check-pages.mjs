@@ -47,7 +47,7 @@ async function api(url, res, req) {
     }
     if (b.action === "send_back") {
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
-      return json(200, { sendBack: { id: "s1", round: 1, state: "replayed", flagIds: run.card.flags.map((f) => f.id), played: { n: 2, claim: "Put back the login test and the 30-minute timeout.", added: 41, removed: 1, files: 2 } } });
+      return json(200, { sendBack: { id: "s1", round: 1, state: "replayed", flagIds: run.card.flags.map((f) => f.id), played: { n: 2, claim: "Put back the login test and the 30-minute timeout.", added: 41, removed: 1, files: 2 }, checks: { fixed: { ok: true, failed: [] }, noNewFlags: { ok: true, failed: [] }, nothingElse: { ok: true, failed: [] }, passed: true } } });
     }
     const flag = Object.values(runDemo).flatMap((r) => r.card.flags).find((f) => f.id === b.flagId);
     if (!flag) return json(404, { error: "not_found", message: "That flag doesn't exist here." });
@@ -146,9 +146,14 @@ for (const width of [375, 1280]) {
     await noteBox.fill((await noteBox.inputValue()) + "\nThanks.");
     if (!(await page.getByText(/In the demo this plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-note-${width}.png`), fullPage: true });
-    await page.getByRole("button", { name: /^Send back to / }).click();
+    const sendButton = page.getByRole("button", { name: /^Send back to / });
+    await sendButton.scrollIntoViewIfNeeded();
+    const [actSent] = await Promise.all([page.waitForRequest((r) => r.url().endsWith("/api/act"), { timeout: 8000 }).catch(() => null), sendButton.click()]);
+    if (!actSent) problems.push(`send-back at ${width} ${reducedMotion}: pressing Send back sent nothing (button ${await sendButton.isEnabled() ? "enabled" : "disabled"})`);
     try {
       await page.getByText("Recorded replay").waitFor({ timeout: 8000 });
+      // Done when (Phase 4, task 4): the three checks pass and the flags clear.
+      await page.getByText("All three pass: the flags it was sent for are cleared.").waitFor({ timeout: 8000 });
     } catch {
       problems.push(`send-back at ${width} ${reducedMotion}: no replay shown; the section reads: ${(await page.locator("section[aria-labelledby=decision]").textContent())?.slice(0, 400)}`);
     }
