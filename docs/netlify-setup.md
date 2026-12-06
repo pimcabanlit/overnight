@@ -93,6 +93,7 @@ Carried over from Unwrap's setup where they apply to this team, then Overnight's
 | 9 | A scheduled function's `fetch` to the project's own background function got `401` (Dec 5, spike 5) | Team login guards every deploy URL, function routes included, from server-side calls too | The handover works only on a public project. Until `overnight-pim` is public, start the background function from a signed-in browser to test it |
 | 10 | `DEPLOY_URL` and `DEPLOY_PRIME_URL` were empty in a function at runtime (Dec 5, spike 5) | They are build variables. At runtime `URL` and `context.site.url` give production, and `new URL(req.url).origin` gives the deploy's own permalink | Build a function's call to its own deploy from the request's origin |
 | 11 | The database's auto-scale and sleep settings say "Upgrade to configure" (Dec 5, spike 2) | Personal uses the default compute: 1 to 4 units, sleep after 5 minutes | Keep the database asleep by serving demo pages from the CDN cache (spike 3) instead of capping compute |
+| 12 | PR 27's Deploy Preview failed (Dec 6): `migration "20261205130000_spike_wake" ... has been removed after being applied` | A preview's database branch is named after its Git branch, so a later PR from the same Git branch reuses it, with whatever an earlier PR (here the throwaway spike PR 9) applied | Give throwaway database work its own Git branch. To clear one, the branch's page in Database offers "Delete branch and deploys", which also deletes every Deploy Preview of that Git branch (11 here, with Pim's go-ahead); production is untouched |
 | 12 | Fonts were blocked by the content security policy in a local check (Dec 5, Phase 2) | Vite inlines assets under 4 KB as `data:` URLs, and `font-src 'self'` refuses them | `build.assetsInlineLimit: 0` in `vite.config.ts`, so every font is a file on the site's own origin |
 
 ## Observed cost
@@ -101,7 +102,9 @@ Filled in from the first gateway calls, seed runs and deploys.
 
 | Date | What | Models or agent | Credits | Notes |
 | --- | --- | --- | --- | --- |
-| Dec 5 | Spikes 2, 3 and 5 on PR 9's Deploy Preview: provisioning, about 20 database queries over 10 minutes, one 70-second background function | none | To read on the Usage page once it updates | The database page showed 0.0 GB-hours right after; to fill in on Dec 6 |
+| Dec 5 | Database compute for the day: provisioning, spike 2's queries on PR 9's preview, then the Phase 2 PRs' preview branches that evening | none | 15 | From the team's Usage page on Dec 6 (Credits, Dec 5). Spike 2 alone can't be separated. The database page showed 2.3 GB-hours in the 24 hours to Dec 6, 10 AM, across 15 branches |
+| Dec 5 to 6 | Merges to `main` with auto publishing locked (PRs 8 and 10 on Dec 5, and the Phase 2 to 5 PRs overnight) | none | 0 | Production still shows the deploy published before the lock (`a05f10d`). The balance went from 747 (Dec 5, 8:56 PM) to 735 (Dec 6, 10 AM) over all those builds, so a locked build isn't billed as a production deploy. Dec 5's 210 credits of production deploys were Unwrap's (Pim) |
+| Dec 5 | Spikes 3 and 5 on PR 9's Deploy Preview: about 15 function calls, one 70-second background function | none | under 1 | Functions compute for the whole team that day was 0.77 credits |
 
 ## Follow-ups
 
