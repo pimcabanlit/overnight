@@ -101,7 +101,9 @@ Filled in from the first gateway calls, seed runs and deploys.
 
 | Date | What | Models or agent | Credits | Notes |
 | --- | --- | --- | --- | --- |
-| Dec 5 | Spikes 2, 3 and 5 on PR 9's Deploy Preview: provisioning, about 20 database queries over 10 minutes, one 70-second background function | none | To read on the Usage page once it updates | The database page showed 0.0 GB-hours right after; to fill in on Dec 6 |
+| Dec 5 | Database compute for the day: provisioning, spike 2's queries on PR 9's preview, then the Phase 2 PRs' preview branches that evening | none | 15 | From the team's Usage page on Dec 6 (Credits, Dec 5). Spike 2 alone can't be separated. The database page showed 2.3 GB-hours in the 24 hours to Dec 6, 10 AM, across 15 branches |
+| Dec 5 to 6 | Merges to `main` with auto publishing locked (PRs 8 and 10 on Dec 5, and the Phase 2 to 5 PRs overnight) | none | 0 | Production still shows the deploy published before the lock (`a05f10d`). The balance went from 747 (Dec 5, 8:56 PM) to 735 (Dec 6, 10 AM) over all those builds, so a locked build isn't billed as a production deploy. Dec 5's 210 credits of production deploys were Unwrap's (Pim) |
+| Dec 5 | Spikes 3 and 5 on PR 9's Deploy Preview: about 15 function calls, one 70-second background function | none | under 1 | Functions compute for the whole team that day was 0.77 credits |
 
 ## Follow-ups
 
