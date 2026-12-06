@@ -50,6 +50,7 @@ this page's seed table is read by the self-check's eval set too. **v1.6 (Dec 6),
 `CAP_TRIES_PER_DAY`; the limits gained `TRY_DIFF_MAX_BYTES`, `TRY_FILES_MAX`, `TRY_TASK_MAX_CHARS`,
 `TRY_CLAIM_MAX_CHARS` and `TRY_MODEL_TIMEOUT_MS`; the validation rules gained a pasted diff; a try's rows in `summaries`
 and `audits` have `diff_hash` `try:<sha256 of the diff's hash and the task>`, so they never mix with a run's.
+**v1.7 (Dec 6), Phase 6, task 3:** no migration; the limits gained `MCP_BODY_MAX_BYTES`, the MCP endpoint's request.
 
 ## Conventions
 
@@ -408,6 +409,7 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
 | `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
 | `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
+| `MCP_BODY_MAX_BYTES` | 16 KB | One request to `POST /mcp` (`413` past it); a real one is a few hundred bytes |
 | `MORNING_RUNS_MAX` | 100 | Runs on one morning's page: the newest open runs, and those decided since the latest collection opened |
 | `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |
 | `LARGE_CHANGE` | More than 400 changed lines or more than 15 files | The `large-change` rule |

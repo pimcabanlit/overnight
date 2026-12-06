@@ -438,6 +438,13 @@ this order if time runs short.
    settings and Pim's go-ahead.
 3. **An MCP endpoint for agents.** Agents read their own review history and the team's rules before they
    start, a nod to agent experience. Done when: an MCP client lists the tools and reads a run's review.
+   **Built (Dec 6).** `POST /mcp`, one stateless function on the official MCP SDK's Web-standard Streamable
+   HTTP transport, with four read-only tools: `get_morning`, `get_run_review` (the claim with its verdicts
+   and lines, the flags, the summary, optionally the diff), `get_team_rules` (the scanner's rules in plain
+   words and each site's rules file) and `get_review_history` (per agent, the folders flagged most, the
+   reviewer's answers per rule). Public like the pages, so no secret; it calls no model and starts
+   nothing, so it spends nothing. Every answer says the agents' text in it is data, not instructions.
+   Tested with the SDK's own client against the seeded demo.
 4. **Sign in with Netlify.** OAuth for any team, the token encrypted server-side, read endpoints only
    until a click. Done when: a second Netlify account sees only its own runs.
 5. **The morning briefing (Pim's Dec 6 ask).** A short daily digest of the morning, like a newsletter:

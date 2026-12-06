@@ -23,6 +23,10 @@ const sections = [
     text: "A scheduled function collects each morning's Agent Runner runs through Netlify's API. It is the data source; nothing here starts a run by itself.",
   },
   {
+    title: "For agents: an MCP endpoint",
+    text: "Agents can read their reviews before they start: /mcp is an MCP server with four read-only tools (this morning's runs, one run's review, the team's rules, the review history). It reads what this site already shows, and spends nothing.",
+  },
+  {
     title: "What is fictional",
     text: "Pinecone & Parol, its people and products are made up. The runs are real agent runs on it, and some of their risks were planted on purpose. A send-back in the demo replays a recorded real session.",
   },
