@@ -25,72 +25,119 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 const oneLine = (s: string) => s.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
-const dayLabel = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** The time zone the email names the morning in when BRIEFING_TIME_ZONE isn't set: Pim's, the one reader. */
+export const DEFAULT_TIME_ZONE = "Asia/Manila";
+/** A time zone Intl knows, or the default. */
+export function timeZoneOf(value: string | undefined): string {
+  const tz = value?.trim();
+  if (!tz) return DEFAULT_TIME_ZONE;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
+/** The morning's date in the reader's time zone: from when its collection finished, else its UTC day. */
+export function morningLabel(b: Pick<Briefing, "day" | "at">, timeZone = DEFAULT_TIME_ZONE): string | null {
+  const opts = { weekday: "short", month: "short", day: "numeric", year: "numeric" } as const;
+  if (b.at) return new Date(b.at).toLocaleDateString("en-US", { ...opts, timeZone });
+  return b.day ? new Date(`${b.day}T12:00:00Z`).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" }) : null;
+}
 
 export function subjectOf(b: Briefing): string {
   const close = b.counts.look_closely;
   return `Overnight: ${b.total} run${b.total === 1 ? "" : "s"}, ${close} to look at closely`;
 }
 
-/** The briefing as an email, HTML and plain text, from Pim's mockup. `site` is the site's own URL. */
-export function renderEmail(b: Briefing, site: string): { subject: string; html: string; text: string } {
+// Paper (look-and-feel.md, Paper): the briefing on white, from Pim's mockup of Dec 6. Mail apps don't read CSS
+// custom properties, so the values are written here; test/email.test.mts holds them to src/tokens.ts.
+export const MAIL = {
+  paper: "#FFFFFF", wash: "#F5F6FB", tint: "#EEF0FB", line: "#E3E6EE", ink: "#11151C", body: "#3F4656", muted: "#5B6475",
+  accent: "#262B78", skim: "#2E51ED", look: "#E0532E", lookText: "#9A3412", lookFill: "#FDE8E1", one: "#C47F00", band: "#12181F", bandText: "#C9CED8",
+} as const;
+
+/** The briefing as an email, HTML and plain text, from Pim's mockup. `site` is the site's own URL; its pictures are served from there. */
+export function renderEmail(b: Briefing, site: string, opts: { timeZone?: string } = {}): { subject: string; html: string; text: string } {
   const base = site.replace(/\/+$/, "");
   const ws = b.workspace === "live" ? "?workspace=live" : "";
   const online = `${base}/briefing${ws}`;
   const open = `${base}/${b.workspace}`;
+  const img = (name: string) => escapeHtml(`${base}/email/${name}.png`);
   const runUrl = (id: string) => `${base}/${b.workspace}/runs/${encodeURIComponent(id)}`;
   const e = (s: string) => escapeHtml(oneLine(s));
   const close = b.counts.look_closely;
+  const label = morningLabel(b, timeZoneOf(opts.timeZone));
   const headline = `${b.total} run${b.total === 1 ? "" : "s"} came in overnight. ${close === 0 ? "None needs" : close === 1 ? "1 needs" : `${close} need`} a closer look.`;
   const tiers: [string, number, string, string][] = [
-    ["Look closely", b.counts.look_closely, "Needs your review", "#C2410C"],
-    ["One look", b.counts.one_look, "A quick check", "#A16207"],
-    ["Skim", b.counts.skim, "Likely safe to approve", "#2E51ED"],
+    ["Look closely", b.counts.look_closely, "Needs your review", MAIL.look],
+    ["One look", b.counts.one_look, "A quick check", MAIL.one],
+    ["Skim", b.counts.skim, "Likely safe to approve", MAIL.skim],
   ];
-  const font = "font-family:Helvetica,Arial,sans-serif;";
+  const head = "font-family:Sora,'Segoe UI',Helvetica,Arial,sans-serif;";
+  const font = "font-family:Mulish,'Segoe UI',Helvetica,Arial,sans-serif;";
+  const style = [
+    "@media (max-width:520px){",
+    ".tile{display:block!important;width:auto!important;padding:4px 0!important}",
+    ".art{display:none!important}",
+    ".h1{font-size:28px!important}",
+    ".tag{display:none!important}",
+    "}",
+  ].join("");
   const html = [
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${e(subjectOf(b))}</title></head>`,
-    `<body style="margin:0;padding:0;background:#F4F5F9;${font}color:#1F2430;">`,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F9;"><tr><td align="center" style="padding:24px 12px;">`,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:12px;">`,
-    `<tr><td style="background:#151A21;border-radius:12px 12px 0 0;padding:18px 24px;color:#FFFFFF;font-size:22px;font-weight:700;">Overnight <span style="float:right;font-size:13px;font-weight:400;color:#C9CED8;line-height:30px;">The daily review for your AI agents</span></td></tr>`,
-    `<tr><td style="padding:24px;">`,
-    `<p style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:#5B6475;">${b.day ? `${e(dayLabel(b.day)).toUpperCase()} · ` : ""}<span style="color:#2E51ED;font-weight:700;">MORNING BRIEFING</span></p>`,
-    `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;color:#11151C;">${e(headline)}</h1>`,
-    `<p style="margin:0 0 20px;font-size:15px;color:#4A5263;">What your AI agents changed overnight, and what to review first.</p>`,
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${e(subjectOf(b))}</title><style>${style}</style></head>`,
+    `<body style="margin:0;padding:0;background:${MAIL.paper};${font}color:${MAIL.ink};">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${MAIL.paper};"><tr><td align="center" style="padding:20px 12px;">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">`,
+    // The band: the mark and the name, and the line.
+    `<tr><td style="background:${MAIL.band};border-radius:12px;padding:16px 22px;">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>`,
+    `<td style="vertical-align:middle;"><img src="${img("mark")}" width="32" height="32" alt="" style="vertical-align:middle;border:0;"> <span style="${head}font-size:24px;font-weight:700;color:#FFFFFF;vertical-align:middle;">Overnight</span></td>`,
+    `<td class="tag" align="right" style="vertical-align:middle;font-size:14px;color:${MAIL.bandText};">The daily review for your AI agents</td>`,
+    `</tr></table></td></tr>`,
+    `<tr><td style="padding:24px 8px 0;">`,
+    `<p style="margin:0 0 10px;font-size:13px;letter-spacing:.06em;color:${MAIL.muted};">${label ? `${e(label).toUpperCase()} &nbsp;·&nbsp; ` : ""}<span style="color:${MAIL.accent};font-weight:800;">MORNING BRIEFING</span></p>`,
+    `<h1 class="h1" style="${head}margin:0 0 12px;font-size:36px;line-height:1.12;font-weight:700;color:${MAIL.ink};">${e(headline)}</h1>`,
+    `<p style="margin:0 0 22px;font-size:16px;line-height:1.5;color:${MAIL.body};">What your AI agents changed overnight, and what to review first this morning.</p>`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tiers
-      .map(([label, n, note, color]) => `<td style="padding:4px;"><div style="background:#F6F7FB;border-radius:10px;padding:12px;"><span style="font-size:28px;font-weight:700;color:${color};">${n}</span> <b>${label}</b><br><span style="font-size:13px;color:#5B6475;">${note}</span></div></td>`)
+      .map(([name, n, note, color]) => `<td class="tile" width="33%" style="padding:0 5px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${MAIL.wash};border-radius:12px;"><tr><td width="44" style="padding:14px 0 14px 16px;${head}font-size:40px;line-height:1;font-weight:700;color:${color};">${n}</td><td style="padding:14px 12px 14px 8px;"><span style="${head}font-size:16px;font-weight:700;color:${MAIL.ink};">${name}</span><br><span style="font-size:13px;color:${MAIL.muted};">${note}</span></td></tr></table></td>`)
       .join("")}</tr></table>`,
     b.top
       ? [
-          `<h2 style="margin:24px 0 8px;font-size:18px;">The top item to review</h2>`,
-          `<div style="border:1px solid #E3E6EE;border-radius:10px;padding:16px;">`,
-          `<p style="margin:0 0 6px;font-size:17px;font-weight:700;"><a href="${escapeHtml(runUrl(b.top.runId))}" style="color:#11151C;">${e(b.top.title)}</a></p>`,
-          b.top.said.length ? `<p style="margin:0 0 6px;font-size:14px;color:#4A5263;">The agent said: <s style="color:#C2410C;">${e(b.top.said.join(" "))}</s></p>` : "",
-          b.top.found ? `<p style="margin:0 0 8px;font-size:14px;color:#4A5263;">The audit found: ${e(b.top.found)}</p>` : "",
-          b.top.flags.map((f) => `<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;background:#FDE7E1;color:#9A3412;font-size:13px;">${e(f)}</span>`).join(""),
-          `</div>`,
+          `<h2 style="${head}margin:30px 0 12px;font-size:20px;font-weight:700;color:${MAIL.ink};">The top item to review</h2>`,
+          `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${MAIL.line};border-radius:12px;"><tr>`,
+          `<td class="art" width="168" style="padding:16px 0 16px 16px;vertical-align:top;"><img src="${img("top-item")}" width="168" height="112" alt="" style="display:block;border:0;border-radius:10px;"></td>`,
+          `<td style="padding:16px 18px;vertical-align:top;">`,
+          `<p style="${head}margin:0 0 8px;font-size:18px;line-height:1.3;font-weight:700;"><a href="${escapeHtml(runUrl(b.top.runId))}" style="color:${MAIL.ink};text-decoration:none;">${e(b.top.title)}</a></p>`,
+          b.top.said.length ? `<p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:${MAIL.body};">The agent said: <s style="color:${MAIL.lookText};">${e(b.top.said.join(" "))}</s></p>` : "",
+          b.top.found ? `<p style="margin:0 0 10px;font-size:14px;line-height:1.5;color:${MAIL.body};">The audit found: ${e(b.top.found)}</p>` : "",
+          b.top.flags.map((f) => `<span style="display:inline-block;margin:2px 6px 2px 0;padding:4px 12px;border-radius:999px;background:${MAIL.lookFill};color:${MAIL.lookText};font-size:13px;">${e(f)}</span>`).join(""),
+          `</td></tr></table>`,
         ].join("")
       : "",
     b.notable.length
-      ? `<h2 style="margin:24px 0 8px;font-size:18px;">Other notable changes</h2><ul style="margin:0;padding-left:20px;font-size:15px;">${b.notable
-          .map((n) => `<li style="margin:0 0 6px;"><a href="${escapeHtml(runUrl(n.runId))}" style="color:#11151C;font-weight:700;">${e(n.title)}</a>${n.flags.length ? `: ${e(n.flags.slice(0, 2).join(", "))}.` : ""}</li>`)
-          .join("")}</ul>`
+      ? `<h2 style="${head}margin:30px 0 10px;font-size:20px;font-weight:700;color:${MAIL.ink};">Other notable changes</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${b.notable
+          .map((n) => `<tr><td width="22" style="padding:7px 0;vertical-align:top;"><span style="display:inline-block;width:8px;height:8px;margin-top:7px;background:${MAIL.accent};border-radius:2px;"></span></td><td style="padding:5px 0;font-size:15px;line-height:1.5;color:${MAIL.body};"><a href="${escapeHtml(runUrl(n.runId))}" style="color:${MAIL.ink};font-weight:800;text-decoration:none;">${e(n.title)}</a>${n.flags.length ? ` – ${e(n.flags.slice(0, 2).join(", "))}.` : " – the audit questioned the claim."}</td></tr>`)
+          .join("")}</table>`
       : "",
     b.bigPicture
-      ? `<div style="margin:24px 0 0;background:#F1F2FB;border-radius:10px;padding:14px 16px;"><b style="font-size:16px;">The bigger picture</b><p style="margin:4px 0 0;font-size:15px;color:#4A5263;">${e(b.bigPicture.text)}</p></div>`
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;background:${MAIL.tint};border-radius:12px;"><tr><td width="44" style="padding:16px 0 16px 18px;vertical-align:top;"><img src="${img("chart")}" width="28" height="28" alt="" style="display:block;border:0;"></td><td style="padding:14px 18px 14px 10px;"><span style="${head}font-size:17px;font-weight:700;color:${MAIL.ink};">The bigger picture</span><p style="margin:4px 0 0;font-size:15px;line-height:1.5;color:${MAIL.body};">${e(b.bigPicture.text)}</p></td></tr></table>`
       : "",
-    `<p style="margin:24px 0 0;text-align:center;"><a href="${escapeHtml(open)}" style="display:inline-block;background:#2E51ED;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 28px;border-radius:10px;">Open Overnight</a></p>`,
+    `<p style="margin:28px 0 0;text-align:center;"><a href="${escapeHtml(open)}" style="display:inline-block;background:${MAIL.accent};color:#FFFFFF;text-decoration:none;${head}font-size:17px;font-weight:700;padding:14px 44px;border-radius:12px;">Open Overnight &rarr;</a></p>`,
     `</td></tr>`,
-    `<tr><td style="border-top:1px solid #E3E6EE;padding:14px 24px;font-size:13px;color:#5B6475;">Overnight · Sent to you alone, as set on the site. <a href="${escapeHtml(online)}" style="color:#2E51ED;">View online</a></td></tr>`,
+    `<tr><td style="padding:28px 8px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${MAIL.line};"><tr>`,
+    `<td style="padding:16px 12px 16px 0;vertical-align:middle;white-space:nowrap;"><img src="${img("mark")}" width="24" height="24" alt="" style="vertical-align:middle;border:0;"> <span style="${head}font-size:15px;font-weight:700;color:${MAIL.ink};vertical-align:middle;">Overnight</span></td>`,
+    `<td align="right" style="padding:16px 0;vertical-align:middle;font-size:13px;color:${MAIL.muted};">Sent to you alone, as set on the site. &nbsp;<a href="${escapeHtml(online)}" style="color:${MAIL.accent};">View online</a></td>`,
+    `</tr></table></td></tr>`,
     `</table></td></tr></table></body></html>`,
   ].join("");
   const text = [
-    `${b.day ? `${dayLabel(b.day)} · ` : ""}Morning briefing`,
+    `${label ? `${label} · ` : ""}Morning briefing`,
     "",
     headline,
     "",
-    tiers.map(([label, n]) => `${label}: ${n}`).join(" · "),
+    tiers.map(([name, n]) => `${name}: ${n}`).join(" · "),
     ...(b.top ? ["", "The top item to review", oneLine(b.top.title), ...(b.top.said.length ? [`The agent said: ${oneLine(b.top.said.join(" "))}`] : []), ...(b.top.found ? [`The audit found: ${oneLine(b.top.found)}`] : []), ...(b.top.flags.length ? [`Flags: ${b.top.flags.join(", ")}`] : []), runUrl(b.top.runId)] : []),
     ...(b.notable.length ? ["", "Other notable changes", ...b.notable.map((n) => `- ${oneLine(n.title)}${n.flags.length ? `: ${n.flags.slice(0, 2).join(", ")}` : ""}`)] : []),
     ...(b.bigPicture ? ["", "The bigger picture", oneLine(b.bigPicture.text)] : []),
@@ -135,7 +182,7 @@ export async function sendBriefingEmail(
   const day = (deps.now ?? new Date()).toISOString().slice(0, 10);
   const counter = `briefing-email:${workspace}`;
   if (!(await claim(db, counter, day))) return "already_sent";
-  const { subject, html, text } = renderEmail(b, site);
+  const { subject, html, text } = renderEmail(b, site, { timeZone: env.get("BRIEFING_TIME_ZONE") });
   try {
     const res = await deps.fetch(RESEND_URL, {
       method: "POST",

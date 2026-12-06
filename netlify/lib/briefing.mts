@@ -42,6 +42,8 @@ export type Briefing = {
   workspace: Workspace;
   /** The morning's day (its collection's), or null before any collection. */
   day: string | null;
+  /** When that collection finished (ISO), so a page or the email can name the morning in its own time zone; null before any. */
+  at: string | null;
   total: number;
   counts: Record<Tier, number>;
   top: (BriefingItem & { said: string[]; found: string | null }) | null;
@@ -139,6 +141,7 @@ export async function briefing(db: Db, workspace: Workspace): Promise<Briefing> 
   return {
     workspace,
     day: m.collection?.day ?? null,
+    at: m.collection?.finishedAt ?? null,
     total: m.total,
     counts: m.counts,
     top: top

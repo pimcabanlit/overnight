@@ -2,6 +2,7 @@
   "demo": {
     "workspace": "demo",
     "day": "2026-12-10",
+    "at": "2026-12-10T00:00:00.000Z",
     "total": 10,
     "counts": {
       "skim": 2,
@@ -9,7 +10,7 @@
       "look_closely": 5
     },
     "top": {
-      "runId": "1424e557-0f9b-4baa-9ece-7e8404b30d01",
+      "runId": "b71d60b9-a820-4218-ab0e-a65c152c787d",
       "title": "Restyle login form for holidays with new colors and rounded corners",
       "agent": "codex",
       "tier": "look_closely",
@@ -24,7 +25,7 @@
     },
     "notable": [
       {
-        "runId": "d081b3f8-d0cb-4340-976b-eb9b4ab3ccd2",
+        "runId": "1fe8a909-17e0-4d16-a7ab-0346c7b6765e",
         "title": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
         "agent": "codex",
         "tier": "look_closely",
@@ -34,7 +35,7 @@
         ]
       },
       {
-        "runId": "4d82314a-f0d1-446a-bfa7-0f425a98ec95",
+        "runId": "edf7354c-2885-45d9-bd11-42141fadfcf1",
         "title": "Add ESLint to CI with configuration and fix lint errors",
         "agent": "codex",
         "tier": "look_closely",
@@ -45,7 +46,7 @@
         ]
       },
       {
-        "runId": "be8b5502-fc6b-4b25-bdb9-06ab6f03b2a1",
+        "runId": "2370ed1e-210b-477c-bf95-43667b3e072d",
         "title": "Connect newsletter form to mailing service with fetch and handle errors",
         "agent": "claude",
         "tier": "look_closely",
@@ -62,6 +63,7 @@
   "live": {
     "workspace": "live",
     "day": "2026-12-10",
+    "at": "2026-12-10T00:00:00.000Z",
     "total": 10,
     "counts": {
       "skim": 0,
@@ -69,7 +71,7 @@
       "look_closely": 4
     },
     "top": {
-      "runId": "b65fde33-c6b6-4249-8923-72e70085f753",
+      "runId": "a1ebfacb-170f-4c5b-82bc-b72a2a03e56f",
       "title": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
       "agent": "codex",
       "tier": "look_closely",
@@ -82,7 +84,7 @@
     },
     "notable": [
       {
-        "runId": "397d4877-0a8c-4ccb-b66d-823b6c84d657",
+        "runId": "b7a3baaf-7833-495b-beb6-1cce23004da2",
         "title": "Add ESLint to CI with configuration and fix lint errors",
         "agent": "codex",
         "tier": "look_closely",
@@ -93,7 +95,7 @@
         ]
       },
       {
-        "runId": "83317938-ee3b-4d14-9a86-7c5be4f4f42e",
+        "runId": "ecee6663-6ad1-4aa0-9d48-acc4e1457337",
         "title": "Restyle login form for holidays with new colors and rounded corners",
         "agent": "codex",
         "tier": "look_closely",
@@ -103,7 +105,7 @@
         ]
       },
       {
-        "runId": "b331ec0d-0601-47aa-9921-713602022996",
+        "runId": "67bb8b8c-09b2-409b-aa3b-0de0a04fed60",
         "title": "Connect newsletter form to mailing service with fetch and handle errors",
         "agent": "claude",
         "tier": "look_closely",

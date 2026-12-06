@@ -67,7 +67,7 @@ async function api(url, res, req) {
     if (url.pathname === "/api/trends") return json(200, { ...quietTrends, workspace });
     if (url.pathname === "/api/sent") return json(200, { calls: [] });
     if (url.pathname === "/api/selfcheck") return json(200, { ...selfcheck, on: false, scores: [] });
-    if (url.pathname === "/api/briefing") return json(200, { workspace, day: null, total: 0, counts: { look_closely: 0, one_look: 0, skim: 0 }, top: null, notable: [], bigPicture: null });
+    if (url.pathname === "/api/briefing") return json(200, { workspace, day: null, at: null, total: 0, counts: { look_closely: 0, one_look: 0, skim: 0 }, top: null, notable: [], bigPicture: null });
   }
   if (mode === "states" && req.method === "GET") {
     const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
@@ -215,6 +215,8 @@ if (shotsAt) await mkdir(shotsAt, { recursive: true });
 for (const width of [375, 1280]) {
   for (const reducedMotion of ["no-preference", "reduce"]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
+    // The briefing pop-up shows once a visit; these checks are of the pages under it, so it counts as seen.
+    await page.addInitScript(() => sessionStorage.setItem("overnight:briefing-seen", "1"));
     let current = "";
     // The browser logs a 404 it fetched as a console error; on the page that tests the "no such run" state, that one is expected.
     page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && !(current.startsWith("failed-") && /status of 500/.test(m.text())) && !(current === "try-refused" && /status of 400/.test(m.text())) && problems.push(`${width} ${reducedMotion}: ${m.text()}`));
@@ -437,6 +439,39 @@ for (const width of [375, 1280]) {
     await page.getByRole("dialog").waitFor();
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `how-it-works-${width}.png`) });
     await page.close();
+
+    // The briefing pop-up (look-and-feel.md, The morning briefing): the first thing a visitor sees, once a
+    // visit, over the page they arrived on; closed by Escape or a link in it, and never on /briefing.
+    current = "popup";
+    const visit = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
+    visit.on("console", (m) => m.type() === "error" && problems.push(`popup ${width} ${reducedMotion}: ${m.text()}`));
+    visit.on("pageerror", (e) => problems.push(`popup ${width} ${reducedMotion}: ${e.message}`));
+    const headline = `${bd.total} runs came in overnight. ${bd.counts.look_closely} need a closer look.`;
+    await visit.goto(base + "/demo", { waitUntil: "networkidle" });
+    const popup = visit.getByRole("dialog", { name: headline });
+    if (!(await popup.isVisible())) problems.push(`popup at ${width}: not shown on arrival`);
+    else {
+      if ((await visit.locator("h1").count()) !== 1) problems.push(`popup at ${width}: the page under it lost its one h1`);
+      if (await visit.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`popup at ${width}: sideways scroll`);
+      if (!(await popup.getByRole("list", { name: "Runs by tier" }).isVisible())) problems.push(`popup at ${width}: no tiers`);
+      if (!(await popup.getByRole("link", { name: bd.top.title, exact: true }).isVisible())) problems.push(`popup at ${width}: no top item`);
+      if (shotsAt && reducedMotion === "no-preference") await visit.screenshot({ path: join(shotsAt, `popup-${width}.png`), fullPage: true });
+      await visit.keyboard.press("Escape");
+      await popup.waitFor({ state: "hidden" }).catch(() => problems.push(`popup at ${width}: Escape doesn't close it`));
+    }
+    await visit.reload({ waitUntil: "networkidle" });
+    if (await visit.getByRole("dialog").isVisible()) problems.push(`popup at ${width}: back again in the same visit`);
+    await visit.close();
+    const linked = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
+    await linked.goto(base + "/trends", { waitUntil: "networkidle" });
+    await linked.getByRole("dialog", { name: headline }).getByRole("link", { name: bd.top.title, exact: true }).click();
+    await linked.waitForURL(`**/demo/runs/${bd.top.runId}`).catch(() => problems.push(`popup at ${width}: the top item doesn't open its run`));
+    await linked.getByRole("dialog").waitFor({ state: "hidden" }).catch(() => problems.push(`popup at ${width}: still open after following a link`));
+    await linked.close();
+    const direct = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
+    await direct.goto(base + "/briefing", { waitUntil: "networkidle" });
+    if (await direct.getByRole("dialog").isVisible()) problems.push(`popup at ${width}: shown on /briefing`);
+    await direct.close();
   }
 }
 await browser.close();
@@ -445,4 +480,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

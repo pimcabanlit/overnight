@@ -497,7 +497,10 @@ this order if time runs short.
    fake Resend:** after a good live collection, one message to `BRIEFING_EMAIL_TO` with an idempotency key,
    at most once a day, none when `BRIEFING_EMAIL_ON` is off or a setting is missing; every value escaped.
    Turning it on needs Pim's Resend account, a verified sender and the secret key, set with Pim's go-ahead
-   (`docs/netlify-setup.md`, follow-ups). Measured Dec 6 with Pim's go-ahead (spike PR 35, never merged; Spike
+   (`docs/netlify-setup.md`, follow-ups). **Restyled on white (Dec 6, Pim's mockup):** the page, the email and
+   a new pop-up on arrival share one sheet in the paper colours (look-and-feel.md, Paper), and the date names
+   the morning in the reader's time zone (the email's in `BRIEFING_TIME_ZONE`, Manila by default) instead of
+   UTC's. Measured Dec 6 with Pim's go-ahead (spike PR 35, never merged; Spike
    log, bigger picture call): about 0.03 credits a morning on `gpt-6-luna`, both answers good; on
    `gemini-3.8-flash` 0.29 to 0.33 an attempt, and its thinking filled the 400-token cap so one of two calls
    fell back to the rules.

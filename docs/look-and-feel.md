@@ -96,6 +96,35 @@ their `-text` shades pass 4.5:1 on every surface, the brightest ground included 
 it is 6.0:1, but as text on the ground it is 3.0:1. Text set straight on the brightening ground uses
 `--ink`, `--body` or `--muted`.
 
+## Paper (the briefing on white)
+
+The morning briefing is the one surface on white, from Pim's mockup of Dec 6: the same sheet in the pop-up a
+visitor sees on arrival, on `/briefing`, and in the email. It keeps the palette: the mark on a `--ground` band,
+the tiers in their colours, and indigo (`--dawn`) for the kicker, the bullets and the button. Tokens are in
+`src/tokens.ts` (`paper`), and the email writes the same values (`netlify/lib/email.mts`, `MAIL`, held to them
+by a test).
+
+| Token | Hex | Meaning |
+| --- | --- | --- |
+| `--paper` | `#FFFFFF` | The sheet, and the email's page |
+| `--paper-wash` | `#F5F6FB` | The tier tiles |
+| `--paper-tint` | `#EEF0FB` | "The bigger picture" |
+| `--paper-line` | `#E3E6EE` | Borders and the footer's rule |
+| `--paper-ink` | `#11151C` | Headings and run titles (18.3:1 on white) |
+| `--paper-body` | `#3F4656` | Body text (9.5:1) |
+| `--paper-muted` | `#5B6475` | The kicker, notes, the footer (6.0:1) |
+| `--paper-accent` | `#262B78` | The same indigo as `--dawn`: "Morning briefing", the bullets, the button (white on it 12.4:1) |
+| `--paper-skim` | `#2E51ED` | The skim number, and the focus ring on white (6.0:1) |
+| `--paper-look` | `#E0532E` | The look-closely number only: large text (3.9:1, 42px bold) |
+| `--paper-look-text` | `#9A3412` | The struck claim and the flag chips' text (6.2:1 on its fill) |
+| `--paper-look-fill` | `#FDE8E1` | The flag chips |
+| `--paper-one` | `#C47F00` | The one-look number only: large text (3.3:1, 42px bold) |
+
+The pictures are the mark, "the top item" (a stack of code windows on an indigo glow, decorative) and a small
+bar chart for "the bigger picture", as SVG in `public/email/` for the pages and as PNG at twice their size for
+the email, which most mail apps show where they don't show SVG (`node scripts/email-art.mjs`). All three have
+empty alt text: they decorate, and the words beside them say everything.
+
 ## Type
 
 | Role | Font | Use |
@@ -271,16 +300,29 @@ versions, rules version and eval set. Then run by run: what was written down, wh
 in words ("Caught", "Missed", "Clean, no alarm", "False alarm", "Not scored"), with each miss in plain words.
 Earlier scores in a list. With no score, the exam itself, and a line saying whether the self-check is on.
 
-### The morning briefing (`/briefing`)
+### The morning briefing (`/briefing`, the pop-up and the email)
 
-Built (Phase 6, task 5), from Pim's mockup in the app's own colours. The kicker with the day, then the headline
-"10 runs came in overnight. 4 need a closer look." and one line, with a link to the other workspace's briefing.
-Three tier tiles (the number large in its tier's text colour, the tier and what it means). "The top item to
-review": the run's title linking to it, "The agent said:" with the unsupported sentence struck in coral, "The
-audit found:" with the mismatch, and its flags as coral chips. "Other notable changes": up to three runs, each
-title linking to it with its main flags. "The bigger picture" on `--raised`, with a line saying whether the
-writer wrote it or the rules' flags were counted. Then "Open Overnight". A quiet night says so. The morning
-page's summary panel links to it ("This morning's briefing").
+Built (Phase 6, task 5), restyled on white on Dec 6 from Pim's mockup (Paper, above). One sheet: the dark band
+with the mark, "Overnight" and "The daily review for your AI agents" (hidden at 375px); the kicker with the
+morning's date in the reader's own time zone and "Morning briefing" in indigo; the headline "10 runs came in
+overnight. 6 need a closer look." and one line. Three tier tiles on `--paper-wash`, the number large in its tier's
+colour beside the tier and what it means. "The top item to review": a bordered card with the picture (hidden at
+375px) beside the run's title linking to it, "The agent said:" with the unsupported sentence struck, "The audit
+found:" with the mismatch, and its flags as coral chips. "Other notable changes": up to three runs with square
+indigo bullets, each title linking to it with its main flags. "The bigger picture" on `--paper-tint` with the
+chart, and a line saying whether the writer wrote it or the rules' flags were counted. Then "Open Overnight →",
+indigo. A quiet night says so.
+
+- **The pop-up.** The first thing a visitor sees: the sheet in a dialog over whatever page they arrive on, once
+  a visit (the tab's session), never on `/briefing` and never on a quiet morning, with the workspace of the page
+  they arrived on. It closes with its × button (top right of the band), Escape, a click outside, or any link in
+  it, and doesn't come back that visit. Focus moves into it and back to the page when it closes; the headline is
+  an h2, so the page under it keeps its one h1. Edge to edge at 375px.
+- **`/briefing`.** The same sheet with the headline as the page's h1, and a link to the other workspace's
+  briefing under it. The morning page's summary panel links to it ("This morning's briefing").
+- **The email.** The same layout in tables with inline styles, on white, with the PNG pictures from the site's
+  own origin; at 520px and narrower the tiles stack and the picture and the band's line are hidden. Its date is
+  the morning in `BRIEFING_TIME_ZONE` (Manila when unset).
 
 ### Try your own diff (`/try`)
 

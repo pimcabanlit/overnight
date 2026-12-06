@@ -377,6 +377,7 @@ never put in `netlify.toml`, the repo or a `VITE_` variable. A change takes effe
 | `RESEND_API_KEY` | Yes | None | Resend's API key, scoped to sending, read only by `netlify/lib/email.mts` and sent only to `api.resend.com` |
 | `BRIEFING_EMAIL_TO` | No | None | The one address the briefing goes to (Pim's). Exactly one plain address; anything else sends nothing. No visitor's address is ever collected |
 | `BRIEFING_EMAIL_FROM` | No | None | The sender, an address on a domain verified in Resend, optionally with a name (`Overnight <briefing@…>`) |
+| `BRIEFING_TIME_ZONE` | No | `Asia/Manila` | The time zone the email names the morning's date in (an IANA name; an unknown one falls back to Manila). The pages use the visitor's own |
 | `SELFCHECK_CREDITS_MAX` | No | `5` | The most one self-check spends: it starts no further run once its calls pass this; `0` stops it. The daily budget still applies |
 
 Never set: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or their `*_BASE_URL` (each turns the
