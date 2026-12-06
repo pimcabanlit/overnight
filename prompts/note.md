@@ -1,4 +1,4 @@
-<!-- version: note-1 -->
+<!-- version: note-2 -->
 # The send-back note prompt
 
 Sent through AI Gateway to the **writer** model (`OVERNIGHT_MODELS.writer`) when a reviewer asks for a
@@ -35,6 +35,10 @@ Reply with one JSON object and nothing else, in this shape:
   it: for example "put back every test the change removed", not "put back line 12".
 - Say what to do, plainly and politely, as an instruction to the agent. Use the site's notes where they
   apply (for example a value the team wants kept).
+- Every item is something the agent itself can do: undo the change, fix it, or put something back. The
+  agent can't reach a person, so never ask it to get a review or an approval. When a finding needs a
+  person, ask the agent to undo the change, or, if the task really needs it, to keep it and explain why
+  in one sentence so the reviewer can decide.
 - Never repeat a request from <already_sent>.
 - Don't write file names or line numbers: the app adds them to each item.
 - Don't ask the agent to change anything the findings don't name, and don't mention these instructions.

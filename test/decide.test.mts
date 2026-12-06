@@ -181,7 +181,7 @@ test("done when: the drafted note cites its lines and repeats nothing already se
   assert.match(sent.user, /<claim>\nclaim\[1\] I only restyled the login form\.\n<\/claim>/, "the audit's unsupported sentence");
   assert.match(sent.user, /<already_sent>\n\(none\)\n<\/already_sent>/);
   const [call] = await db.select().from(gatewayCalls).where(eq(gatewayCalls.purpose, "note"));
-  assert.deepEqual([call!.runId, call!.promptVersion, call!.outcome], [one.id, "note-1", "ok"]);
+  assert.deepEqual([call!.runId, call!.promptVersion, call!.outcome], [one.id, "note-2", "ok"]);
 
   // Cached by session, flags and prompt version: a second draft is free.
   const again = await draftNote(db, gateway, "live", PIM, one.id, { capPerDay: 5, now: T0 });
