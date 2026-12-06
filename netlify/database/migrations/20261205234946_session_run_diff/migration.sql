@@ -1,0 +1,2 @@
+ALTER TABLE "sessions" ADD COLUMN "run_diff_id" uuid;--> statement-breakpoint
+ALTER TABLE "sessions" ADD CONSTRAINT "sessions_run_diff_id_diffs_id_fkey" FOREIGN KEY ("run_diff_id") REFERENCES "diffs"("id");

@@ -295,7 +295,16 @@ clean audit of part of a diff never makes the run skim. The morning ranks runs b
   `refused` send-back with its code, shown in plain words. Only a `started` one counts as a round.
 - **Convergence.** A send-back's session is reviewed on its own diff. Its flags clear only when three
   checks pass: every flag it was sent for is gone from the code, no new flag is raised, and no file
-  outside those flags' files changed. Otherwise the card stays open with what failed. After the third
+  outside those flags' files changed. Built (Phase 4, task 4; `netlify/lib/converge.mts`) as the
+  scanner's rules over stored diffs, no AI: the collector keeps the run's whole diff after each
+  send-back's session (`sessions.run_diff_id`). **Fixed**: no (rule, file) pair it was sent for is raised
+  by that whole diff (which must be fully read). **No new flags**: that whole diff raises no pair the run
+  hadn't raised before. **Nothing else**: the session's own diff touches only the files of the flags it
+  was sent for (a `large-change` flag allows any). In the live workspace the collector checks each
+  `started` send-back when its session arrives (state `checked`, the result in `send_backs.checks`) and,
+  on a pass, clears the flags it was sent for and the session's own flags on the same pairs
+  (`flags.cleared_by`). In the demo the replay is checked on the recording against the visitor's flags,
+  and a pass clears them for that visitor only. Otherwise the card stays open with what failed. After the third
   send-back on one run, "Send back" is replaced by "Three rounds: step back and rethink the approach."
 
 ## Workspaces and visitors

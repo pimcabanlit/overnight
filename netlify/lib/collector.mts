@@ -6,6 +6,7 @@ import { AgentRunnersError, type AgentRunners, type ApiRun, type ApiSession } fr
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
 import { reviewWorkspace } from "./review.mts";
+import { checkArrived } from "./converge.mts";
 import { prepareDiff, redactSecrets, sanitize } from "./diff.mts";
 import { CLAIM_MAX_CHARS, PROMPT_MAX_CHARS, TITLE_MAX_CHARS } from "./limits.mts";
 import { RULES_VERSION, scan } from "./scanner/index.mts";
@@ -170,31 +171,40 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
   // The diff each new session is reviewed on. A run seen for the first time: the run's whole diff, on
   // its latest session. A session added later (a send-back): its own result_diff (spike 1 confirms), or
   // the run's whole diff when the API gives none, so a session is never reviewed on less than it changed.
-  const planned: { session: ApiSession; diff: Awaited<ReturnType<AgentRunners["getDiff"]>> | "none" }[] = [];
+  // The last new session also keeps the run's whole diff after it, which a send-back's checks read.
+  type Got = Awaited<ReturnType<AgentRunners["getDiff"]>>;
+  const planned: { session: ApiSession; diff: Got | "none"; whole: Got | "none" }[] = [];
   let runDiff: Awaited<ReturnType<AgentRunners["getDiff"]>> | undefined;
   const wholeRun = async () => (runDiff === undefined ? (runDiff = await api.getDiff(run.id)) : runDiff);
   for (const [i, s] of fresh.entries()) {
-    if (firstTime) planned.push({ session: s, diff: i === fresh.length - 1 ? await wholeRun() : "none" });
+    const last = i === fresh.length - 1;
+    const whole = last ? await wholeRun() : "none";
+    if (firstTime) planned.push({ session: s, diff: whole, whole });
     else if (typeof s.result_diff === "string" && s.result_diff) {
-      planned.push({ session: s, diff: { text: s.result_diff, bytesReceived: Buffer.byteLength(s.result_diff), complete: true } });
-    } else planned.push({ session: s, diff: await wholeRun() });
+      planned.push({ session: s, diff: { text: s.result_diff, bytesReceived: Buffer.byteLength(s.result_diff), complete: true }, whole });
+    } else planned.push({ session: s, diff: await wholeRun(), whole });
   }
 
   await db.transaction(async (tx) => {
     let latest: string | null = null;
-    for (const { session: s, diff } of planned) {
+    const store = async (got: Got) => {
+      const prepared = prepareDiff(got?.text ?? "", { bytesReceived: got?.bytesReceived ?? 0, complete: got?.complete ?? true, excludedPaths: rulesInput.excludedPaths });
+      await tx
+        .insert(diffs)
+        .values({ hash: prepared.hash, text: prepared.text, bytesReceived: prepared.bytesReceived, files: prepared.files, fullyRead: prepared.fullyRead })
+        .onConflictDoNothing({ target: diffs.hash });
+      const [d] = await tx.select({ id: diffs.id }).from(diffs).where(eq(diffs.hash, prepared.hash));
+      return { id: d!.id, prepared };
+    };
+    for (const { session: s, diff, whole } of planned) {
       let diffId: string | null = null;
       let scanned: ReturnType<typeof scan> = [];
       if (diff !== "none") {
-        const prepared = prepareDiff(diff?.text ?? "", { bytesReceived: diff?.bytesReceived ?? 0, complete: diff?.complete ?? true, excludedPaths: rulesInput.excludedPaths });
-        await tx
-          .insert(diffs)
-          .values({ hash: prepared.hash, text: prepared.text, bytesReceived: prepared.bytesReceived, files: prepared.files, fullyRead: prepared.fullyRead })
-          .onConflictDoNothing({ target: diffs.hash });
-        const [d] = await tx.select({ id: diffs.id }).from(diffs).where(eq(diffs.hash, prepared.hash));
-        diffId = d!.id;
-        scanned = scan(prepared.parsed, rulesInput);
+        const stored = await store(diff);
+        diffId = stored.id;
+        scanned = scan(stored.prepared.parsed, rulesInput);
       }
+      const runDiffId = whole === "none" ? null : whole === diff ? diffId : (await store(whole)).id;
       n++;
       const credits = s.usage?.total_credits_cost;
       const [row] = await tx
@@ -211,6 +221,7 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
           credits: typeof credits === "number" && Number.isFinite(credits) ? credits.toFixed(4) : null,
           deployUrl: cleanUrl(s.deploy_url),
           diffId,
+          runDiffId,
           rulesVersion: diff !== "none" ? RULES_VERSION : null,
           isSendBack: n > 1,
           recorded,
@@ -222,9 +233,6 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
       }
       counts.sessionsNew++;
     }
-    // A send-back's session has arrived: it is no longer waiting to be collected.
-    const freshIds = fresh.map((s) => s.id);
-    await tx.update(sendBacks).set({ state: "done" }).where(and(eq(sendBacks.runId, runId), eq(sendBacks.state, "started"), inArray(sendBacks.netlifySessionId, freshIds)));
     if (!latest || recorded) return;
     await tx.update(runs).set({ latestSessionId: latest }).where(eq(runs.id, runId));
     if (existing?.status === "approved") {
@@ -232,4 +240,6 @@ async function collectRun(db: Db, api: AgentRunners, workspaceId: string, site: 
       await tx.insert(decisions).values({ workspaceId, runId, sessionId: latest, actorKind: "system", actorId: "collector", action: "reopen", detail: { approvedSession: existing.latestSessionId } });
     }
   });
+  // A send-back's session has arrived: its three checks, and its flags cleared when they pass (Phase 4, task 4).
+  if (!recorded) await checkArrived(db, runId, fresh.map((s) => s.id));
 }

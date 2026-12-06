@@ -4,6 +4,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { standing } from "../../netlify/lib/standing.mts";
 import { act, draftNote, type Card, type Decision as DecisionRow, type Mine, type Note, type SendBackDone } from "../lib/api.ts";
+import { Cross, Tick } from "./review.tsx";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
 const h2 = { fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0, color: tokens.ink } as const;
@@ -35,12 +36,16 @@ export function Decision({
   const [notice, setNotice] = useState<string | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [text, setText] = useState("");
-  const [sent, setSent] = useState<SendBackDone | null>(null);
+  const [justSent, setSent] = useState<SendBackDone | null>(null);
+  // The latest send-back this person made on the run, shown again when they come back to it.
+  const earlier = (mine?.sendBacks ?? []).filter((s) => s.state !== "refused").at(-1);
+  const sent: SendBackDone | null = justSent ?? (earlier ? { id: earlier.id, round: earlier.round, state: earlier.state === "replayed" ? "replayed" : "started", flagIds: earlier.flagIds, played: null, checks: earlier.checks } : null);
+  const followUpDone = !!sent?.checks;
   const canAct = !!mine?.canAct;
   const decisions = [...local, ...(mine?.decisions ?? [])];
   const stand = standing(decisions, card.id, card.latestSessionId);
   const reviewed = card.kind === "reviewed" && card.state === "done" && !!card.tier;
-  const rounds = workspace === "live" ? card.sendBacks : (mine?.sendBacks ?? []).filter((s) => s.state === "replayed").length + (sent ? 1 : 0);
+  const rounds = workspace === "live" ? card.sendBacks : (mine?.sendBacks ?? []).filter((s) => s.state === "replayed").length + (justSent ? 1 : 0);
   const roundsUsed = rounds >= ROUNDS;
 
   const decide = async (action: "approve" | "archive") => {
@@ -124,7 +129,7 @@ export function Decision({
           <Typography id="send-back" component="h3" sx={{ ...h2, fontSize: 17 }}>Send back</Typography>
           <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", m: 0, p: 0, listStyle: "none", fontSize: 13, color: tokens.muted }}>
             {["Draft the note", "Review the follow-up", "Decide"].map((s, i) => {
-              const step = sent ? 1 : 0;
+              const step = sent ? (followUpDone && unanswered === 0 ? 2 : 1) : 0;
               return (
                 <Box component="li" key={s} aria-current={i === step ? "step" : undefined} sx={{ color: i === step ? tokens.ink : i < step ? tokens.skim : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
                   {i + 1}. {s}
@@ -133,10 +138,9 @@ export function Decision({
             })}
           </Box>
 
-          {roundsUsed && !sent ? (
+          {sent && !note && <FollowUp sent={sent} workspace={workspace} />}
+          {roundsUsed && !note ? (
             <Typography sx={{ color: tokens["one-text"] }}>Three rounds: step back and rethink the approach.</Typography>
-          ) : sent ? (
-            <FollowUp sent={sent} workspace={workspace} />
           ) : note ? (
             <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <Box component="label" htmlFor="note" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink }}>The note to the agent</Box>
@@ -175,9 +179,9 @@ export function Decision({
                     : `Round ${rounds + 1} of ${ROUNDS}. ${mine?.sendBacksLeft ?? 0} ${mine?.sendBacksLeft === 1 ? "send-back" : "send-backs"} left today. This starts a real session, which bills credits.`}
               </Typography>
             </Box>
-          ) : (
+          ) : sent && !sent.checks ? null : sent?.checks?.passed && unanswered === 0 ? null : (
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
-              <Button variant="outlined" disabled={busy} onClick={draft}>Send back with a note</Button>
+              <Button variant="outlined" disabled={busy} onClick={draft}>{sent ? "Send back again" : "Send back with a note"}</Button>
               <Typography variant="body2">Drafts a note naming each open flag and its lines. Nothing is sent until you press Send back.</Typography>
             </Box>
           )}
@@ -188,6 +192,14 @@ export function Decision({
 }
 
 function FollowUp({ sent, workspace }: { sent: SendBackDone; workspace: "demo" | "live" }) {
+  if (sent.state === "started" && sent.checks) {
+    return (
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <Typography sx={{ fontWeight: 600 }}>Round {sent.round} of {ROUNDS}: the follow-up session, reviewed on its own diff.</Typography>
+        <Checks checks={sent.checks} />
+      </Box>
+    );
+  }
   if (sent.state === "started") {
     return (
       <Box sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -206,9 +218,37 @@ function FollowUp({ sent, workspace }: { sent: SendBackDone; workspace: "demo" |
           {p.claim && <Typography variant="body2">The agent says: <Box component="span" sx={{ fontFamily: fonts.mono, color: tokens.body }}>{p.claim}</Box></Typography>}
         </>
       )}
-      <Typography variant="body2">
-        {workspace === "demo" ? "A real session from the seeding, played back for you; nothing was started or billed. " : ""}
-        Its three checks (fixed, no new flags, nothing else) arrive with the next update.
+      {workspace === "demo" && <Typography variant="body2">A real session from the seeding, played back for you; nothing was started or billed.</Typography>}
+      <Checks checks={sent.checks} />
+    </Box>
+  );
+}
+
+/** The three checks, each with a tick or a cross and what failed; then what they cleared. */
+function Checks({ checks }: { checks: SendBackDone["checks"] }) {
+  if (!checks) return <Typography variant="body2">Its own diff couldn't be checked: the run's diff after it wasn't read.</Typography>;
+  const rows = [
+    ["Fixed", "every flag it was sent for is gone", checks.fixed],
+    ["No new flags", "the rules raise nothing new", checks.noNewFlags],
+    ["Nothing else", "only the flagged files changed", checks.nothingElse],
+  ] as const;
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+      <Box component="ul" aria-label="The three checks" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "6px" }}>
+        {rows.map(([name, hint, part]) => (
+          <Box component="li" key={name} sx={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+            <Box sx={{ flex: "none", display: "inline-flex", width: 24, height: 24, borderRadius: "50%", alignItems: "center", justifyContent: "center", background: part.ok ? tierTints.skimFill : tierTints.lookFill }}>
+              {part.ok ? <Tick color={tokens.skim} /> : <Cross color={tokens.look} />}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Box component="b" sx={{ fontSize: 14, color: part.ok ? tokens.skim : tokens["look-text"] }}>{name}</Box>
+              <Typography variant="body2" component="span">: {part.ok ? hint : <Box component="span" sx={{ fontFamily: fonts.mono, overflowWrap: "anywhere" }}>{part.failed.join(", ")}</Box>}</Typography>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Typography sx={{ color: checks.passed ? tokens.skim : tokens["look-text"], fontSize: 15 }}>
+        {checks.passed ? "All three pass: the flags it was sent for are cleared." : "A check failed, so nothing was cleared and the card stays open."}
       </Typography>
     </Box>
   );

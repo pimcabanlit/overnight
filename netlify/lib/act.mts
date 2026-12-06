@@ -15,6 +15,7 @@ import { isReviewer, newVisitor, REVIEWER_ID, visitorOf, type Actor } from "./ac
 import type { AgentRunners } from "./agent-runners.mts";
 import { decide, myDecisions } from "./decide.mts";
 import { mySendBacks } from "./note.mts";
+import type { Checks } from "./converge.mts";
 import { PASSPHRASE_MAX_CHARS, signIn, signOut } from "./reviewer.mts";
 import { cleanNote, SENDBACK_MESSAGES, sendBack, slotsLeft } from "./sendback.mts";
 import { WORKSPACES, type Workspace } from "./sent.mts";
@@ -78,7 +79,10 @@ async function reachedFlags(db: Db, workspace: Workspace, runId: string) {
 export async function openFlags(db: Db, workspace: Workspace, actor: Actor, runId: string): Promise<string[] | null> {
   const reached = await reachedFlags(db, workspace, runId);
   if (!reached) return null;
-  const notCleared = reached.filter((f) => f.clearedBy === null).map((f) => f.id);
+  // A demo visitor's replayed send-back whose checks passed clears its flags for them alone.
+  const mine = await mySendBacks(db, workspace, actor, runId);
+  const clearedForMe = new Set(mine.filter((s) => (s.checks as Checks | null)?.passed).flatMap((s) => s.flagIds));
+  const notCleared = reached.filter((f) => f.clearedBy === null && !clearedForMe.has(f.id)).map((f) => f.id);
   if (notCleared.length === 0) return [];
   const answered = await db
     .select({ flagId: answers.flagId })
@@ -257,7 +261,7 @@ export async function handleAct(req: Request, deps: ActDeps): Promise<Response> 
   return json(200, { sendBack: result.sendBack }, setCookie);
 }
 
-export type MySendBack = { id: string; round: number; state: string; refusalCode: string | null; note: string; flagIds: string[]; createdAt: string };
+export type MySendBack = { id: string; round: number; state: string; refusalCode: string | null; note: string; flagIds: string[]; checks: Checks | null; createdAt: string };
 
 /** The acting person's own rows on one run (or, with no run, their decisions in the workspace). */
 async function mine(d: Db, workspace: Workspace, actor: Actor, runId: string | null) {
@@ -269,7 +273,7 @@ async function mine(d: Db, workspace: Workspace, actor: Actor, runId: string | n
     answers: await myAnswers(d, workspace, actor, runId),
     open,
     decisions: await myDecisions(d, workspace, actor, [runId]),
-    sendBacks: sent.map((s): MySendBack => ({ id: s.id, round: s.round, state: s.state, refusalCode: s.refusalCode, note: s.note, flagIds: s.flagIds, createdAt: s.createdAt.toISOString() })),
+    sendBacks: sent.map((s): MySendBack => ({ id: s.id, round: s.round, state: s.state, refusalCode: s.refusalCode, note: s.note, flagIds: s.flagIds, checks: (s.checks as Checks | null) ?? null, createdAt: s.createdAt.toISOString() })),
   };
 }
 
