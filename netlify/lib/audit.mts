@@ -1,8 +1,9 @@
 // The audit (build plan, Phase 3, task 2; docs/architecture.md, The AI Gateway calls): the auditor
 // model, from a different provider than the writer, checks the agent's own claim and the writer's
-// summary against the diff, sentence by sentence. Every verdict, mismatch and "needs a person" points at
-// lines that exist in the diff, or the answer is malformed: retried once, then stored as `unavailable`
-// and shown as "audit unavailable", never as clean. Cached by diff hash, claim hash, summary, auditor
+// summary against the diff, sentence by sentence: supported, unsupported, or unchecked (no diff can show
+// it either way). Every supported or unsupported verdict, mismatch and "needs a person" points at lines
+// that exist in the diff, or the answer is malformed: retried once, then stored as `unavailable` and
+// shown as "audit unavailable", never as clean. Cached by diff hash, claim hash, summary, auditor
 // model and prompt version. Nothing the audit says changes a flag.
 import { createHash } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
@@ -16,7 +17,7 @@ import { audits, type DiffFile, type LineRef } from "./schema.mts";
 import type { SummaryRow } from "./summarize.mts";
 
 export type Source = "claim" | "summary";
-export type Verdict = "supported" | "unsupported";
+export type Verdict = "supported" | "unsupported" | "unchecked";
 export type Mark = { source: Source; sentence: string; verdict: Verdict; lines: LineRef[] };
 export type Finding = { text: string; lines: LineRef[] };
 export type Audit = { marks: Mark[]; mismatch: Finding | null; needsPerson: { reason: string; lines: LineRef[] } | null };
@@ -90,11 +91,13 @@ export function parseAudit(answer: string, asked: { claim: string[]; summary: st
     const { source, n, verdict, lines } = (m ?? {}) as Record<string, unknown>;
     if (source !== "claim" && source !== "summary") return null;
     if (!Number.isInteger(n) || (n as number) < 1 || (n as number) > asked[source].length) return null;
-    if (verdict !== "supported" && verdict !== "unsupported") return null;
+    if (verdict !== "supported" && verdict !== "unsupported" && verdict !== "unchecked") return null;
     const key = `${source}:${n}`;
     if (seen.has(key)) return null;
+    // "unchecked" is a sentence no diff can show either way (what the agent ran, why, what was already
+    // true, a lock file): it may point at no lines, and it never raises a tier.
     const checked = checkLines(lines, index);
-    if (checked.length === 0) return null;
+    if (checked.length === 0 && verdict !== "unchecked") return null;
     seen.set(key, { source, sentence: asked[source][(n as number) - 1]!, verdict, lines: checked });
   }
   const marks: Mark[] = [];

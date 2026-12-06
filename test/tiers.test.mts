@@ -37,6 +37,7 @@ test("the tiers follow architecture.md: skim only with no flag, a clean audit an
   assert.equal(tierOf({ audit: { ...clean, marks: [{ ...clean.marks[0]!, verdict: "unsupported" }] } }), "look_closely", "an unsupported claim");
   assert.equal(tierOf({ audit: { ...clean, mismatch: { text: "Leaves out x.", lines: [L] } } }), "look_closely");
   assert.equal(tierOf({ audit: { ...clean, marks: [{ ...clean.marks[0]!, source: "summary", verdict: "unsupported" }] } }), "one_look", "the writer got it wrong: worth a look, not the agent's fault");
+  assert.equal(tierOf({ audit: { ...clean, marks: [clean.marks[0]!, { source: "claim", sentence: "I ran the tests.", verdict: "unchecked", lines: [] }] } }), "skim", "a sentence no diff can show raises nothing");
   assert.equal(tierOf({ audit: null }), "one_look", "not audited yet (no budget) is never skim");
   assert.equal(tierOf({ diff: { empty: true, fullyRead: true, filesLeftOut: [] }, audit: null }), "one_look", "no changes: a glance at the claim");
   assert.equal(tierOf({ runState: "error", diff: null, audit: null }), "look_closely");

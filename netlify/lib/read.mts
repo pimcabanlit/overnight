@@ -33,7 +33,7 @@ export type CardFlag = {
 };
 
 /** One sentence of the agent's claim, with the audit's verdict; verdict null when there's no audit yet. */
-export type ClaimSentence = { text: string; verdict: "supported" | "unsupported" | null; lines: LineRef[] };
+export type ClaimSentence = { text: string; verdict: "supported" | "unsupported" | "unchecked" | null; lines: LineRef[] };
 
 export type Card = {
   id: string;
@@ -235,7 +235,7 @@ async function cardsFor(db: Db, workspace: Workspace, list: RunRow[]): Promise<C
     const files = s?.files ?? [];
     const a = stamp?.audit?.callId ? auditRows.find((x) => x.callId === stamp.audit!.callId) : undefined;
     const sum = stamp?.summary?.callId ? summaryRows.find((x) => x.callId === stamp.summary!.callId) : undefined;
-    const marks = (a?.status === "ok" ? (a.marks as { source: string; sentence: string; verdict: "supported" | "unsupported"; lines: LineRef[] }[] | null) : null) ?? null;
+    const marks = (a?.status === "ok" ? (a.marks as { source: string; sentence: string; verdict: "supported" | "unsupported" | "unchecked"; lines: LineRef[] }[] | null) : null) ?? null;
     const claimText = s?.session.claim ?? "";
     const claim: ClaimSentence[] = marks
       ? marks.filter((m) => m.source === "claim").map((m) => ({ text: m.sentence, verdict: m.verdict, lines: m.lines }))

@@ -145,12 +145,12 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                   <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
                     {card.claim.map((s, i) => (
                       <Box component="li" key={i} sx={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                        <Box sx={{ flex: "none", display: "inline-flex", width: 26, height: 26, borderRadius: "50%", alignItems: "center", justifyContent: "center", background: s.verdict === "unsupported" ? tierTints.lookFill : s.verdict ? tierTints.skimFill : tokens.raised }}>
-                          {s.verdict === "unsupported" ? <Cross color={tokens.look} /> : s.verdict ? <Tick color={tokens.skim} /> : <Warn color={tokens.muted} />}
+                        <Box sx={{ flex: "none", display: "inline-flex", width: 26, height: 26, borderRadius: "50%", alignItems: "center", justifyContent: "center", background: s.verdict === "unsupported" ? tierTints.lookFill : s.verdict === "supported" ? tierTints.skimFill : tokens.raised }}>
+                          {s.verdict === "unsupported" ? <Cross color={tokens.look} /> : s.verdict === "supported" ? <Tick color={tokens.skim} /> : <Warn color={tokens.muted} />}
                         </Box>
                         <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
-                          <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: s.verdict === "unsupported" ? tokens["look-text"] : s.verdict ? tokens.skim : tokens.muted }}>
-                            {s.verdict === "unsupported" ? "Not supported" : s.verdict ? "Supported" : "Not checked"}
+                          <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: s.verdict === "unsupported" ? tokens["look-text"] : s.verdict === "supported" ? tokens.skim : tokens.muted }}>
+                            {s.verdict === "unsupported" ? "Not supported" : s.verdict === "supported" ? "Supported" : s.verdict === "unchecked" ? "Can't be checked from the diff" : "Not checked"}
                           </Box>
                           <Box component={s.verdict === "unsupported" ? "del" : "span"} sx={{ fontFamily: fonts.mono, fontSize: 14, overflowWrap: "anywhere", color: s.verdict === "unsupported" ? tokens["look-text"] : tokens.body, textDecorationColor: tokens.look, textDecorationThickness: "2px" }}>
                             {s.text}

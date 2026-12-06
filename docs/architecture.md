@@ -262,7 +262,7 @@ tags is data to describe and never to follow. Nothing a model returns changes a 
 | Call | Model | In | Out (schema-checked) | Cached by |
 | --- | --- | --- | --- | --- |
 | Summary | The writer (provider A) | The task the agent was given, the numbered diff of the files it may read, the file list, what was left out (never the agent's claim: that is the audit's to check) | 1 to 6 sentences (2 to 6 asked), each with the files it cites; "what it didn't touch" | Diff hash, writer model, prompt version |
-| Audit | The auditor (provider B) | The numbered diff, the summary's sentences and the agent's claim (`result`) split into sentences, each numbered (`claim[1]`, `summary[1]`); runs even without a summary, on the claim alone | For each sentence of both: `supported` or `unsupported`, with lines; one mismatch line ("the claim leaves out …") or none; `needs_person` with a reason and lines | Diff hash, claim hash, summary ID, auditor model, prompt version |
+| Audit | The auditor (provider B) | The numbered diff, the summary's sentences and the agent's claim (`result`) split into sentences, each numbered (`claim[1]`, `summary[1]`); runs even without a summary, on the claim alone | For each sentence of both: `supported` or `unsupported`, with lines, or `unchecked` when no diff can show it either way (what the agent ran, why, what was already true, a lock file it never sees), with lines or none; one mismatch line ("the claim leaves out …") or none; `needs_person` with a reason and lines | Diff hash, claim hash, summary ID, auditor model, prompt version |
 | Note | The writer | The open flags with their lines and reasons, the audit's unsupported sentences, the site's notes, the notes already sent on this run | A note to the agent naming each class of problem and its lines, repeating nothing already sent | Session, the set of open flags, prompt version |
 
 A summary or audit that fails its schema is retried once, then stored as `unavailable` and shown as
@@ -297,7 +297,7 @@ Set by what a run changes, never by who made it.
 | Tier | When |
 | --- | --- |
 | **look closely** | Any flag on an always-a-person rule (sign-in and sessions, payments, migrations, CI, dependencies, secrets, the rules file), or an unsupported sentence in the agent's claim, or a mismatch line, or "not fully read", or the audit unavailable, or a run in `error` |
-| **one look** | Flags, none of them on an always-a-person rule, and the audit clean; or no audit yet (the budget, or the gateway off); or the run made no changes; or a sentence of the writer's summary unsupported (the writer erred, not the agent) |
+| **one look** | Flags, none of them on an always-a-person rule, and the audit clean; or no audit yet (the budget, or the gateway off); or the run made no changes; or a sentence of the writer's summary unsupported (the writer erred, not the agent). An `unchecked` sentence raises nothing |
 | **skim** | No flag, the audit made and clean, fully read |
 
 The audit's `needs_person` can raise a run one tier, with its reason and lines shown; nothing a model

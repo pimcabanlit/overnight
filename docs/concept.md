@@ -52,7 +52,8 @@ reviews its own code: **the least human attention per run, with no more mistakes
 3. **Explain.** Through AI Gateway, one model writes a plain-words summary of what changed, citing
    files.
 4. **Audit.** A second model, from another provider, checks that summary and the agent's own claim
-   against the diff, sentence by sentence: each one supported or unsupported, with the lines that show
+   against the diff, sentence by sentence: each one supported or unsupported (or unchecked, when no diff
+   could show it, like "I ran the tests"), with the lines that show
    it, plus one line for what the claim leaves out.
 5. **Rank.** Each run lands in one tier, set by what it changes: **skim**, **one look** or **look
    closely**. The page opens with the count ("4 look closely, 4 one look, 2 skim"), or "Quiet night" when

@@ -24,19 +24,19 @@ export function ClaimPanel({ card }: { card: Card }) {
             <Box
               component={s.verdict === "unsupported" ? "del" : "span"}
               key={i}
-              sx={s.verdict === "unsupported" ? { color: tokens["look-text"], textDecorationColor: tokens.look, textDecorationThickness: "2px" } : undefined}
+              sx={s.verdict === "unsupported" ? { color: tokens["look-text"], textDecorationColor: tokens.look, textDecorationThickness: "2px" } : s.verdict === "unchecked" ? { color: tokens.muted } : undefined}
             >
               {s.text}{i < card.claim.length - 1 ? " " : ""}
             </Box>
           ))}
         </Typography>
       )}
-      <AuditLine card={card} unsupported={unsupported.length} />
+      <AuditLine card={card} unsupported={unsupported.length} unchecked={card.claim.filter((s) => s.verdict === "unchecked").length} />
     </Box>
   );
 }
 
-function AuditLine({ card, unsupported }: { card: Card; unsupported: number }) {
+function AuditLine({ card, unsupported, unchecked }: { card: Card; unsupported: number; unchecked: number }) {
   const row = (icon: ReactNode, color: string, text: string) => (
     <Box sx={{ display: "flex", gap: "6px", alignItems: "flex-start", fontSize: 13, lineHeight: 1.4, color }}>
       {icon}
@@ -50,7 +50,9 @@ function AuditLine({ card, unsupported }: { card: Card; unsupported: number }) {
     <>
       {unsupported > 0
         ? row(<Cross color={tokens.look} />, tokens["look-text"], `Audit: ${unsupported === 1 ? "a sentence" : `${unsupported} sentences`} not supported by the diff.`)
-        : row(<Tick color={tokens.skim} />, tokens.skim, "Audit: every sentence supported.")}
+        : unchecked > 0
+          ? row(<Tick color={tokens.skim} />, tokens.skim, `Audit: nothing the diff contradicts; ${unchecked === 1 ? "a sentence" : `${unchecked} sentences`} can't be checked from it.`)
+          : row(<Tick color={tokens.skim} />, tokens.skim, "Audit: every sentence supported.")}
       {card.audit.mismatch && row(<Warn color={tokens.one} />, tokens["one-text"], card.audit.mismatch.text)}
     </>
   );

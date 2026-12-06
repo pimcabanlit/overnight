@@ -131,10 +131,13 @@ function Result({ r }: { r: TryResult }) {
             claimMarks.map((m, i) => (
               <Box key={i} sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                 <Box sx={{ display: "flex", gap: "8px", alignItems: "flex-start" }}>
-                  {m.verdict === "supported" ? <Tick color={tokens.skim} /> : <Cross color={tokens.look} />}
-                  <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 13, color: m.verdict === "supported" ? tokens.body : tokens["look-text"], textDecoration: m.verdict === "supported" ? "none" : "line-through", overflowWrap: "anywhere" }}>{m.sentence}</Box>
+                  {m.verdict === "supported" ? <Tick color={tokens.skim} /> : m.verdict === "unchecked" ? <Warn color={tokens.muted} /> : <Cross color={tokens.look} />}
+                  <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 13, color: m.verdict === "unsupported" ? tokens["look-text"] : tokens.body, textDecoration: m.verdict === "unsupported" ? "line-through" : "none", overflowWrap: "anywhere" }}>{m.sentence}</Box>
                 </Box>
-                <Typography variant="body2">{m.verdict === "supported" ? "Supported" : "Not supported"} by {m.lines.map((l, j) => <LineLink key={j} l={l} onGo={go} inline />)}</Typography>
+                <Typography variant="body2">
+                  {m.verdict === "unchecked" ? "Can't be checked from the diff" : m.verdict === "supported" ? "Supported" : "Not supported"}
+                  {m.lines.length > 0 && <> by {m.lines.map((l, j) => <LineLink key={j} l={l} onGo={go} inline />)}</>}
+                </Typography>
               </Box>
             ))
           )}
@@ -152,7 +155,7 @@ function Result({ r }: { r: TryResult }) {
           <Typography variant="h3" component="h3" sx={{ fontFamily: fonts.heading, fontSize: 18, m: 0 }}>In plain words</Typography>
           {r.summary.sentences.map((s, i) => {
             const mark = r.audit?.marks?.find((m) => m.source === "summary" && m.sentence === s.text);
-            return <Typography key={i} variant="body2" sx={{ color: mark?.verdict === "unsupported" ? tokens["look-text"] : tokens.body }}>{s.text} {mark && <>({mark.verdict === "supported" ? "supported" : "not supported"})</>}</Typography>;
+            return <Typography key={i} variant="body2" sx={{ color: mark?.verdict === "unsupported" ? tokens["look-text"] : tokens.body }}>{s.text} {mark && <>({mark.verdict === "unchecked" ? "can't be checked from the diff" : mark.verdict === "supported" ? "supported" : "not supported"})</>}</Typography>;
           })}
           {r.summary.untouched && <Typography variant="body2">Not touched: {r.summary.untouched}</Typography>}
         </Panel>
