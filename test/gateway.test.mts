@@ -5,6 +5,8 @@ import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 import { createGateway, gatewayFromEnv, jsonObject } from "../netlify/lib/gateway.mts";
+import { prompt } from "../netlify/lib/prompts.mts";
+import { PROMPT_FILES } from "../netlify/lib/prompts.generated.mts";
 import { creditsFor, maxCreditsFor, ModelsError, parseModels, type Models } from "../netlify/lib/models.mts";
 import { budgetDays, gatewayCalls } from "../netlify/lib/schema.mts";
 import { FakeGateway, MODELS } from "./helpers/fake-gateway.mts";
@@ -22,7 +24,7 @@ const req = (over: Partial<Parameters<ReturnType<typeof createGateway>["call"]>[
   role: "writer" as const,
   workspaceId: "demo",
   runId: null,
-  prompt: { version: "summary-1", system: "Describe the data." },
+  prompt: { version: "summary-1", system: "Describe the data, in JSON." },
   user: "<diff>\n+ new 1 | hello\n</diff>",
   maxOutputTokens: 100,
   parse: json({ fine: true }),
@@ -43,13 +45,25 @@ for (const provider of ["anthropic", "openai", "gemini"] as const) {
     fake.respond = () => ({ text: '{"ok": 1}', inputTokens: 1200, outputTokens: 300 });
     const res = await gw.call(req({ parse: (t) => jsonObject(t) }));
     assert.deepEqual(res.ok && res.value, { ok: 1 });
-    assert.deepEqual(fake.received, [{ provider, model: `${provider}-model`, system: "Describe the data.", user: "<diff>\n+ new 1 | hello\n</diff>", maxOutputTokens: 100 }]);
+    assert.deepEqual(fake.received, [{ provider, model: `${provider}-model`, system: "Describe the data, in JSON.", user: "<diff>\n+ new 1 | hello\n</diff>", maxOutputTokens: 100 }]);
     const [row] = await db.select().from(gatewayCalls);
     assert.deepEqual([row!.provider, row!.model, row!.purpose, row!.outcome, row!.inputTokens, row!.outputTokens], [provider, `${provider}-model`, "summary", "ok", 1200, 300]);
     assert.equal(Number(row!.credits), creditsFor(models.writer, 1200, 300));
     assert.deepEqual(row!.sent, { promptVersion: "summary-1", user: "<diff>\n+ new 1 | hello\n</diff>" });
   });
 }
+
+test("OpenAI's JSON mode: every prompt's system says JSON, and a call without it is refused as the real API refuses it", async () => {
+  // Found by the note's measured call (Dec 6): JSON mode needs "json" in the input messages, and the
+  // Responses API's `instructions` don't count, so the system prompt goes in as a developer message.
+  for (const name of Object.keys(PROMPT_FILES)) assert.match(prompt(name).system, /json/i, `${name}'s system prompt names JSON`);
+  const models = { writer: { provider: "openai", model: "openai-model", usdPerMTokIn: 1, usdPerMTokOut: 2 }, auditor: MODELS.auditor } as Models;
+  const { gw } = await setup(models);
+  fake.respond = () => ({ text: '{"ok": 1}' });
+  const res = await gw.call(req({ prompt: { version: "summary-1", system: "Describe the data." }, parse: (t) => jsonObject(t) }));
+  assert.deepEqual(res.ok ? "ok" : res.outcome, "error", "the fake refuses it the way the API did");
+  assert.equal(fake.received.length, 0);
+});
 
 test("the models setting: two providers, prices, and model IDs only from settings", () => {
   const good = JSON.stringify(MODELS);
@@ -83,7 +97,7 @@ test("no budget or no valid models: the gateway is off and nothing can be sent",
 
 test("the day's budget: each call reserves its most possible cost first, keeps what it really cost, and a call that could pass the cap is not made", async () => {
   const user = "x".repeat(20_000);
-  const most = maxCreditsFor(MODELS.writer, "Describe the data.".length + user.length, 100);
+  const most = maxCreditsFor(MODELS.writer, "Describe the data, in JSON.".length + user.length, 100);
   // Room for two calls' most possible cost, not three.
   const { db, gw } = await setup(undefined, most * 2.5);
   fake.respond = () => ({ text: "{}", inputTokens: 5_000, outputTokens: 50 });

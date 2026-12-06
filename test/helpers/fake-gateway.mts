@@ -49,7 +49,15 @@ export class FakeGateway {
       const content = body.messages?.[0]?.content;
       r = { provider: "anthropic", model: body.model, system: typeof body.system === "string" ? body.system : JSON.stringify(body.system), user: typeof content === "string" ? content : JSON.stringify(content), maxOutputTokens: body.max_tokens ?? null };
     } else if (url.startsWith("/openai/responses")) {
-      r = { provider: "openai", model: body.model, system: body.instructions, user: typeof body.input === "string" ? body.input : JSON.stringify(body.input), maxOutputTokens: body.max_output_tokens ?? null };
+      // As the real API does: JSON mode needs "json" in the input messages (instructions don't count).
+      const input: { role: string; content: string }[] = typeof body.input === "string" ? [{ role: "user", content: body.input }] : (body.input ?? []);
+      if (body.text?.format?.type === "json_object" && !input.some((m) => /json/i.test(m.content))) {
+        res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: { type: "invalid_request_error", message: "Response input messages must contain the word 'json' in some form to use 'text.format' of type 'json_object'." } }));
+        return;
+      }
+      const system = [body.instructions ?? "", ...input.filter((m) => m.role === "developer" || m.role === "system").map((m) => m.content)].join("");
+      const user = input.filter((m) => m.role === "user").map((m) => m.content).join("");
+      r = { provider: "openai", model: body.model, system, user, maxOutputTokens: body.max_output_tokens ?? null };
     } else if (url.startsWith("/gemini/")) {
       const model = decodeURIComponent(url.match(/models\/([^:]+):generateContent/)?.[1] ?? "");
       const sys = body.systemInstruction?.parts?.map((p: { text: string }) => p.text).join("") ?? "";

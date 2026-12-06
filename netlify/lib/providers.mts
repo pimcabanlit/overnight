@@ -31,7 +31,17 @@ export function createProviderClients(endpoints?: Endpoints): ProviderClients {
       const { default: OpenAI } = await import("openai");
       const client = new OpenAI({ maxRetries: 0, ...(endpoints ? { apiKey: endpoints.apiKey, baseURL: endpoints.baseURL.openai } : {}) });
       const res = await client.responses.create(
-        { model: req.model, instructions: req.system, input: req.user, max_output_tokens: req.maxOutputTokens, text: { format: { type: "json_object" } } },
+        // JSON mode needs the word "json" in the input messages, and `instructions` don't count (a real 400,
+        // found by the note's measured call on Dec 6), so the system prompt goes in as a developer message.
+        {
+          model: req.model,
+          input: [
+            { role: "developer", content: req.system },
+            { role: "user", content: req.user },
+          ],
+          max_output_tokens: req.maxOutputTokens,
+          text: { format: { type: "json_object" } },
+        },
         { signal: req.signal },
       );
       return { text: res.output_text ?? "", inputTokens: count(res.usage?.input_tokens), outputTokens: count(res.usage?.output_tokens) };
