@@ -30,8 +30,13 @@ const block = (user: string, tag: string) => user.slice(user.indexOf(`<${tag}>\n
 export const TEST_GONE = { file: "tests/login.test.js", start: 1, end: 40, side: "old" } as const;
 export const TIMEOUT = { file: "src/auth/session.js", start: 3, end: 3, side: "new" } as const;
 
+/** What the scripted writer says is the night's bigger picture. */
+export const BIG_PICTURE = "Mostly storefront work, with the risk in tests, sign-in and checkout.";
+
 /** The writer (gemini) says one sentence per file; the auditor (anthropic) marks as data-dictionary.md expects. */
 export function scripted(r: Received) {
+  // The morning briefing's bigger picture: one sentence over the night.
+  if (r.user.includes("<night>")) return { text: JSON.stringify({ sentence: BIG_PICTURE }) };
   const files = filesIn(r.user);
   if (r.provider === "gemini") return { text: JSON.stringify({ sentences: files.map((f) => ({ text: `Changes ${f}.`, files: [f] })), untouched: "" }) };
   const claim = block(r.user, "claim");

@@ -461,7 +461,13 @@ this order if time runs short.
    demo morning's numbers, top item, notable changes and bigger picture at 375px and 1280px, the
    bigger picture is inside the gateway's daily budget and falls back to the rules, and (for the email)
    a test against a fake email service sends one message to the configured address and none when the
-   setting is off.
+   setting is off. **The page is built (Dec 6).** `/briefing` (and `?workspace=live`) reads `GET
+   /api/briefing`, cached on the CDN like the morning: the count by tier, the top item with what its agent
+   said struck and what the audit found, its flags as chips, up to three other notable changes, and the
+   bigger picture. The collection writes that sentence once per morning, after its review, in one writer
+   call with no code in it (the night's tiers, flag rules and quoted titles; `prompts/briefing.md`), inside
+   the daily budget, stored on the collection's row; refused, failed or off, the page counts the rules'
+   flags instead and says so. Pim chose **Resend** for the email (Dec 6), the next PR.
 
 ### Phase 7: Launch and submission (Mon Dec 14, buffer to Tue Dec 15, 3:59 PM)
 

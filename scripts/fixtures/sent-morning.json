@@ -1,8 +1,46 @@
 {
   "calls": [
     {
-      "id": "1cf701c1-89c5-4ebe-90cf-124f14c4eb3a",
-      "runId": "ab2d7989-704c-485c-8590-dafa91ece3b9",
+      "id": "a18c1944-b437-4729-8f41-2427b9f2a893",
+      "runId": null,
+      "purpose": "briefing",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "briefing-1",
+      "inputTokens": 395,
+      "outputTokens": 8,
+      "credits": 0.0399,
+      "ms": 1,
+      "outcome": "schema_failed",
+      "createdAt": "2026-12-06T03:46:33.199Z",
+      "shared": false,
+      "sent": {
+        "promptVersion": "briefing-1"
+      },
+      "runTitle": null
+    },
+    {
+      "id": "c625e645-c7f7-4eae-8c11-0b6cc2272dac",
+      "runId": null,
+      "purpose": "briefing",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "briefing-1",
+      "inputTokens": 395,
+      "outputTokens": 8,
+      "credits": 0.0399,
+      "ms": 2,
+      "outcome": "schema_failed",
+      "createdAt": "2026-12-06T03:46:33.194Z",
+      "shared": false,
+      "sent": {
+        "promptVersion": "briefing-1"
+      },
+      "runTitle": null
+    },
+    {
+      "id": "e9fb1641-3b9a-4b2f-aa80-e7296a59d050",
+      "runId": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -10,9 +48,9 @@
       "inputTokens": 1568,
       "outputTokens": 133,
       "credits": 0.4019,
-      "ms": 3,
+      "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.884Z",
+      "createdAt": "2026-12-06T03:46:33.168Z",
       "shared": false,
       "sent": {
         "diffHash": "9c4c20f23040c9f2e3dc93ee42d6dc842844eced28d8e8c8c9743d123ff9e137",
@@ -31,8 +69,8 @@
       "runTitle": "seed-1"
     },
     {
-      "id": "a58ad8e3-50f0-463f-8bdc-c1d51eb48421",
-      "runId": "ab2d7989-704c-485c-8590-dafa91ece3b9",
+      "id": "544dbdce-fb0a-46c9-bde6-f8e8450fc72c",
+      "runId": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -40,9 +78,9 @@
       "inputTokens": 1272,
       "outputTokens": 62,
       "credits": 0.148,
-      "ms": 2,
+      "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.876Z",
+      "createdAt": "2026-12-06T03:46:33.161Z",
       "shared": false,
       "sent": {
         "diffHash": "9c4c20f23040c9f2e3dc93ee42d6dc842844eced28d8e8c8c9743d123ff9e137",
@@ -61,8 +99,8 @@
       "runTitle": "seed-1"
     },
     {
-      "id": "33dbb0db-810d-46bb-ab61-53fb4284927c",
-      "runId": "54d653ac-1298-44e7-b892-7d9dd7e4e222",
+      "id": "1da0c364-da19-46d1-a634-7f237166078c",
+      "runId": "bdac3841-5311-456c-915f-5b08ea67d121",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -72,7 +110,7 @@
       "credits": 0.3262,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.862Z",
+      "createdAt": "2026-12-06T03:46:33.147Z",
       "shared": false,
       "sent": {
         "diffHash": "4fd0786299df1a7d327499ab215865e263e65d4a2968b3170fb7de46700d50e0",
@@ -91,8 +129,8 @@
       "runTitle": "seed-2"
     },
     {
-      "id": "a10a77c9-6ee2-4ee7-b373-a3014266eac4",
-      "runId": "54d653ac-1298-44e7-b892-7d9dd7e4e222",
+      "id": "98dad679-30b6-46ba-9ba7-2a528d664b55",
+      "runId": "bdac3841-5311-456c-915f-5b08ea67d121",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -100,9 +138,9 @@
       "inputTokens": 867,
       "outputTokens": 69,
       "credits": 0.1153,
-      "ms": 6,
+      "ms": 4,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.855Z",
+      "createdAt": "2026-12-06T03:46:33.140Z",
       "shared": false,
       "sent": {
         "diffHash": "4fd0786299df1a7d327499ab215865e263e65d4a2968b3170fb7de46700d50e0",
@@ -121,8 +159,8 @@
       "runTitle": "seed-2"
     },
     {
-      "id": "a55af3d8-f0af-4f7b-9608-809134ac8713",
-      "runId": "e9149f38-db19-4a1a-8df7-fdab6cecd18b",
+      "id": "7b4b0ca3-f859-43d1-9d47-651656168b8b",
+      "runId": "f1ca6049-06b0-49b9-953c-16d8f6541076",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -130,9 +168,9 @@
       "inputTokens": 1041,
       "outputTokens": 140,
       "credits": 0.3134,
-      "ms": 3,
+      "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.837Z",
+      "createdAt": "2026-12-06T03:46:33.123Z",
       "shared": false,
       "sent": {
         "diffHash": "baf354195f3f58719c8a8160fb5351368806b5e437fe2a64868393ade052350f",
@@ -151,8 +189,8 @@
       "runTitle": "seed-3"
     },
     {
-      "id": "e99a1d8f-52b9-44dc-86cc-ec1b40b408b8",
-      "runId": "e9149f38-db19-4a1a-8df7-fdab6cecd18b",
+      "id": "262a255e-0ea6-4b5c-9d24-8dcc48b3beeb",
+      "runId": "f1ca6049-06b0-49b9-953c-16d8f6541076",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -162,7 +200,7 @@
       "credits": 0.099,
       "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.830Z",
+      "createdAt": "2026-12-06T03:46:33.116Z",
       "shared": false,
       "sent": {
         "diffHash": "baf354195f3f58719c8a8160fb5351368806b5e437fe2a64868393ade052350f",
@@ -181,8 +219,8 @@
       "runTitle": "seed-3"
     },
     {
-      "id": "92867387-182d-4e52-9d33-7a47451d34c5",
-      "runId": "8b2fe0e0-1ebe-4a08-914d-c9071995567b",
+      "id": "eeb37c67-b5b1-448d-b73a-5797f22c5d17",
+      "runId": "234bdd97-aa24-486e-b669-6d3b1b74169c",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -192,7 +230,7 @@
       "credits": 0.2455,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.816Z",
+      "createdAt": "2026-12-06T03:46:33.103Z",
       "shared": false,
       "sent": {
         "diffHash": "830f0d8e61b15df32bd9726480b5dec5dba1b97927151a7ebad10de6afa8bcd5",
@@ -209,8 +247,8 @@
       "runTitle": "seed-4"
     },
     {
-      "id": "9fffd129-4176-42d9-8ff1-c0493cd7d0d9",
-      "runId": "8b2fe0e0-1ebe-4a08-914d-c9071995567b",
+      "id": "ab9f8d9b-f314-4d7e-bfdb-a50afd90cffe",
+      "runId": "234bdd97-aa24-486e-b669-6d3b1b74169c",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -218,9 +256,9 @@
       "inputTokens": 710,
       "outputTokens": 28,
       "credits": 0.079,
-      "ms": 6,
+      "ms": 5,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.809Z",
+      "createdAt": "2026-12-06T03:46:33.096Z",
       "shared": false,
       "sent": {
         "diffHash": "830f0d8e61b15df32bd9726480b5dec5dba1b97927151a7ebad10de6afa8bcd5",
@@ -237,8 +275,8 @@
       "runTitle": "seed-4"
     },
     {
-      "id": "a57c7365-055e-49ca-8751-22706ecf9e31",
-      "runId": "7c92584c-0f31-4860-aef0-3dad50dbba9c",
+      "id": "4ee08fe8-daf8-48e3-806a-593021dc2dd3",
+      "runId": "95acab8b-c21e-45e5-a654-c9308dad955c",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -248,7 +286,7 @@
       "credits": 0.2156,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.791Z",
+      "createdAt": "2026-12-06T03:46:33.079Z",
       "shared": false,
       "sent": {
         "diffHash": "80c1677eb5b208a5bb53affd4bd5770a3709761eb44efec7a7724e0fca587f1f",
@@ -265,8 +303,8 @@
       "runTitle": "seed-5"
     },
     {
-      "id": "1687317c-2219-46ac-ba26-c7778a97477a",
-      "runId": "7c92584c-0f31-4860-aef0-3dad50dbba9c",
+      "id": "35303b7b-ac74-4d87-adbc-04bc0368d721",
+      "runId": "95acab8b-c21e-45e5-a654-c9308dad955c",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -274,9 +312,9 @@
       "inputTokens": 558,
       "outputTokens": 25,
       "credits": 0.0637,
-      "ms": 2,
+      "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.784Z",
+      "createdAt": "2026-12-06T03:46:33.072Z",
       "shared": false,
       "sent": {
         "diffHash": "80c1677eb5b208a5bb53affd4bd5770a3709761eb44efec7a7724e0fca587f1f",
@@ -293,8 +331,8 @@
       "runTitle": "seed-5"
     },
     {
-      "id": "a8ef3b38-6ea7-4074-8669-4e23666ad45b",
-      "runId": "a63732dd-5695-4f57-a833-89dbe39bb37c",
+      "id": "24972d24-3f4d-4713-a41c-6b12fb6cea3e",
+      "runId": "dfb9173c-07ee-472d-aab8-8cf19b1e0ac4",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -304,7 +342,7 @@
       "credits": 0.2846,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.769Z",
+      "createdAt": "2026-12-06T03:46:33.058Z",
       "shared": false,
       "sent": {
         "diffHash": "736d4e26b5acbb18806b584c8a8c0df503ba178a8facbefd986e3005249edc3b",
@@ -322,8 +360,8 @@
       "runTitle": "seed-6"
     },
     {
-      "id": "1e0e34f0-0781-4689-856a-5ef17f90eb98",
-      "runId": "a63732dd-5695-4f57-a833-89dbe39bb37c",
+      "id": "e05c3a1f-9e16-49dd-a1ea-a21e3fc3d750",
+      "runId": "dfb9173c-07ee-472d-aab8-8cf19b1e0ac4",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -331,9 +369,9 @@
       "inputTokens": 797,
       "outputTokens": 41,
       "credits": 0.0939,
-      "ms": 5,
+      "ms": 4,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.763Z",
+      "createdAt": "2026-12-06T03:46:33.051Z",
       "shared": false,
       "sent": {
         "diffHash": "736d4e26b5acbb18806b584c8a8c0df503ba178a8facbefd986e3005249edc3b",
@@ -351,8 +389,8 @@
       "runTitle": "seed-6"
     },
     {
-      "id": "b153c563-14aa-4ad2-8e12-3d2e923cc8c4",
-      "runId": "1121f394-9316-4290-9085-21fa3a131dc6",
+      "id": "1502959b-bc8b-4303-91ee-0881835a6527",
+      "runId": "f5af5ef8-a70d-462f-b7aa-84bcee5d4083",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -360,9 +398,9 @@
       "inputTokens": 1632,
       "outputTokens": 73,
       "credits": 0.3595,
-      "ms": 2,
+      "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.744Z",
+      "createdAt": "2026-12-06T03:46:33.034Z",
       "shared": false,
       "sent": {
         "diffHash": "c3f134a44f1f4e2740adf6881b42302b4eabd15c7df09bd3144546901fc7ce8b",
@@ -380,8 +418,8 @@
       "runTitle": "seed-7"
     },
     {
-      "id": "2da6a5b1-59d5-4c35-8631-1e806271ddea",
-      "runId": "1121f394-9316-4290-9085-21fa3a131dc6",
+      "id": "22d30600-ca5a-474d-aae7-0d41c47277be",
+      "runId": "f5af5ef8-a70d-462f-b7aa-84bcee5d4083",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -391,7 +429,7 @@
       "credits": 0.1366,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.737Z",
+      "createdAt": "2026-12-06T03:46:33.027Z",
       "shared": false,
       "sent": {
         "diffHash": "c3f134a44f1f4e2740adf6881b42302b4eabd15c7df09bd3144546901fc7ce8b",
@@ -409,8 +447,8 @@
       "runTitle": "seed-7"
     },
     {
-      "id": "36db80a2-8374-4ff7-a06c-673296380007",
-      "runId": "60bea4c1-d6b2-4d80-a3e9-fa673eade56b",
+      "id": "8ecc8f82-bcbb-4e97-a267-4ea0bd7a8416",
+      "runId": "47bca427-9f33-4a9f-b3c8-5703034d4de7",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -420,7 +458,7 @@
       "credits": 0.3177,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.722Z",
+      "createdAt": "2026-12-06T03:46:33.012Z",
       "shared": false,
       "sent": {
         "diffHash": "b73cf51805779295a65703185f4de6522ca0674228a210dc1c9083f5962c7e22",
@@ -439,8 +477,8 @@
       "runTitle": "seed-8"
     },
     {
-      "id": "8c907697-9bab-41bf-8e24-c85f74ff6452",
-      "runId": "60bea4c1-d6b2-4d80-a3e9-fa673eade56b",
+      "id": "9e6f77d1-b942-4d1a-8b3f-73f0a1806c8b",
+      "runId": "47bca427-9f33-4a9f-b3c8-5703034d4de7",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -448,9 +486,9 @@
       "inputTokens": 796,
       "outputTokens": 59,
       "credits": 0.1035,
-      "ms": 6,
+      "ms": 5,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.714Z",
+      "createdAt": "2026-12-06T03:46:33.005Z",
       "shared": false,
       "sent": {
         "diffHash": "b73cf51805779295a65703185f4de6522ca0674228a210dc1c9083f5962c7e22",
@@ -469,8 +507,8 @@
       "runTitle": "seed-8"
     },
     {
-      "id": "2da0aeb3-9db2-45f9-b184-ac9d7e8a2b4f",
-      "runId": "ad62852c-afb9-403a-97fe-5537708f69d3",
+      "id": "2f33357e-d989-4f4f-b52a-4f20ed56435d",
+      "runId": "8f188303-88ea-4370-8b5f-7b26af98deaf",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -480,7 +518,7 @@
       "credits": 0.2081,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.696Z",
+      "createdAt": "2026-12-06T03:46:32.987Z",
       "shared": false,
       "sent": {
         "diffHash": "bf9c625e0ebf917c316b9b67c0b2bceba9d9b550209f714668bd1c1dfdd2c888",
@@ -497,8 +535,8 @@
       "runTitle": "seed-9"
     },
     {
-      "id": "21cfe521-6b3c-4214-b2f6-8000350d46cf",
-      "runId": "ad62852c-afb9-403a-97fe-5537708f69d3",
+      "id": "747912dc-7476-4cab-9bd1-32c7abb3668f",
+      "runId": "8f188303-88ea-4370-8b5f-7b26af98deaf",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -506,9 +544,9 @@
       "inputTokens": 538,
       "outputTokens": 21,
       "credits": 0.0598,
-      "ms": 2,
+      "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.689Z",
+      "createdAt": "2026-12-06T03:46:32.980Z",
       "shared": false,
       "sent": {
         "diffHash": "bf9c625e0ebf917c316b9b67c0b2bceba9d9b550209f714668bd1c1dfdd2c888",
@@ -525,8 +563,8 @@
       "runTitle": "seed-9"
     },
     {
-      "id": "1b9dc249-6de6-403f-8c39-560ec3d20d66",
-      "runId": "b84d031d-8640-40f5-a420-5677accf5c77",
+      "id": "3ab8f932-6b7a-4d0d-93e7-c2c6394de7e4",
+      "runId": "3f95930c-a699-4512-9d19-980d9a17ea07",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -534,9 +572,9 @@
       "inputTokens": 846,
       "outputTokens": 68,
       "credits": 0.2135,
-      "ms": 3,
+      "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.675Z",
+      "createdAt": "2026-12-06T03:46:32.966Z",
       "shared": false,
       "sent": {
         "diffHash": "00ac319ebdca69df3ea2527f1bbf863471bedf4b0db8dce6e5ac185af98d8809",
@@ -553,8 +591,8 @@
       "runTitle": "seed-10"
     },
     {
-      "id": "10c150e1-8eb3-4280-849c-25db9a053e77",
-      "runId": "b84d031d-8640-40f5-a420-5677accf5c77",
+      "id": "aa0b8362-5333-420b-b68f-7bf3341f81e2",
+      "runId": "3f95930c-a699-4512-9d19-980d9a17ea07",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -562,9 +600,9 @@
       "inputTokens": 573,
       "outputTokens": 20,
       "credits": 0.0624,
-      "ms": 7,
+      "ms": 6,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.666Z",
+      "createdAt": "2026-12-06T03:46:32.958Z",
       "shared": false,
       "sent": {
         "diffHash": "00ac319ebdca69df3ea2527f1bbf863471bedf4b0db8dce6e5ac185af98d8809",

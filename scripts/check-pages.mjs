@@ -32,6 +32,9 @@ const selfcheck = await fixture("selfcheck.json");
 // "Try your own diff": the demo moment's diff reviewed live, and past today's budget
 // (`WRITE_TRY_FIXTURES=1 node --test test/try.test.mts`).
 const tryFixture = await fixture("try.json");
+// The morning briefing: the demo's with the writer's bigger picture, the live one's from the rules
+// (`WRITE_BRIEFING_FIXTURES=1 node --test test/briefing.test.mts`).
+const briefingFixture = await fixture("briefing.json");
 const runDemo = Object.fromEntries((await Promise.all(["run-demo-1.json", "run-demo-9.json"].map(fixture))).map((r) => [r.card.id, r]));
 const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-12-11", state: "failed", errorCode: "token_expired", message: "Overnight can't read the runs: the token has expired.", finishedAt: "2026-12-11T00:01:00.000Z", runsSeen: 0 }, lastGoodAt: null, sites: 1, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
 // Today's AI budget spent (Phase 5, task 3), served to a request that carries `overnight_mock=budget`: the
@@ -64,6 +67,7 @@ async function api(url, res, req) {
     if (url.pathname === "/api/trends") return json(200, { ...quietTrends, workspace });
     if (url.pathname === "/api/sent") return json(200, { calls: [] });
     if (url.pathname === "/api/selfcheck") return json(200, { ...selfcheck, on: false, scores: [] });
+    if (url.pathname === "/api/briefing") return json(200, { workspace, day: null, total: 0, counts: { look_closely: 0, one_look: 0, skim: 0 }, top: null, notable: [], bigPicture: null });
   }
   if (mode === "states" && req.method === "GET") {
     const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
@@ -117,6 +121,7 @@ async function api(url, res, req) {
     return json(200, { answer: { flagId: b.flagId, ruleId: flag.ruleId, answer: b.answer, word: b.word ?? null, createdAt: new Date().toISOString() }, open: [] });
   }
   if (url.pathname === "/api/selfcheck") return json(200, selfcheck);
+  if (url.pathname === "/api/briefing") return json(200, briefingFixture[workspace === "live" ? "live" : "demo"]);
   if (url.pathname === "/api/sent") return json(200, workspace === "live" ? sentMorning : { calls: [] });
   if (url.pathname === "/api/morning") return json(200, workspace === "live" ? quietLive : morningDemo);
   const m = url.pathname.match(/^\/api\/runs\/([^/]+)\/sent$/);
@@ -147,7 +152,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["trends-live", "/trends?workspace=live"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["self-check", "/self-check"], ["try", "/try"], ["missing", "/nope"]];
+const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["trends-live", "/trends?workspace=live"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["self-check", "/self-check"], ["try", "/try"], ["briefing", "/briefing"], ["briefing-live", "/briefing?workspace=live"], ["missing", "/nope"]];
 // Text below WCAG 2.2 AA against what is really behind it (look-and-feel.md, Contrast): 4.5:1, or 3:1
 // for large text. Translucent backgrounds are laid over what is under them; disabled controls are exempt.
 function lowContrast() {
@@ -182,7 +187,7 @@ function lowContrast() {
 // [state, name, path, what the page must say]. The runs are picked by title from the states fixture.
 const stateRun = (title) => `/live/runs/${Object.values(runStates).find((r) => r.card.title.startsWith(title)).card.id}`;
 const statePages = [
-  ...[["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent"], ["self-check", "/self-check"]].map(([name, path]) => ["loading", name, path, name === "home" ? "Open this morning" : /^Loading/]),
+  ...[["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent"], ["self-check", "/self-check"], ["briefing", "/briefing"]].map(([name, path]) => ["loading", name, path, name === "home" ? "Open this morning" : /^Loading/]),
   ["failed", "home", "/", "The demo morning's count couldn't load"],
   ["failed", "morning", "/demo", "Couldn't load this morning. Try again in a moment."],
   ["failed", "run", `/demo/runs/${demoMoment.card.id}`, "Couldn't load the run. Try again in a moment."],
@@ -193,6 +198,8 @@ const statePages = [
   ["quiet", "trends", "/trends", "No morning has been collected yet."],
   ["quiet", "sent", "/sent", "No AI Gateway call has been made in this workspace yet."],
   ["quiet", "self-check", "/self-check", /^No score yet\. The self-check is switched off/],
+  ["failed", "briefing", "/briefing", "Couldn't load the briefing. Try again in a moment."],
+  ["quiet", "briefing", "/briefing", "A quiet night: nothing came in."],
   ["states", "morning", "/live", "Last night's collection failed"],
   ["states", "run-audit-unavailable", stateRun("Add a gift-wrap"), "Audit unavailable: the second model's answer didn't check out"],
   ["states", "run-not-fully-read", stateRun("Make the product grid"), /[Nn]ot fully read/],
@@ -241,7 +248,7 @@ for (const width of [375, 1280]) {
     }
     // Phase 5, task 4: readable contrast, keyboard reach with a visible focus ring, and no motion when
     // reduced motion is asked for, on the pages with the most on them.
-    for (const [name, path] of [["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent?workspace=live"], ["self-check", "/self-check"], ["try", "/try"]]) {
+    for (const [name, path] of [["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent?workspace=live"], ["self-check", "/self-check"], ["try", "/try"], ["briefing", "/briefing"]]) {
       current = `a11y-${name}`;
       await page.goto(base + path, { waitUntil: "networkidle" });
       for (const p of await page.evaluate(lowContrast)) problems.push(`contrast on ${name} at ${width}: ${p}`);
@@ -399,6 +406,22 @@ for (const width of [375, 1280]) {
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `try-budget-${width}.png`), fullPage: true });
     await page.context().clearCookies();
 
+    // Done when (Phase 6, task 5): /briefing shows the demo morning's numbers, top item, notable changes
+    // and bigger picture, at 375px and 1280px; the live one says its bigger picture came from the rules.
+    current = "briefing";
+    await page.goto(base + "/briefing", { waitUntil: "networkidle" });
+    const bd = briefingFixture.demo;
+    for (const text of [`${bd.total} runs came in overnight. ${bd.counts.look_closely} need a closer look.`, "The top item to review", bd.top.title, "Other notable changes", "The bigger picture", bd.bigPicture.text]) {
+      if (!(await page.getByText(text, { exact: true }).first().isVisible())) problems.push(`briefing at ${width}: doesn't show "${text}"`);
+    }
+    for (const f of bd.top.flags) if (!(await page.getByRole("list", { name: "Flags" }).getByText(f, { exact: true }).isVisible())) problems.push(`briefing at ${width}: no "${f}" chip`);
+    if ((await page.getByRole("list", { name: "Runs by tier" }).getByRole("listitem").count()) !== 3) problems.push(`briefing at ${width}: not three tiers`);
+    for (const n of bd.notable) if (!(await page.getByRole("link", { name: n.title, exact: true }).isVisible())) problems.push(`briefing at ${width}: notable "${n.title}" missing`);
+    await page.getByRole("link", { name: bd.top.title, exact: true }).click();
+    await page.waitForURL(`**/demo/runs/${bd.top.runId}`).catch(() => problems.push(`briefing at ${width}: the top item doesn't open its run`));
+    await page.goto(base + "/briefing?workspace=live", { waitUntil: "networkidle" });
+    if (!(await page.getByText(/^Counted from the rules' flags/).isVisible())) problems.push(`briefing-live at ${width}: doesn't say the rules wrote it`);
+
     current = "self-check";
     await page.goto(base + "/self-check", { waitUntil: "networkidle" });
     const [latestScore, firstScore] = selfcheck.scores;
@@ -422,4 +445,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

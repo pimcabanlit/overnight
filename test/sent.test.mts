@@ -83,8 +83,10 @@ test("for each seeded run, the panel shows exactly what the fake gateway receive
       assert.ok(call.inputTokens! > 0 && call.credits! > 0 && call.ms! >= 0);
     }
   }
-  assert.equal(shown, fake.received.length, "every request the gateway received is on a panel");
-  assert.equal(seen.size, fake.received.length);
+  // The morning briefing's one call has no run, so it is on no run's panel (only on the workspace's list).
+  const aboutRuns = fake.received.filter((r) => !r.user.includes("<night>"));
+  assert.equal(shown, aboutRuns.length, "every request about a run is on its panel");
+  assert.equal(seen.size, aboutRuns.length);
 });
 
 test("nothing from an excluded path, a lock file or a redacted secret appears in what was sent", async () => {
@@ -163,8 +165,9 @@ test("the route: one workspace at a time, IDs checked, the demo cached on the CD
   assert.deepEqual(await demo.json(), { calls: [] }, "the demo has no calls of the live workspace's");
 
   const list = await morningSent(db, "live");
-  assert.equal(list.calls.length, 20);
-  assert.ok(list.calls.every((c) => c.sent.user === undefined && c.runTitle), "the morning's list carries no text, and names each run");
+  assert.equal(list.calls.filter((c) => c.purpose !== "briefing").length, 20);
+  assert.ok(list.calls.filter((c) => c.purpose === "briefing").every((c) => c.runId === null && c.sent.user === undefined), "the briefing's calls are listed too, without their text");
+  assert.ok(list.calls.every((c) => c.sent.user === undefined && (c.runTitle || c.purpose === "briefing")), "the morning's list carries no text, and names each run (the briefing's call is about none)");
 });
 
 // `WRITE_SENT_FIXTURES=1 node --test test/sent.test.mts` rewrites the responses scripts/check-pages.mjs

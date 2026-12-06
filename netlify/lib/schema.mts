@@ -77,6 +77,8 @@ export const collections = pgTable(
     sessionsNew: integer("sessions_new").notNull().default(0),
     startedAt: at("started_at"),
     finishedAt: at("finished_at"),
+    /** The morning briefing's "bigger picture", written once by the writer model after the review (Phase 6, task 5); null when no model was asked. */
+    bigPicture: jsonb("big_picture").$type<{ text: string; callId: string; promptVersion: string }>(),
   },
   (t) => [
     unique("collections_workspace_day").on(t.workspaceId, t.day),

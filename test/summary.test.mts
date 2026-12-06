@@ -35,7 +35,7 @@ function offered(r: Received): string[] {
   return block.split("\n").filter(Boolean).map((l) => JSON.parse(l.slice(0, l.lastIndexOf('" ') + 1)) as string);
 }
 /** A writer that does what the prompt asks: one sentence per file, citing it. */
-const goodWriter = (r: Received) => ({
+const goodWriter = (r: Received) => r.user.includes("<night>") ? { text: '{"sentence": "A quiet night."}' } : ({
   text: JSON.stringify({ sentences: offered(r).map((f) => ({ text: `Changes ${f}.`, files: [f] })), untouched: "Nothing else." }),
 });
 
@@ -227,7 +227,8 @@ test("the collector's step 6: a night's runs are summarized when a gateway is se
     assert.equal(outcome.state, "done");
     const rows = await db.select().from(summaries);
     assert.equal(rows.length, withGateway ? 1 : 0);
-    const writes = () => fake.received.filter((r) => r.provider === "gemini");
+    // The writer's summaries (the morning briefing's one call also goes to the writer).
+    const writes = () => fake.received.filter((r) => r.provider === "gemini" && !r.user.includes("<night>"));
     assert.equal(writes().length, withGateway ? 1 : 0);
     if (withGateway) {
       const [call] = await db.select().from(gatewayCalls).where(eq(gatewayCalls.id, rows[0]!.callId!));

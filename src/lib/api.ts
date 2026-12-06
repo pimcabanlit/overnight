@@ -9,6 +9,7 @@ export type { TierReasons, Tier } from "../../netlify/lib/tiers.mts";
 export type { Trends } from "../../netlify/lib/trends.mts";
 export type { SelfCheck, ScoreView as SelfCheckScore } from "../../netlify/lib/selfcheck.mts";
 export type { TryResult } from "../../netlify/lib/try.mts";
+export type { Briefing } from "../../netlify/lib/briefing.mts";
 
 export type Loaded<T> = { state: "loading" } | { state: "failed"; notFound: boolean } | { state: "ok"; body: T };
 

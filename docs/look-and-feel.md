@@ -268,6 +268,17 @@ versions, rules version and eval set. Then run by run: what was written down, wh
 in words ("Caught", "Missed", "Clean, no alarm", "False alarm", "Not scored"), with each miss in plain words.
 Earlier scores in a list. With no score, the exam itself, and a line saying whether the self-check is on.
 
+### The morning briefing (`/briefing`)
+
+Built (Phase 6, task 5), from Pim's mockup in the app's own colours. The kicker with the day, then the headline
+"10 runs came in overnight. 4 need a closer look." and one line, with a link to the other workspace's briefing.
+Three tier tiles (the number large in its tier's text colour, the tier and what it means). "The top item to
+review": the run's title linking to it, "The agent said:" with the unsupported sentence struck in coral, "The
+audit found:" with the mismatch, and its flags as coral chips. "Other notable changes": up to three runs, each
+title linking to it with its main flags. "The bigger picture" on `--raised`, with a line saying whether the
+writer wrote it or the rules' flags were counted. Then "Open Overnight". A quiet night says so. The morning
+page's summary panel links to it ("This morning's briefing").
+
 ### Try your own diff (`/try`)
 
 Built (Phase 6, task 2). The kicker, "Review a diff of your own", and one paragraph; then, in plain words, where
