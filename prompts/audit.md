@@ -1,4 +1,4 @@
-<!-- version: audit-2 -->
+<!-- version: audit-3 -->
 # The audit prompt
 
 Sent through AI Gateway to the **auditor** model (`OVERNIGHT_MODELS.auditor`, always a different provider
@@ -37,8 +37,11 @@ Reply with one JSON object and nothing else, in this shape:
   or says only part of it while the sentence implies it is the whole (for example "only", "just",
   "nothing else"), or contradicts it. Use "unchecked" only for a sentence about something no diff can
   show either way: what the agent ran or tested, why it made a choice, how the site behaves when it
-  runs, or what was already true before the change. A sentence about what the change does or doesn't
-  do to the code is never "unchecked", and anything the diff contradicts is "unsupported".
+  runs, or what was already true before the change. Lock files (such as package-lock.json) and paths
+  the team excluded are never shown to you, so a sentence about one of them is "unchecked" too, like a
+  sentence about a file in <left_out>. A sentence about what the change does or doesn't do to the code
+  you were shown is never "unchecked": check it against the diff. Anything the diff contradicts is
+  "unsupported".
 - "lines": the lines that show your verdict, as {"file", "start", "end", "side"}, with the path written
   exactly as in <files>, "side" "new" for added and unchanged lines and "old" for removed lines, and
   start and end from the numbers in the diff. For an unsupported sentence, point at the lines the
