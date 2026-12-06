@@ -291,6 +291,11 @@ wait for a free run slot and Pim's go-ahead.
    checks the deleted test's lines are in view at 375px and 1280px, reduced motion off and on, from
    fixtures written by that test. On the real demo workspace this waits for the seed runs (after Dec 7)
    and the migration that stores them.
+   Status (Dec 6): the real demo workspace is migration `20261206111618_demo_snapshot`: the ten real seed
+   runs collected and reviewed by the app's own code through the real gateway on spike PR 42's Deploy
+   Preview (22 calls, 3.03 credits), 6 look closely, 2 one look, 2 skim (data-dictionary.md, "The shipped
+   demo"). `test/demo-snapshot.test.mts` applies it and checks the demo moment first and struck, and every
+   flag and mark landing on lines its run's diff holds. It shows on production after the next publish.
 2. **Every flag answered.** Each flag must be answered before a run can be approved: fixed by a
    send-back, or closed as "wrong", "intentional" or "doesn't matter", with an optional word. Each answer
    is a row, which is how Overnight measures noise.
@@ -345,6 +350,9 @@ wait for a free run slot and Pim's go-ahead.
    flags; after three started send-backs the fourth is refused before any API call. The run page shows the
    three checks with what failed. To verify after Dec 7: the real recorded send-back on seed run 1, and
    spike 1's answer that `result_diff` holds only the session's own changes.
+   Status (Dec 6): on the shipped demo (`20261206111618_demo_snapshot`), the real recorded send-back on seed
+   run 1 replays and passes all three checks, clearing both flags for that visitor
+   (`test/demo-snapshot.test.mts`).
 
 ### Phase 5: Learn, guardrails and polish (Sun Dec 13)
 

@@ -12,7 +12,7 @@ test("migration names are <number>_<slug> and sort in the order they were writte
 });
 
 test("every migration applies on an empty Postgres, and the workspaces are seeded", async () => {
-  const { db, client } = await testDb();
+  const { db, client } = await testDb({ demoSnapshot: true });
   const rows = await db.select().from(workspaces).orderBy(workspaces.id);
   assert.deepEqual(rows.map((r) => [r.id, r.replaysSendBacks]), [["demo", true], ["live", false]]);
   const tables = await client.query<{ table_name: string }>(

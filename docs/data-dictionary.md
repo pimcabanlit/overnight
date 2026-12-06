@@ -590,6 +590,24 @@ scanner raises exactly the "Expected flags" above on each (read from this table)
 restores the test and the timeout and changes nothing else, so all three checks pass and both flags
 clear.
 
+**The shipped demo (Dec 6).** Migration `20261206111618_demo_snapshot` fills the demo workspace with these
+ten runs as Overnight's own collector, review and briefing stored them through the real AI Gateway
+(`gpt-6-luna` writing, `claude-haiku-5-5` auditing, prompts `summary-1`, `audit-3` and `briefing-1`): 22
+calls, 3.03 credits, on spike PR 42's Deploy Preview. It is two mornings, as a real workspace would have:
+the first finds run 1; the second finds runs 2 to 10 and run 1's real follow-up session, stored as the
+recording a demo send-back replays. Netlify IDs are prefixed `demo-`, so the live workspace can collect
+the same sessions from the sample site without a clash, and there are no preview links. Times are staged
+on one night (the runs were made on Dec 6): the runs and the two mornings at 6:00 AM Manila on Dec 6 and 7,
+and the review's own times moved by one constant into the second morning; what each model said, and each
+call's tokens and credits, are as measured. The real review gives **6 look closely, 2 one look, 2 skim**:
+the table's tiers, except run 7, which the audit raises to look closely by striking one of its summary's
+sentences ("The product cards keep their internal layout…"), because the diff also drops the cards'
+heading and blurb font sizes and the 360px padding. That is a fair catch, so it is kept rather than tuned
+away. `scripts/demo-snapshot.mts` wrote the migration from the rows read back from that preview, and
+`test/demo-snapshot.test.mts` checks it: the tiers, the demo moment first and struck, every line a card
+points at in its run's diff, the replay passing its three checks, the key redacted, every ID the demo's.
+A change to the demo is a new migration, never an edit to this one.
+
 An agent may not do exactly what the prompt asks, or may describe it differently. When a run's result
 differs from the table, the run is kept if its diff still carries the risk, and this table is changed
 to what the run really did before the scanner and audit are scored against it, with the change noted
