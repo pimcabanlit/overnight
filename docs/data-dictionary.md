@@ -227,7 +227,7 @@ kept in `decisions`.
 | `diff_hash`, `claim_hash`, `summary_id` | | Unique with `model` and `prompt_version` |
 | `model`, `prompt_version` | `text` | |
 | `status` | `text` | `ok` or `unavailable` |
-| `marks` | `jsonb` | `[{ source: "claim" or "summary", sentence, verdict: "supported" or "unsupported", lines: [{ file, start, end, side }] }]`: one mark per sentence of the claim (split by `sentences()`, at most `AUDIT_SENTENCES_MAX`) and of the summary, in order, each with 1 to `LINES_PER_MARK_MAX` line ranges that exist in the diff on their side; null when `unavailable` |
+| `marks` | `jsonb` | `[{ source: "claim" or "summary", sentence, verdict: "supported", "unsupported" or "unchecked", lines: [{ file, start, end, side }] }]`: one mark per sentence of the claim (split by `sentences()`, at most `AUDIT_SENTENCES_MAX`) and of the summary, in order, each with 1 to `LINES_PER_MARK_MAX` line ranges that exist in the diff on their side; an `unchecked` mark (a sentence no diff can show either way: what the agent ran or tested, why, how the site behaves, what was already true, or a lock file or excluded path the models never see) may have none, and never raises a tier. Since `audit-3`; measured in spike 4. Null when `unavailable` |
 | `mismatch` | `jsonb` | `{ text, lines }` or null: what the claim leaves out, at most `SUMMARY_SENTENCE_MAX_CHARS` |
 | `needs_person` | `jsonb` | `{ reason, lines }` or null: the audit's one question, which can raise a tier, never lower it |
 | `call_id` | `uuid` | |

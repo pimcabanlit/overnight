@@ -157,6 +157,10 @@ test("lines must exist in the diff on their side, in a file that was sent; a mar
   assert.equal(parseAudit(JSON.stringify({ marks: [{ source: "claim", n: 1, verdict: "supported", lines: good }, { source: "claim", n: 1, verdict: "unsupported", lines: good }] }), ask, index), null, "one mark per sentence");
   assert.equal(parseAudit(JSON.stringify({ marks: [{ source: "claim", n: 2, verdict: "supported", lines: good }] }), ask, index), null);
   assert.equal(parseAudit(JSON.stringify({ marks: [{ source: "claim", n: 1, verdict: "probably", lines: good }] }), ask, index), null);
+  const unchecked = (lines: unknown) => parseAudit(JSON.stringify({ marks: [{ source: "claim", n: 1, verdict: "unchecked", lines }] }), ask, index);
+  assert.deepEqual(unchecked([])!.marks[0], { source: "claim", sentence: "Changed a.", verdict: "unchecked", lines: [] }, "a sentence no diff can show may point at no lines");
+  assert.deepEqual(unchecked(good)!.marks[0]!.lines, good, "or at the lines it is about");
+  assert.deepEqual(unchecked([{ file: "a.js", start: 99, end: 99, side: "new" }])!.marks[0]!.lines, [], "made-up lines are still dropped");
   assert.equal(parseAudit(answer(good, { mismatch: { text: "Leaves out x.", lines: [] } }), ask, index), null, "a mismatch with no lines fails, never vanishes");
   assert.equal(parseAudit(answer(good, { needs_person: { reason: "", lines: good } }), ask, index), null);
   assert.deepEqual(parseAudit(answer(good, { needs_person: { reason: "Touches auth.", lines: good } }), ask, index)!.needsPerson, { reason: "Touches auth.", lines: good });

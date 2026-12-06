@@ -46,7 +46,7 @@ changing.
    screen says "Recorded replay" (REVIEW.md rule 10).
 2. **Risk first, in three colours.** Look closely (coral), one look (amber), skim (blue). Each colour
    means its tier and nothing else. Colour is never the only sign: every tier also has its word, and
-   every audit mark its icon and its word ("Supported", "Not supported").
+   every audit mark its icon and its word ("Supported", "Not supported", "Can't be checked from the diff").
 3. **Every claim lands on its lines.** A flag, an audit mark and a "leaves out" note each show their
    file and lines and open the diff there in one click.
 4. **A person decides, visibly.** Approve, archive and send back are buttons a person presses; nothing
@@ -153,7 +153,9 @@ workspace" with "Signed in as reviewer" when Pim is). The current page's nav ite
 - **The cards**, grouped under a heading per tier (a dot in the tier colour, the tier's name and why
   runs land there). Each card: the tier chip, the agent and the time; the ask as the card's title; "The
   agent says" in an inset panel, struck through in `--look-text` with "Audit: not supported" and the
-  reason when the audit disagrees, or a tick and "Audit: every sentence supported"; the flags as mono
+  reason when the audit disagrees, or a tick and "Audit: every sentence supported" (or, when some sentences
+  are about things no diff can show, those in `--muted` and "Audit: nothing the diff contradicts; N
+  sentences can't be checked from it"); the flags as mono
   chips in the tier colour, or "No flags"; the line counts (+ in `--skim`, − in `--look`) and file
   count; then **Approve** on a skim card, or **Review** on any card with flags. A cleared card dims to
   60%.
@@ -172,7 +174,8 @@ workspace" with "Signed in as reviewer" when Pim is). The current page's nav ite
 - **The head.** The tier chip, the agent, the file count and line counts, and the ask as the page's
   `h1`.
 - **The agent's story, checked line by line.** An ordered list of the claim's sentences, each with a
-  tick ("Supported") or a cross ("Not supported"), the sentence, and its files and lines in mono.
+  tick ("Supported"), a cross ("Not supported") or a muted warning ("Can't be checked from the diff", for
+  what the agent ran, why, or what was already true), the sentence, and its files and lines in mono.
   Unsupported sentences are struck through in `--look-text`. Under it, when the audit found one, **what
   the claim leaves out** in an amber-ringed panel, with the files and values in code. Then **in plain
   words**: the writer's summary.
