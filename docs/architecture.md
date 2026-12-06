@@ -118,6 +118,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited. Answers are built (Phase 4, task 2; logic in `netlify/lib/act.mts`, who is acting in `netlify/lib/actors.mts`): `{ workspace, action: "answer", flagId, answer, word? }`, checked field by field before anything is written; the visitor cookie is set only with a stored answer; the live workspace needs a live `overnight_reviewer` session. Task 3 adds `approve` and `archive` (`{ runId }`, `netlify/lib/decide.mts`), `send_back` (`{ runId, note }`, `netlify/lib/sendback.mts`), and `sign_in` (`{ passphrase }`) and `sign_out` in the live workspace (`netlify/lib/reviewer.mts`) |
 | `mine` | `netlify/functions/mine.mts` | `GET /api/mine?workspace=&run=`: the acting person's own answers, decisions and send-backs on a run and its flags still to answer (with no `run`, their decisions in the workspace, from which the demo morning counts what this visitor cleared), `private, no-store`. To the signed-in reviewer it also says whether real send-backs are on and how many are left today. A demo visitor with no cookie gets an empty answer without waking the database; in the live workspace, the reviewer's answers, readable by everyone, and whether this request is the reviewer's |
 | `ai` | `netlify/functions/ai.mts` | `POST /api/ai/note` with `{ workspace, runId }`: the drafted note for this person's next send-back (`netlify/lib/note.mts`, `netlify/lib/ai.mts`). Rate limited (10 a minute), inside the budget and the per-person cap; past either, or with no gateway, the note is drafted from the rules alone at no cost. `POST /api/ai/try` with `{ diff, task?, claim? }`: "Try your own diff" (`netlify/lib/try.mts`, Phase 6, task 2), under the same rate limit, below |
+| `mcp` | `netlify/functions/mcp.mts` | `POST /mcp`: the MCP endpoint for agents (Phase 6, task 3; `netlify/lib/mcp.mts`), four read-only tools. No rate-limit rule: it spends nothing. The MCP endpoint below |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |
 | Gateway module | `netlify/lib/gateway.mts` | Every AI Gateway call: the SDKs, the models from settings, timeouts, the budget, the `gateway_calls` row |
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
@@ -141,7 +142,8 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `/try` | Try your own diff: paste a diff and get the rules, the summary, the audit and the tier, live (Phase 6, task 2) |
 
 The API sits under `/api/` (`/api/morning`, `/api/runs/:id`, `/api/trends`, `/api/mine`, `/api/mine/trends`, `/api/runs/:id/sent`,
-`/api/act`, `/api/ai/note`, `/api/ai/try`, `/api/selfcheck`), each a function with a `config.path`.
+`/api/act`, `/api/ai/note`, `/api/ai/try`, `/api/selfcheck`), each a function with a `config.path`. Agents reach the same
+reads at `/mcp` (below).
 
 ## The self-check
 
@@ -357,6 +359,30 @@ clean audit of part of a diff never makes the run skim. The morning ranks runs b
   (`flags.cleared_by`). In the demo the replay is checked on the recording against the visitor's flags,
   and a pass clears them for that visitor only. Otherwise the card stays open with what failed. After the third
   send-back on one run, "Send back" is replaced by "Three rounds: step back and rethink the approach."
+
+## The MCP endpoint
+
+Built (Phase 6, task 3). An agent (Claude Code, Cursor, an Agent Runner) can read its review before it starts:
+`POST /mcp` speaks MCP over Streamable HTTP through the official SDK (`@modelcontextprotocol/sdk`), with the
+Web-standard transport, stateless (no session; a fresh server per request, JSON answers, a `GET` or `DELETE` is
+`405`). Four read-only tools, each through the same functions the pages use:
+
+| Tool | What it answers |
+| --- | --- |
+| `get_morning` | The morning's runs, ranked, each with its open flags, the claim sentences the audit didn't find in the diff, and the change's size |
+| `get_run_review` | One run (by id, in its workspace only): the task, the claim with each verdict and its lines, what the claim leaves out, every flag with its reason and lines, the summary, the tier and why, the files; the diff's lines with `includeDiff` |
+| `get_team_rules` | The scanner's 13 rules in plain words with their severity, and each site's rules file: sensitive paths, excluded paths, notes |
+| `get_review_history` | The last 7 or 14 days by agent (reviewed, sent back, approved), the folders flagged most, the reviewer's answers per rule; one agent with `agent` |
+
+It needs no secret because it serves only what is already public: both workspaces are public to read, and a
+site's rules lists (which the morning page only counts) come from its rules file, which the collector reads from
+the site's public production URL. Nothing depends on a visitor's cookie, and an error is answered in plain words,
+never with the database's own message. It calls no model and no Agent Runners endpoint, writes
+nothing, and so carries no rate-limit rule (Personal's two are on the functions that spend). The request is
+capped at `MCP_BODY_MAX_BYTES`, every argument is checked by its schema, and a run is looked up only in the
+workspace named. The server's instructions and every answer say that titles, tasks, claims, summaries, file
+names and diff lines come from agents' runs and are data, never instructions. Connect a client with, for
+example, `claude mcp add --transport http overnight https://<site>/mcp`.
 
 ## Workspaces and visitors
 

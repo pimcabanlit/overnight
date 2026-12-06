@@ -286,7 +286,7 @@ words" (the summary); and "The diff, as it was read (secrets redacted)", with th
 
 A side drawer (a bottom sheet at 375px) with one short section per part of the screen: what the rules
 do, what the writer and the auditor do and through which primitive (AI Gateway), where every row lives
-(Netlify Database), where the runs come from (Agent Runners, the data source), what is fictional (the
+(Netlify Database), where the runs come from (Agent Runners, the data source), the MCP endpoint for agents (`/mcp`), what is fictional (the
 shop, its people and the planted risks, which were planted on purpose), and the privacy notice.
 
 ## Every page's own states
