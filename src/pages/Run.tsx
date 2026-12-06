@@ -3,11 +3,11 @@ import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker, Panel } from "../components/bits.tsx";
+import { Panel } from "../components/bits.tsx";
 import { FlagBox, type PersonAnswer } from "../components/FlagBox.tsx";
 import { DiffView } from "../components/DiffView.tsx";
 import { Decision } from "../components/Decision.tsx";
-import { Cross, lineText, Mono, StampPanel, Status, Tick, TIER_INFO, TierChip, Warn } from "../components/review.tsx";
+import { Cross, lineText, Mono, StampPanel, Status, Tick, TIER_INFO, TierLabel, Warn } from "../components/review.tsx";
 import { act, useJson, useMine, type MyAnswer, type LineRef, type RunDetail } from "../lib/api.ts";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
@@ -105,8 +105,8 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
         <>
           <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", fontSize: 13, color: tokens.muted }}>
-              {card.tier && <TierChip tier={card.tier} />}
-              <Kicker>{[card.agent, card.site, `${card.files} ${card.files === 1 ? "file" : "files"}`].filter(Boolean).join(" · ")}</Kicker>
+              {card.tier && <TierLabel tier={card.tier} />}
+              <Box component="span" sx={{ fontFamily: fonts.mono }}>{[card.agent, card.site, `${card.files} ${card.files === 1 ? "file" : "files"}`].filter(Boolean).join(" · ")}</Box>
               <Box component="span" sx={{ fontFamily: fonts.mono }}>
                 <Box component="span" sx={{ color: tokens.skim }}>+{card.added}</Box> <Box component="span" sx={{ color: tokens.look }}>−{card.removed}</Box>
               </Box>

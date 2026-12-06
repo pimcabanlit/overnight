@@ -3,7 +3,6 @@ import { Link as RouterLink, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker } from "../components/bits.tsx";
 import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { useJson, type Trends as TrendsBody } from "../lib/api.ts";
 import { fonts, tokens } from "../tokens.ts";
@@ -40,7 +39,6 @@ export function Trends() {
     <>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "flex-end", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: "12px", flex: "999 1 520px", minWidth: 0 }}>
-          <Kicker>Trends · {workspace === "demo" ? "Demo workspace" : "Live workspace"}</Kicker>
           <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>What the mornings are teaching you</Typography>
           <Typography sx={{ maxWidth: 660 }}>Every decision and every answer to a flag is a row in Netlify Database. These are those rows, counted.</Typography>
           {t && <Typography variant="body2" sx={{ maxWidth: 660 }}>{scopeLine(t)}</Typography>}

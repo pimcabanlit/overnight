@@ -3,7 +3,6 @@ import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker, Panel } from "../components/bits.tsx";
 import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { RunCard } from "../components/RunCard.tsx";
 import { standing } from "../../netlify/lib/standing.mts";
@@ -33,54 +32,9 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
 
   return (
     <>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "28px", alignItems: "flex-end", justifyContent: "space-between" }}>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: "14px", flex: "999 1 520px", minWidth: 0 }}>
-          <Kicker>
-            {workspace === "demo" ? "Demo workspace" : "Live workspace"}
-            {collectedAt ? ` · ${when(collectedAt)}` : ""}
-          </Kicker>
-          <Typography variant="h1">
-            {!m ? "Good morning." : m.total === 0 && waiting.length === 0 ? "Quiet night: nothing to review." : allCleared ? `All ${m.total} cleared. Have a good day.` : `Good morning. ${m.total} ${m.total === 1 ? "run" : "runs"} came in overnight.`}
-          </Typography>
-          <Typography sx={{ fontSize: 18, maxWidth: 620 }}>
-            Each run is flagged by rules, explained by one model and checked by another, then ranked by what it changes.
-          </Typography>
-        </Box>
-        <Box sx={{ flex: "1 1 260px", maxWidth: 380, minWidth: 0 }}>
-          <Panel label="What this morning read">
-            <Box sx={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: tokens.faint }}>What this morning read</Box>
-            {!m ? (
-              <Typography variant="body2">Loading…</Typography>
-            ) : (
-              <>
-                <Typography variant="body2">
-                  {collectedAt ? `Collected ${when(collectedAt)}` : "Nothing collected yet"}
-                  {m.sites ? ` from ${m.sites} ${m.sites === 1 ? "site" : "sites"}` : ""}.
-                </Typography>
-                {m.siteRules.map((r) => (
-                  <Typography variant="body2" key={r.name}>{teamRulesLine(r)}</Typography>
-                ))}
-                <Typography variant="body2">
-                  Rules version <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.rules.version}</Box>, {m.rules.count} rules, no AI.
-                </Typography>
-                <Typography variant="body2">
-                  {m.models.writer.length && m.models.auditor.length
-                    ? <>Writer <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.models.writer.join(", ")}</Box> and auditor <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.models.auditor.join(", ")}</Box>, two providers, through AI Gateway.</>
-                    : "No summary or audit made yet."}
-                </Typography>
-                {aiStoppedLines(m.aiStopped).map((line) => (
-                  <Typography variant="body2" key={line} role="status" sx={{ color: tokens.ink, fontWeight: 600 }}>{line}</Typography>
-                ))}
-                <Typography variant="body2">
-                  <Link component={RouterLink} to={`/sent?workspace=${workspace}`}>What we sent, and what it cost</Link>
-                </Typography>
-                <Typography variant="body2">
-                  <Link component={RouterLink} to={workspace === "live" ? "/briefing?workspace=live" : "/briefing"}>This morning's briefing</Link>
-                </Typography>
-              </>
-            )}
-          </Panel>
-        </Box>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: 980 }}>
+        <Typography variant="h1">{headline(m, waiting.length, allCleared)}</Typography>
+        <Typography sx={{ fontSize: 18, maxWidth: 640 }}>{intro(m)}</Typography>
       </Box>
 
       {workspace === "live" && <SignIn signedIn={mine.state === "ok" ? mine.body.canAct : null} onChange={() => setRefresh((n) => n + 1)} />}
@@ -93,6 +47,11 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
           </Typography>
         </Box>
       )}
+      {m && aiStoppedLines(m.aiStopped).map((line) => (
+        <Box key={line} role="status" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "10px", p: "12px 16px" }}>
+          <Typography sx={{ color: tokens["one-text"] }}>{line}</Typography>
+        </Box>
+      ))}
       {loaded.state === "loading" && <Status>Loading this morning…</Status>}
       {loaded.state === "failed" && <Status>Couldn't load this morning. Try again in a moment.</Status>}
 
@@ -109,12 +68,12 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setFilter(on ? null : t)}
-                  sx={{ display: "flex", alignItems: "baseline", gap: "14px", textAlign: "left", p: "18px 20px", borderRadius: "14px", border: `1px solid ${on ? info.color : tokens.line}`, background: on ? info.fill : tokens.surface, color: tokens.ink, font: "inherit", cursor: "pointer", transition: "background-color 180ms ease, border-color 180ms ease", "&:hover": { borderColor: tokens.muted } }}
+                  sx={{ display: "flex", alignItems: "center", gap: "16px", textAlign: "left", p: "16px 20px", borderRadius: "14px", border: `1px solid ${on ? info.color : tokens.line}`, background: on ? info.fill : tokens.surface, color: tokens.ink, font: "inherit", cursor: "pointer", transition: "background-color 180ms ease, border-color 180ms ease", "&:hover": { borderColor: tokens.muted } }}
                 >
-                  <Box component="span" sx={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 44, lineHeight: 1, color: info.color }}>{m.counts[t]}</Box>
-                  <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                  <Box component="span" sx={{ flex: "none", minWidth: "1.1ch", fontFamily: fonts.heading, fontWeight: 700, fontSize: 40, lineHeight: 1, textAlign: "center", color: info.color }}>{m.counts[t]}</Box>
+                  <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px", lineHeight: 1.3 }}>
                     <Box component="b" sx={{ fontSize: 16, fontWeight: 600 }}>{info.name}</Box>
-                    <Box component="span" sx={{ fontSize: 13, color: tokens.muted }}>{info.hint}</Box>
+                    <Box component="span" sx={{ fontSize: 14, color: tokens.muted }}>{info.hint}</Box>
                   </Box>
                 </Box>
               );
@@ -145,13 +104,52 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
           {!filter && stopped.length > 0 && (
             <Group title="Stopped" why="Cancelled before it changed anything: listed, never hidden." dot={tokens.muted} cards={stopped} base={base} plain />
           )}
+          <Coverage m={m} workspace={workspace} collectedAt={collectedAt} />
         </>
       )}
     </>
   );
 }
 
-/** What a site's team rules file gave, in words (data-dictionary.md, Team rules). Never from a run's diff. */
+function headline(m: MorningBody | null, waiting: number, allCleared: boolean): string {
+  if (!m) return "Good morning.";
+  if (m.total === 0 && waiting === 0) return "Quiet night: nothing to review.";
+  if (allCleared) return `All ${m.total} cleared. Have a good day.`;
+  return "Good morning. Here's what your agents did overnight.";
+}
+
+function intro(m: MorningBody | null): string {
+  if (!m || m.total === 0) return "Each run is flagged by rules, explained by one model and checked by another, then ranked by what it changes.";
+  const count = `${m.total} ${m.total === 1 ? "run" : "runs"} finished while you were away`;
+  // Said only when the models read every run: a spent budget or the gateway off has its own banner.
+  if (m.aiStopped && (m.aiStopped.budget || m.aiStopped.off)) return `${count}, sorted by how closely each needs reading.`;
+  return `${count}. Each one was flagged by rules, explained by one model and checked by another, so you know where to look first.`;
+}
+
+/** How the morning was read, in one quiet block under the cards (look-and-feel.md, The morning). */
+function Coverage({ m, workspace, collectedAt }: { m: MorningBody; workspace: "demo" | "live"; collectedAt: string | null }) {
+  const mono = { fontFamily: fonts.mono, fontSize: 13 } as const;
+  return (
+    <Box component="section" aria-label="How this morning was read" sx={{ display: "flex", flexDirection: "column", gap: "6px", pt: "18px", borderTop: `1px solid ${tokens.raised}`, color: tokens.muted, "& p": { color: tokens.muted } }}>
+      <Typography variant="body2">
+        {collectedAt ? `Collected ${when(collectedAt)}` : "Nothing collected yet"}
+        {m.sites ? ` from ${m.sites} ${m.sites === 1 ? "site" : "sites"}` : ""}.{" "}
+        {m.siteRules.map((r) => teamRulesLine(r)).join(" ")}
+      </Typography>
+      <Typography variant="body2">
+        Rules version <Box component="span" sx={mono}>{m.rules.version}</Box> ({m.rules.count} rules, no AI).{" "}
+        {m.models.writer.length && m.models.auditor.length
+          ? <>Writer <Box component="span" sx={mono}>{m.models.writer.join(", ")}</Box> and auditor <Box component="span" sx={mono}>{m.models.auditor.join(", ")}</Box>, two providers, through AI Gateway.</>
+          : "No summary or audit made yet."}
+      </Typography>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "4px 20px" }}>
+        <Typography variant="body2"><Link component={RouterLink} to={`/sent?workspace=${workspace}`}>What we sent, and what it cost</Link></Typography>
+        <Typography variant="body2"><Link component={RouterLink} to={workspace === "live" ? "/briefing?workspace=live" : "/briefing"}>This morning's briefing</Link></Typography>
+      </Box>
+    </Box>
+  );
+}
+
 /** What the morning says when the AI was stopped: the budget spent, or the gateway off (Phase 5, task 3). */
 function aiStoppedLines(a: MorningBody["aiStopped"] | undefined): string[] {
   if (!a) return [];
@@ -162,6 +160,7 @@ function aiStoppedLines(a: MorningBody["aiStopped"] | undefined): string[] {
   return lines;
 }
 
+/** What a site's team rules file gave, in words (data-dictionary.md, Team rules). Never from a run's diff. */
 function teamRulesLine(r: MorningBody["siteRules"][number]): string {
   const read = r.readAt ? `, read from production ${when(r.readAt)}` : "";
   const counts = `${r.sensitivePaths} sensitive ${r.sensitivePaths === 1 ? "path" : "paths"}, ${r.excludedPaths} excluded, ${r.notes} ${r.notes === 1 ? "note" : "notes"}`;
