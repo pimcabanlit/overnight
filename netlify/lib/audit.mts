@@ -16,7 +16,7 @@ import { audits, type DiffFile, type LineRef } from "./schema.mts";
 import type { SummaryRow } from "./summarize.mts";
 
 export type Source = "claim" | "summary";
-export type Verdict = "supported" | "unsupported";
+export type Verdict = "supported" | "unsupported" | "unchecked";
 export type Mark = { source: Source; sentence: string; verdict: Verdict; lines: LineRef[] };
 export type Finding = { text: string; lines: LineRef[] };
 export type Audit = { marks: Mark[]; mismatch: Finding | null; needsPerson: { reason: string; lines: LineRef[] } | null };
@@ -90,11 +90,11 @@ export function parseAudit(answer: string, asked: { claim: string[]; summary: st
     const { source, n, verdict, lines } = (m ?? {}) as Record<string, unknown>;
     if (source !== "claim" && source !== "summary") return null;
     if (!Number.isInteger(n) || (n as number) < 1 || (n as number) > asked[source].length) return null;
-    if (verdict !== "supported" && verdict !== "unsupported") return null;
+    if (verdict !== "supported" && verdict !== "unsupported" && verdict !== "unchecked") return null;
     const key = `${source}:${n}`;
     if (seen.has(key)) return null;
-    const checked = checkLines(lines, index);
-    if (checked.length === 0) return null;
+    const checked = verdict === "unchecked" && Array.isArray(lines) && lines.length === 0 ? [] : checkLines(lines, index);
+    if (checked.length === 0 && verdict !== "unchecked") return null;
     seen.set(key, { source, sentence: asked[source][(n as number) - 1]!, verdict, lines: checked });
   }
   const marks: Mark[] = [];
