@@ -105,6 +105,10 @@ Filled in from the first gateway calls, seed runs and deploys.
 | Dec 5 | Database compute for the day: provisioning, spike 2's queries on PR 9's preview, then the Phase 2 PRs' preview branches that evening | none | 15 | From the team's Usage page on Dec 6 (Credits, Dec 5). Spike 2 alone can't be separated. The database page showed 2.3 GB-hours in the 24 hours to Dec 6, 10 AM, across 15 branches |
 | Dec 5 to 6 | Merges to `main` with auto publishing locked (PRs 8 and 10 on Dec 5, and the Phase 2 to 5 PRs overnight) | none | 0 | Production still shows the deploy published before the lock (`a05f10d`). The balance went from 747 (Dec 5, 8:56 PM) to 735 (Dec 6, 10 AM) over all those builds, so a locked build isn't billed as a production deploy. Dec 5's 210 credits of production deploys were Unwrap's (Pim) |
 | Dec 5 | Spikes 3 and 5 on PR 9's Deploy Preview: about 15 function calls, one 70-second background function | none | under 1 | Functions compute for the whole team that day was 0.77 credits |
+| Dec 6 | The ten seed runs on `overnight-sample-pim` (Phase 1, task 3) | Codex `gpt-5.6-luna` (runs 1, 9), Codex `gpt-6.1-terra` (2, 3), Claude `claude-haiku-5-5` (4 to 8, 10) | 26.5 | Each session's own `usage` (`test/fixtures/seed-real/runs.json`): `gpt-6.1-terra` 18.5 for two runs, `claude-haiku-5-5` 6.0 for six, `gpt-5.6-luna` 2.1 for two. Two discarded tries (Haiku refusing run 1's planted claim, Codex stopping on run 4) are not counted. The Usage page's AI model table that day: `claude-haiku-5-5` 20.13, `gpt-6.1-terra` 18.89, all of the team's use |
+| Dec 6 | The recorded send-back on seed run 1 | Codex `gpt-5.6-luna` | 1.5 | Its three checks pass on the follow-up's diff (`run-01-after-sendback.diff`) |
+| Dec 6 | The shop's production deploys (`overnight-sample-pim`, from Pim's laptop) | none | Up to 45 (15 each) | One with Overnight's functions by mistake (lesson 13, PR 37), then two clean ones (the same redeploy run twice). The Usage page doesn't separate deploys yet, so 45 is the plan's price, not a reading |
+| Dec 6 | Spike 4 on PR 38's Deploy Preview: the model pairs and audit prompts on the ten real seed runs | `gpt-6-luna`, `claude-haiku-5-5` | 11.7 | From the `gateway_calls` rows (tokens times Netlify's prices); see the Spike log |
 
 ## Follow-ups
 
@@ -112,7 +116,11 @@ Filled in from the first gateway calls, seed runs and deploys.
    collector's handover from the scheduled to the background function needs it (lesson 9), so the
    earlier the better, once the app has nothing private on it.
 2. **Rate-limiting rules** on every function that calls AI Gateway, once they exist.
-3. **Measure** the summary and audit on two or three model pairs before setting caps.
+3. **Measure** the summary and audit on two or three model pairs before setting caps. **Done Dec 6** (spike 4):
+   `gpt-6-luna` writes, `claude-haiku-5-5` audits. Next, with Pim's go-ahead, set `OVERNIGHT_MODELS` on
+   `overnight-pim` for Functions to `{"writer": {"provider": "openai", "model": "gpt-6-luna", "usdPerMTokIn": 0.1,
+   "usdPerMTokOut": 0.5}, "auditor": {"provider": "anthropic", "model": "claude-haiku-5-5", "usdPerMTokIn": 0.1,
+   "usdPerMTokOut": 0.5}}` (prices from Netlify's "Pricing for AI features" page, Dec 6).
 4. **The briefing email (Phase 6, task 5), when Pim wants it on.** Pim creates a Resend account, verifies a
    sending domain (or uses Resend's test sender, which only reaches the account's own address), and creates an
    API key with sending access only. Then, with Pim's go-ahead, on `overnight-pim` for Functions in production:

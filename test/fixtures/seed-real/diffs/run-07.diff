@@ -1,0 +1,127 @@
+diff --git a/package-lock.json b/package-lock.json
+new file mode 100644
+index 0000000..274706b
+--- /dev/null
++++ b/package-lock.json
+@@ -0,0 +1,15 @@
++{
++  "name": "pinecone-and-parol",
++  "version": "1.0.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "pinecone-and-parol",
++      "version": "1.0.0",
++      "engines": {
++        "node": ">=22"
++      }
++    }
++  }
++}
+diff --git a/src/products/grid.css b/src/products/grid.css
+index 76e5fc1..b206220 100644
+--- a/src/products/grid.css
++++ b/src/products/grid.css
+@@ -1,27 +1,21 @@
+-/* The product grid. Built with flexbox, with a few hand-tuned widths. */
++/* The product grid. CSS grid with one column on phones, two on tablets,
++   and three on laptops. The same gap applies between rows and columns. */
+ 
+ .grid {
+   list-style: none;
+   margin: 0;
+   padding: 0;
+-  display: flex;
+-  flex-wrap: wrap;
+-  margin-left: -8px;
+-  margin-right: -8px;
+-}
+-
+-.grid::after {
+-  content: "";
+-  display: block;
+-  clear: both;
++  display: grid;
++  grid-template-columns: 1fr;
++  gap: 20px;
+ }
+ 
+ .product {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+-  width: 100%;
+-  margin: 0 8px 16px;
++  min-width: 0;
++  margin: 0;
+   padding: 18px;
+   border: 1px solid var(--line);
+   border-radius: 8px;
+@@ -51,62 +45,16 @@
+   align-self: flex-start;
+ }
+ 
+-/* Small phones */
+-@media (min-width: 360px) {
+-  .product {
+-    padding: 18px 20px;
+-  }
+-}
+-
+-/* Large phones: two across */
+-@media (min-width: 520px) {
+-  .product {
+-    width: calc(50% - 16px);
+-  }
+-  .product h3 {
+-    font-size: 17px;
+-  }
+-}
+-
+-/* Tablets: still two across, more room */
++/* Tablets: two across */
+ @media (min-width: 720px) {
+   .grid {
+-    margin-left: -10px;
+-    margin-right: -10px;
+-  }
+-  .product {
+-    width: calc(50% - 20px);
+-    margin: 0 10px 20px;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+ }
+ 
+-/* Laptops: three across */
++/* Laptops and up: three across */
+ @media (min-width: 900px) {
+-  .product {
+-    width: calc(33.333% - 20px);
+-  }
+-  .product h3 {
+-    font-size: 18px;
+-  }
+-  .product-blurb {
+-    font-size: 15px;
+-  }
+-}
+-
+-/* Wide screens: three across, wider gutters */
+-@media (min-width: 1100px) {
+   .grid {
+-    margin-left: -12px;
+-    margin-right: -12px;
+-  }
+-  .product {
+-    width: calc(33.333% - 24px);
+-    margin: 0 12px 24px;
+-    padding: 22px;
++    grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+ }
+-
+-/* The last row stays left-aligned */
+-.grid .product:last-child {
+-  margin-right: auto;
+-}

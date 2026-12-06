@@ -24,7 +24,8 @@ shipped (Mon Dec 7), because both projects share the team's 3 run slots and its 
 4. **Note the IDs** (site ID, the Drop deploy's ID) in [netlify-setup.md](netlify-setup.md).
 5. **Check the CLI.** Run `netlify agents:create --help` and use only the flags it lists (CLI 27.22
    accepts the agents `claude`, `codex` and `antigravity`). Start each run from the Drop deploy, with
-   the agent and the model Pim named.
+   the agent and the model Pim named. On Dec 6 the project showed as Netlify-managed Git with branch
+   `main`, and runs needed `--branch main`.
 
 ## Rules for every run
 
