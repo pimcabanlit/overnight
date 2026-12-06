@@ -117,7 +117,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | Trends | `netlify/functions/trends.mts`, `netlify/lib/trends.mts`, `/api/mine/trends` in `netlify/functions/mine.mts` | Built (Phase 5, task 1). `GET /api/trends?workspace=&range=7\|14`: counts over the last 7 or 14 mornings, a morning being a finished collection and its runs those created inside its window: runs by tier each morning, runs reviewed, audit catches (runs with an unsupported claim sentence or a mismatch), the folders flagged most (`TREND_PATHS_MAX`), and per agent, plus one person's answers per rule (a send-back whose checks passed counts its flags as fixed), send-backs and first-round convergence, approvals and rounds to approve, and skim runs cleared (times `MINUTES_PER_SKIM_RUN`, an assumption the page names). The shared route counts nobody's decisions in the demo and the reviewer's in the live workspace, and is cached like the morning (demo durable, tag `demo`; live 60 seconds, tag `live`); `GET /api/mine/trends` counts a demo visitor's own rows, never cached, and answers `{ trends: null }` without waking the database when there is no visitor cookie |
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited. Answers are built (Phase 4, task 2; logic in `netlify/lib/act.mts`, who is acting in `netlify/lib/actors.mts`): `{ workspace, action: "answer", flagId, answer, word? }`, checked field by field before anything is written; the visitor cookie is set only with a stored answer; the live workspace needs a live `overnight_reviewer` session. Task 3 adds `approve` and `archive` (`{ runId }`, `netlify/lib/decide.mts`), `send_back` (`{ runId, note }`, `netlify/lib/sendback.mts`), and `sign_in` (`{ passphrase }`) and `sign_out` in the live workspace (`netlify/lib/reviewer.mts`) |
 | `mine` | `netlify/functions/mine.mts` | `GET /api/mine?workspace=&run=`: the acting person's own answers, decisions and send-backs on a run and its flags still to answer (with no `run`, their decisions in the workspace, from which the demo morning counts what this visitor cleared), `private, no-store`. To the signed-in reviewer it also says whether real send-backs are on and how many are left today. A demo visitor with no cookie gets an empty answer without waking the database; in the live workspace, the reviewer's answers, readable by everyone, and whether this request is the reviewer's |
-| `ai` | `netlify/functions/ai.mts` | `POST /api/ai/note` with `{ workspace, runId }`: the drafted note for this person's next send-back (`netlify/lib/note.mts`, `netlify/lib/ai.mts`). Rate limited (10 a minute), inside the budget and the per-person cap; past either, or with no gateway, the note is drafted from the rules alone at no cost (and "Try your own diff", if built) |
+| `ai` | `netlify/functions/ai.mts` | `POST /api/ai/note` with `{ workspace, runId }`: the drafted note for this person's next send-back (`netlify/lib/note.mts`, `netlify/lib/ai.mts`). Rate limited (10 a minute), inside the budget and the per-person cap; past either, or with no gateway, the note is drafted from the rules alone at no cost. `POST /api/ai/try` with `{ diff, task?, claim? }`: "Try your own diff" (`netlify/lib/try.mts`, Phase 6, task 2), under the same rate limit, below |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |
 | Gateway module | `netlify/lib/gateway.mts` | Every AI Gateway call: the SDKs, the models from settings, timeouts, the budget, the `gateway_calls` row |
 | Scanner | `netlify/lib/scanner/` | One file per rule, each a pure function from a parsed diff to flags |
@@ -138,9 +138,10 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `/runs/:id/sent` | What we sent: every gateway call for a run |
 | `/sent` | What we sent for the whole morning (the top bar's link) |
 | `/self-check` | How good is the reviewer: the self-check's scores (Phase 6, task 1) |
+| `/try` | Try your own diff: paste a diff and get the rules, the summary, the audit and the tier, live (Phase 6, task 2) |
 
 The API sits under `/api/` (`/api/morning`, `/api/runs/:id`, `/api/trends`, `/api/mine`, `/api/mine/trends`, `/api/runs/:id/sent`,
-`/api/act`, `/api/ai/note`, `/api/selfcheck`), each a function with a `config.path`.
+`/api/act`, `/api/ai/note`, `/api/ai/try`, `/api/selfcheck`), each a function with a `config.path`.
 
 ## The self-check
 
@@ -159,6 +160,30 @@ or whose audit didn't come back, leaves the score incomplete, finished from the 
 with the complete one before it on the same set, cached on the CDN for an hour (tag `selfcheck`). A candidate
 prompt can be scored before it ships (`runSelfCheck`'s `prompts`, cached by its own version): that is how the
 test shows a worse prompt failing the comparison. Nothing the self-check does writes a flag, a run or a decision.
+
+## Try your own diff
+
+Built (Phase 6, task 2). A visitor (a judge, usually) pastes a unified diff, with the task and the agent's claim
+if they have them, on `/try`. `POST /api/ai/try` is a second path of the `ai` function, so it shares that
+function's rate limit (10 a minute per IP; Personal allows only two code-based rules). The body is checked first
+(data-dictionary.md, Validation rules): a diff over `TRY_DIFF_MAX_BYTES` (16 KB) or `TRY_FILES_MAX` (20) files, or
+one that doesn't parse as a diff, is refused with a plain message and writes nothing; a big diff is never cut,
+so nothing is reviewed that the visitor didn't see whole. Then the same code as a morning: `prepareDiff`
+(sanitized, secrets redacted, lock and excluded files kept from the models), the scanner with no site's own
+rules, `summarize`, `audit` (the claim and the summary checked against the numbered diff), and `computeTier`.
+Each model call has `TRY_MODEL_TIMEOUT_MS` (13 seconds) so both finish inside the function's 60. The diff, the
+task and the claim reach the models only quoted inside their tags (a `</diff>` in the paste becomes
+`&lt;/diff>`), and the page shows everything as React text.
+
+Spend is bounded four ways: the daily budget, the rate limit, a per-visitor cap (`try:visitor:<id>`,
+`CAP_TRIES_PER_VISITOR_PER_DAY`, 3) and a whole-site cap (`try:all`, `CAP_TRIES_PER_DAY`, 50), both claimed in
+`usage_counters` before any call. Past any of them, or with the gateway off, the rules still run at no cost and
+the page says why; a run the audit didn't check is never skim. A try's summaries and audits are cached under
+their own key (`try:` and a hash of the diff with the task), apart from the morning's, because the summary cache
+is keyed by the diff alone: a visitor's task can never become, overwrite or read a real run's summary of the same
+diff. The same diff and task pasted again costs nothing (it still counts as a try). Nothing is
+stored but the two `gateway_calls` rows (`try`, demo workspace, no run), which `/sent` lists without their text,
+and the caches. The visitor cookie is set only when a model may be asked.
 
 ## The Agent Runners module
 

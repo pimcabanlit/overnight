@@ -128,8 +128,8 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 
 ## The top bar
 
-On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, Self-check,
-How it works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+On every page: the mark and name (to the morning), the nav (Morning, Trends, What we sent, Try your diff,
+Self-check, How it works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark.
 
@@ -267,6 +267,19 @@ four totals (planted risks caught, false alarms, claim verdicts right, cost) and
 versions, rules version and eval set. Then run by run: what was written down, what Overnight did, and the result
 in words ("Caught", "Missed", "Clean, no alarm", "False alarm", "Not scored"), with each miss in plain words.
 Earlier scores in a list. With no score, the exam itself, and a line saying whether the self-check is on.
+
+### Try your own diff (`/try`)
+
+Built (Phase 6, task 2). The kicker, "Review a diff of your own", and one paragraph; then, in plain words, where
+the paste goes (AI Gateway, the two models, secrets redacted first, listed on What we sent) and "Don't paste code
+you can't share", with the 16 KB and 20-file caps. The form: "The diff" (a mono textarea with a live "N of 16 KB"
+count that turns coral and says "too large to review" past the cap, which disables the button), the task and the
+claim (both optional), and "Review this diff" with a line on the daily tries. While it runs, a status line. A
+refusal is a coral alert with the plain message. The result: "The review" with the tier chip, the models and the
+cost, and the tries left; an amber note when only the rules ran (and why); then "Flags, from the rules" and "The
+claim, audited" side by side (one column at 375px), each line reference a link that marks its lines in the diff
+below and scrolls to them, the claim struck in coral where it isn't supported and the mismatch in amber; "In plain
+words" (the summary); and "The diff, as it was read (secrets redacted)", with the files the models never saw.
 
 ### How it works (a drawer from the top bar)
 

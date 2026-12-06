@@ -132,8 +132,8 @@ export type AuditInput = {
   summary: SummaryRow | null;
   /** Re-ask when the cached audit is `unavailable` (the next collection does; a page view never does). */
   retryUnavailable?: boolean;
-  /** "selfcheck" when the self-check asks (netlify/lib/selfcheck.mts); the call is recorded under it. */
-  purpose?: "selfcheck";
+  /** "selfcheck" or "try" when the self-check or "Try your own diff" asks; the call is recorded under it. */
+  purpose?: "selfcheck" | "try";
   /** A prompt to use instead of prompts/audit.md: the self-check scores a candidate with it. Cached by its version. */
   prompt?: Prompt;
 };

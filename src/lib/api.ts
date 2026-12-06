@@ -8,6 +8,7 @@ export type { ReviewStamp } from "../../netlify/lib/stamp.mts";
 export type { TierReasons, Tier } from "../../netlify/lib/tiers.mts";
 export type { Trends } from "../../netlify/lib/trends.mts";
 export type { SelfCheck, ScoreView as SelfCheckScore } from "../../netlify/lib/selfcheck.mts";
+export type { TryResult } from "../../netlify/lib/try.mts";
 
 export type Loaded<T> = { state: "loading" } | { state: "failed"; notFound: boolean } | { state: "ok"; body: T };
 
@@ -72,6 +73,9 @@ export const act = <T,>(body: Record<string, unknown>) => post<T>("/api/act", bo
 
 /** POST /api/ai/note: the drafted note for this person's next send-back on a run. */
 export const draftNote = (workspace: string, runId: string) => post<{ note: import("../../netlify/lib/note.mts").Note }>("/api/ai/note", { workspace, runId });
+
+/** POST /api/ai/try: a pasted diff reviewed live (rules, summary, audit, tier), or the plain message of a refusal. */
+export const tryDiff = (body: { diff: string; task: string; claim: string }) => post<{ result: import("../../netlify/lib/try.mts").TryResult }>("/api/ai/try", body);
 
 async function post<T>(url: string, body: Record<string, unknown>): Promise<{ ok: true; body: T } | { ok: false; message: string }> {
   try {

@@ -429,7 +429,13 @@ this order if time runs short.
    go-ahead, and the handover waits for the site to be public, like the collection's (spike 5).
 2. **"Try your own diff".** A judge pastes a diff (capped in size) and gets the scanner, the summary and
    the audit live, rate limited and inside the daily budget. Done when: a pasted diff is reviewed within
-   the caps, and an oversized or hostile one is refused or quoted as data.
+   the caps, and an oversized or hostile one is refused or quoted as data. **Built against the fakes
+   (Dec 6).** `/try` posts to `POST /api/ai/try`, a second path of the `ai` function (its rate limit). A
+   diff over 16 KB or 20 files, or not a diff, is refused and writes nothing; a hostile one reaches the
+   models quoted (`&lt;/diff>`) with its secrets redacted, and the page shows it as text. Each visitor gets
+   3 tries with AI a day and the site 50 (`CAP_TRIES_PER_VISITOR_PER_DAY`, `CAP_TRIES_PER_DAY`), inside the
+   daily budget; past any cap only the rules run and the page says why. A real try needs the gateway's
+   settings and Pim's go-ahead.
 3. **An MCP endpoint for agents.** Agents read their own review history and the team's rules before they
    start, a nod to agent experience. Done when: an MCP client lists the tools and reads a run's review.
 4. **Sign in with Netlify.** OAuth for any team, the token encrypted server-side, read endpoints only

@@ -38,5 +38,14 @@ export const AUDIT_SENTENCES_MAX = 30;
 export const LINES_PER_MARK_MAX = 10;
 /** Runs on one morning's page, at most: the newest open ones and those decided since the collection. */
 export const MORNING_RUNS_MAX = 100;
+/** "Try your own diff": the most of a pasted diff read, in bytes; a bigger one is refused, never cut. */
+export const TRY_DIFF_MAX_BYTES = 16 * 1024;
+/** "Try your own diff": the most files in a pasted diff. */
+export const TRY_FILES_MAX = 20;
+/** "Try your own diff": the claim and the task a visitor may add. */
+export const TRY_CLAIM_MAX_CHARS = 1_000;
+export const TRY_TASK_MAX_CHARS = 500;
+/** "Try your own diff": each model call's timeout, so the summary and the audit, each retried once, fit a synchronous function's 60 seconds. */
+export const TRY_MODEL_TIMEOUT_MS = 13_000;
 /** The most tokens a drafted note may write (thinking included); the budget reserves this much before each call. */
 export const NOTE_MAX_OUTPUT_TOKENS = 1_500;
