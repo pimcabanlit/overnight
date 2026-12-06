@@ -12,7 +12,7 @@ import { getDb } from "../lib/db.mts";
 import { createGateway } from "../lib/gateway.mts";
 import type { ModelSetting, Models } from "../lib/models.mts";
 import { createProviderClients } from "../lib/providers.mts";
-import { evalScores, gatewayCalls } from "../lib/schema.mts";
+import { audits, evalScores, gatewayCalls } from "../lib/schema.mts";
 import { runSelfCheck } from "../lib/selfcheck.mts";
 import { REAL_SET } from "../lib/spike-real-eval.mts";
 
@@ -35,7 +35,9 @@ export default async (req: Request) => {
     const db = await getDb();
     const scores = await db.select().from(evalScores).orderBy(desc(evalScores.createdAt)).limit(60);
     const calls = await db.select().from(gatewayCalls).where(eq(gatewayCalls.purpose, "selfcheck")).orderBy(desc(gatewayCalls.createdAt)).limit(200);
+    const marks = await db.select().from(audits).orderBy(desc(audits.id)).limit(100);
     return Response.json({
+      audits: marks.map((a) => ({ model: a.model, diffHash: a.diffHash, status: a.status, marks: a.marks, mismatch: a.mismatch })),
       scores: scores.map((s) => ({ at: s.createdAt, eval: s.evalVersion, writer: s.writerModel, auditor: s.auditorModel, status: s.status, caught: s.caught, planted: s.planted, falseAlarms: s.falseAlarms, verdictsRight: s.verdictsRight, credits: s.credits, details: s.details })),
       calls: calls.map((c) => ({ at: c.createdAt, provider: c.provider, model: c.model, promptVersion: c.promptVersion, outcome: c.outcome, inputTokens: c.inputTokens, outputTokens: c.outputTokens, credits: c.credits, ms: c.ms })),
     });
