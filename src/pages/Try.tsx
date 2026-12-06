@@ -4,9 +4,9 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker, Panel } from "../components/bits.tsx";
+import { Panel } from "../components/bits.tsx";
 import { DiffView } from "../components/DiffView.tsx";
-import { credits, Cross, lineText, Mono, Status, Tick, TierChip, Warn } from "../components/review.tsx";
+import { credits, Cross, lineText, Mono, Status, Tick, TierLabel, Warn } from "../components/review.tsx";
 import { tryDiff, type LineRef, type TryResult } from "../lib/api.ts";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
@@ -42,7 +42,6 @@ export function Try() {
   return (
     <>
       <Box sx={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: 760 }}>
-        <Kicker>Try your own diff</Kicker>
         <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>Review a diff of your own</Typography>
         <Typography>
           Paste a unified diff (the output of <Mono>git diff</Mono>), and what the agent says it did if you have it. Overnight runs the same rules, summary,
@@ -95,7 +94,7 @@ function Result({ r }: { r: TryResult }) {
     <Box component="section" aria-labelledby="try-result" sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px" }}>
         <Typography variant="h2" component="h2" id="try-result">The review</Typography>
-        {r.tier && <TierChip tier={r.tier} />}
+        {r.tier && <TierLabel tier={r.tier} />}
         <Typography variant="body2">{r.models ? <>Writer <Mono>{r.models.writer}</Mono>, auditor <Mono>{r.models.auditor}</Mono>, {credits(r.credits)}.</> : "No model was asked."}{r.triesLeft !== null ? ` ${r.triesLeft} tries with AI left today.` : ""}</Typography>
       </Box>
       {r.aiMessage && (

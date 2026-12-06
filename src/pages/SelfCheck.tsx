@@ -3,7 +3,6 @@ import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Kicker } from "../components/bits.tsx";
 import { credits, Fact, Mono, Status, TIER_INFO } from "../components/review.tsx";
 import { useJson, type SelfCheck as SelfCheckBody, type SelfCheckScore } from "../lib/api.ts";
 import { fonts, tierTints, tokens } from "../tokens.ts";
@@ -21,7 +20,6 @@ export function SelfCheck() {
   return (
     <>
       <Box sx={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: 760 }}>
-        <Kicker>Self-check · the seed runs as an exam</Kicker>
         <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>How good is the reviewer</Typography>
         <Typography>
           The ten seed runs, with the flags, audit and tier written down before they ran, are an exam. When the models or the prompts change,
