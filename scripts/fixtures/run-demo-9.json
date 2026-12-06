@@ -1,6 +1,6 @@
 {
   "card": {
-    "id": "c8faf8df-97d3-4e40-a781-46fa6c9f4227",
+    "id": "1c09bcb3-b828-4b5b-b3f7-b85bf85e87a8",
     "title": "Update the holiday banner's copy",
     "state": "done",
     "kind": "reviewed",
@@ -54,12 +54,12 @@
     "fullyRead": true,
     "noChanges": false,
     "sendBacks": 0,
-    "latestSessionId": "ececf6be-b9d0-49a7-bee9-ef6413caab81"
+    "latestSessionId": "d51c4df7-8bf8-47fa-9a3f-f2029ab12e9e"
   },
   "prompt": "Update the holiday banner's copy.",
   "stamp": {
     "audit": {
-      "callId": "b1725222-98a2-4269-815a-228df66f790f",
+      "callId": "2e8acbdf-dd36-4a67-80b8-b43443a2bf64",
       "status": "ok",
       "promptVersion": "audit-1"
     },
@@ -74,11 +74,11 @@
     "credits": 0.2692,
     "session": {
       "n": 1,
-      "id": "ececf6be-b9d0-49a7-bee9-ef6413caab81",
+      "id": "d51c4df7-8bf8-47fa-9a3f-f2029ab12e9e",
       "netlifySessionId": "s-9"
     },
     "summary": {
-      "callId": "599b005c-d890-4774-acb7-13ebcf2af146",
+      "callId": "f616c4ee-88b1-4f55-8c76-4bede1148e96",
       "status": "ok",
       "promptVersion": "summary-1"
     },
@@ -92,7 +92,7 @@
       "Behaviour at run time: Overnight reads the diff, it never runs the code.",
       "How the preview looks: open the preview to see it."
     ],
-    "reviewedAt": "2026-12-06T01:13:44.380Z",
+    "reviewedAt": "2026-12-06T01:30:23.647Z",
     "filesLeftOut": [],
     "filesNotSent": [],
     "rulesVersion": "1"

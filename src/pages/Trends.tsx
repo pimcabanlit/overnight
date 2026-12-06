@@ -171,7 +171,7 @@ function TierPanel({ t }: { t: TrendsBody }) {
   const tiers = [...TIER_ORDER];
   return (
     <Box2 id="trend-tiers" title="Runs by tier, each morning">
-      {t.mornings.length < 2 && <Empty>Not enough mornings yet: this chart starts at two. {t.mornings.length === 1 ? "The one morning so far is in the table below." : ""}</Empty>}
+      {t.mornings.length === 1 && <Empty>Not enough mornings yet: this chart starts at two. The one morning so far is in the table below.</Empty>}
       {t.mornings.length >= 2 && (
         <>
           <Box role="img" aria-label={`Runs by tier over ${plural(t.mornings.length, "morning")}; the table below has the numbers`} sx={{ display: "flex", alignItems: "flex-end", gap: "6px", height: 150 }}>

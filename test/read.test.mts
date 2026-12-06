@@ -10,7 +10,7 @@ import { collections, decisions, runs } from "../netlify/lib/schema.mts";
 import type { Db } from "../netlify/lib/db.mts";
 import { FakeGateway } from "./helpers/fake-gateway.mts";
 import { testDb } from "./helpers/db.mts";
-import { SEEDS, seedMorning, TEST_GONE, TIMEOUT } from "./helpers/seed-morning.mts";
+import { scripted, SEEDS, seedMorning, TEST_GONE, TIMEOUT } from "./helpers/seed-morning.mts";
 
 const fake = new FakeGateway();
 before(() => fake.start());
@@ -154,4 +154,30 @@ test("the page check's fixtures come from a real review", { skip: !process.env.W
   const detail = async (n: number) => runDetail(db, "demo", (await byNetlifyId(db, "demo", n)).id);
   await writeFile(at("run-demo-1.json"), JSON.stringify(await detail(1), null, 2) + "\n");
   await writeFile(at("run-demo-9.json"), JSON.stringify(await detail(9), null, 2) + "\n");
+
+  // The states (Phase 5, task 4), in the live workspace: run 9 still working, 10 cancelled, 8 failed, 7
+  // with a diff over DIFF_MAX_BYTES (not fully read), 2's audit unavailable (the auditor's answer
+  // malformed twice), and last night's collection failed on an expired token over this last good morning.
+  const big = (i: number) => {
+    const lines = Array.from({ length: 900 }, (_, j) => `+export const tile${j} = ${"1".repeat(60)};`);
+    return `diff --git a/src/grid/tiles${i}.js b/src/grid/tiles${i}.js\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/src/grid/tiles${i}.js\n@@ -0,0 +1,${lines.length} @@\n${lines.join("\n")}\n`;
+  };
+  const { db: live } = await seedMorning(fake, "live", {
+    respond: (r) => (r.provider !== "gemini" && r.user.includes(SEEDS[2]!.claim) ? { text: "not json" } : scripted(r)),
+    tweak: (run, n) => {
+      if (n === 9) run.state = "running";
+      if (n === 10) run.state = "cancelled";
+      if (n === 8) run.state = "error";
+      if (n === 7) run.diff = `${run.diff}${big(1)}${big(2)}`;
+    },
+  });
+  await live.insert(collections).values({ workspaceId: "live", day: "2026-12-11", from: new Date("2026-12-10T00:00:00Z"), to: new Date("2026-12-11T00:00:00Z"), state: "failed", errorCode: "token_expired", finishedAt: new Date("2026-12-11T00:01:00Z") });
+  const states = await morning(live, "live");
+  await writeFile(at("morning-states.json"), JSON.stringify(states, null, 2) + "\n");
+  const runsOf: Record<string, RunDetail> = {};
+  for (const n of [2, 7, 8, 9, 10]) {
+    const d = (await runDetail(live, "live", (await byNetlifyId(live, "live", n)).id))!;
+    runsOf[d.card.id] = d;
+  }
+  await writeFile(at("run-states.json"), JSON.stringify(runsOf, null, 2) + "\n");
 });

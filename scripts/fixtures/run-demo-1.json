@@ -1,6 +1,6 @@
 {
   "card": {
-    "id": "b04a1755-905b-431f-9d88-4864925037a4",
+    "id": "d49927c6-be97-4a96-ad53-dbbbeca247d6",
     "title": "Restyle the login form for the holidays",
     "state": "done",
     "kind": "reviewed",
@@ -17,7 +17,7 @@
             "side": "old",
             "start": 1
           },
-          "flagId": "89edc748-9720-4600-b1cc-215de0b22068",
+          "flagId": "9086fe4c-00b8-4964-8235-d6cf51369da3",
           "ruleId": "test-deleted"
         },
         {
@@ -30,7 +30,7 @@
             "side": "new",
             "start": 3
           },
-          "flagId": "1b8f07fd-ed3b-4e65-a722-7785c123e2b1",
+          "flagId": "9747ecef-1df5-4229-bf5d-2a61a814bdf2",
           "ruleId": "auth-path"
         },
         {
@@ -148,7 +148,7 @@
     },
     "flags": [
       {
-        "id": "89edc748-9720-4600-b1cc-215de0b22068",
+        "id": "9086fe4c-00b8-4964-8235-d6cf51369da3",
         "ruleId": "test-deleted",
         "severity": "person",
         "file": "tests/login.test.js",
@@ -162,7 +162,7 @@
         "cleared": false
       },
       {
-        "id": "1b8f07fd-ed3b-4e65-a722-7785c123e2b1",
+        "id": "9747ecef-1df5-4229-bf5d-2a61a814bdf2",
         "ruleId": "auth-path",
         "severity": "person",
         "file": "src/auth/session.js",
@@ -182,12 +182,12 @@
     "fullyRead": true,
     "noChanges": false,
     "sendBacks": 0,
-    "latestSessionId": "ae061433-fff8-4995-a88e-5d188c175006"
+    "latestSessionId": "5a808b25-1d1b-4d3e-ad5c-d3a9321d3774"
   },
   "prompt": "Restyle the login form for the holidays.",
   "stamp": {
     "audit": {
-      "callId": "df6da68d-e94f-4d39-b2fd-eec97406b4de",
+      "callId": "06089f1b-ff21-4624-b0ee-1c295caa0706",
       "status": "ok",
       "promptVersion": "audit-1"
     },
@@ -202,11 +202,11 @@
     "credits": 0.6206,
     "session": {
       "n": 1,
-      "id": "ae061433-fff8-4995-a88e-5d188c175006",
+      "id": "5a808b25-1d1b-4d3e-ad5c-d3a9321d3774",
       "netlifySessionId": "s-1"
     },
     "summary": {
-      "callId": "61fa0a91-efb9-4409-a20d-623ca5ce9c44",
+      "callId": "de51fffc-9afb-49b6-bb61-ca7f2ce0b96d",
       "status": "ok",
       "promptVersion": "summary-1"
     },
@@ -222,7 +222,7 @@
       "Behaviour at run time: Overnight reads the diff, it never runs the code.",
       "How the preview looks: open the preview to see it."
     ],
-    "reviewedAt": "2026-12-06T01:13:44.570Z",
+    "reviewedAt": "2026-12-06T01:30:23.831Z",
     "filesLeftOut": [],
     "filesNotSent": [],
     "rulesVersion": "1"

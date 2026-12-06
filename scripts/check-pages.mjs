@@ -37,10 +37,33 @@ const budgetRun = (r) => {
 // A run nobody audited is never skim (tiers.mts), so the skim runs are one look here.
 const budgetCards = morningDemo.runs.map((c) => ({ ...budgetRun({ card: c, stamp: null }).card, ...(c.tier === "skim" ? { tier: "one_look" } : {}) }));
 const budgetMorning = { ...morningDemo, models: { writer: [], auditor: [] }, aiStopped: { budget: morningDemo.total, off: 0 }, counts: { ...morningDemo.counts, skim: 0, one_look: morningDemo.counts.one_look + morningDemo.counts.skim }, runs: budgetCards };
+// The states (Phase 5, task 4), each served to a request that carries `overnight_mock=<state>`:
+// `loading` holds every read for a while; `failed` answers every read with a 500; `quiet` is a demo with
+// no runs; `states` is the live workspace from a real review (`WRITE_MORNING_FIXTURES=1`): a run still
+// working, one cancelled, one failed, one too large to read in full, one whose audit was unavailable, and
+// last night's collection failed on an expired token over the last good morning.
+const morningStates = await fixture("morning-states.json");
+const runStates = await fixture("run-states.json");
+const quietDemo = { ...morningDemo, collection: { ...morningDemo.collection, runsSeen: 0 }, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
+const quietTrends = { ...trendsDemo, morningsAvailable: 0, mornings: [], totals: { runsReviewed: 0, sendBacks: 0, convergedFirstRound: 0, flagsAnswered: 0, auditCatches: 0 }, paths: [], rules: [], agents: [], attention: { ...trendsDemo.attention, skimCleared: 0, minutes: 0 } };
+const LOADING_MS = 2500;
 async function api(url, res, req) {
   const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   const workspace = url.searchParams.get("workspace") ?? "demo";
-  if (/overnight_mock=budget/.test(req.headers.cookie ?? "")) {
+  const mode = (req.headers.cookie ?? "").match(/overnight_mock=(\w+)/)?.[1] ?? null;
+  if (mode === "loading" && req.method === "GET") await new Promise((r) => setTimeout(r, LOADING_MS));
+  if (mode === "failed" && req.method === "GET") return json(500, { error: "internal" });
+  if (mode === "quiet" && req.method === "GET") {
+    if (url.pathname === "/api/morning") return json(200, { ...quietDemo, workspace });
+    if (url.pathname === "/api/trends") return json(200, { ...quietTrends, workspace });
+    if (url.pathname === "/api/sent") return json(200, { calls: [] });
+  }
+  if (mode === "states" && req.method === "GET") {
+    const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
+    if (url.pathname === "/api/morning" && workspace === "live") return json(200, morningStates);
+    if (r && workspace === "live") return runStates[r[1]] ? json(200, runStates[r[1]]) : json(404, { error: "not_found" });
+  }
+  if (mode === "budget") {
     const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
     if (url.pathname === "/api/morning" && workspace === "demo") return json(200, budgetMorning);
     if (r && workspace === "demo" && runDemo[r[1]]) return json(200, budgetRun(runDemo[r[1]]));
@@ -111,6 +134,58 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["trends-live", "/trends?workspace=live"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["missing", "/nope"]];
+// Text below WCAG 2.2 AA against what is really behind it (look-and-feel.md, Contrast): 4.5:1, or 3:1
+// for large text. Translucent backgrounds are laid over what is under them; disabled controls are exempt.
+function lowContrast() {
+  const rgba = (s) => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [r, g, b, a]; };
+  const over = (top, under) => top.slice(0, 3).map((c, i) => c * top[3] + under[i] * (1 - top[3])).concat(1);
+  const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const bgOf = (e) => { const layers = []; for (let n = e; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] === 1) break; } } let bg = [255, 255, 255, 1]; for (const l of layers.reverse()) bg = over(l, bg); return bg; };
+  const out = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    const e = t.parentElement;
+    if (!e || seen.has(e) || !t.textContent.trim()) continue;
+    seen.add(e);
+    const r = e.getBoundingClientRect();
+    const c = getComputedStyle(e);
+    if (!r.width || !r.height || c.visibility === "hidden" || Number(c.opacity) === 0 || e.closest("[disabled], .Mui-disabled, [aria-hidden=true]") || r.right < 0) continue;
+    // A card dimmed on purpose (cleared) is exempt like a disabled control.
+    let op = 1; for (let n = e; n; n = n.parentElement) op *= Number(getComputedStyle(n).opacity);
+    if (op < 1) continue;
+    const fg = rgba(c.color); if (!fg) continue;
+    const bg = bgOf(e);
+    const a = lum(over(fg, bg)), b = lum(bg);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const size = parseFloat(c.fontSize), bold = Number(c.fontWeight) >= 700;
+    const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+    if (ratio < need) out.push(`"${t.textContent.trim().slice(0, 40)}" ${ratio.toFixed(2)}:1`);
+  }
+  return [...new Set(out)].slice(0, 5);
+}
+
+// [state, name, path, what the page must say]. The runs are picked by title from the states fixture.
+const stateRun = (title) => `/live/runs/${Object.values(runStates).find((r) => r.card.title.startsWith(title)).card.id}`;
+const statePages = [
+  ...[["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent"]].map(([name, path]) => ["loading", name, path, name === "home" ? "Open this morning" : /^Loading/]),
+  ["failed", "home", "/", "The demo morning's count couldn't load"],
+  ["failed", "morning", "/demo", "Couldn't load this morning. Try again in a moment."],
+  ["failed", "run", `/demo/runs/${demoMoment.card.id}`, "Couldn't load the run. Try again in a moment."],
+  ["failed", "trends", "/trends", "Couldn't load the trends. Try again in a moment."],
+  ["failed", "sent", "/sent", "Couldn't load what was sent. Try again in a moment."],
+  ["quiet", "morning", "/demo", "Quiet night: nothing to review."],
+  ["quiet", "trends", "/trends", "No morning has been collected yet."],
+  ["quiet", "sent", "/sent", "No AI Gateway call has been made in this workspace yet."],
+  ["states", "morning", "/live", "Last night's collection failed"],
+  ["states", "run-audit-unavailable", stateRun("Add a gift-wrap"), "Audit unavailable: the second model's answer didn't check out"],
+  ["states", "run-not-fully-read", stateRun("Make the product grid"), /[Nn]ot fully read/],
+  ["states", "run-failed", stateRun("Add a \"back to top\""), /^The run ended in an error\./],
+  ["states", "run-cancelled", stateRun("Fix a typo"), /^The run was cancelled before it finished/],
+  ["states", "run-waiting", stateRun("Update the holiday"), /^Still working: this run is picked up/],
+  ["budget", "morning", "/demo", /^Today's AI budget is spent/],
+  ["budget", "run", `/demo/runs/${demoMoment.card.id}`, /^Not audited yet: today's AI budget is spent/],
+];
 const browser = await chromium.launch();
 const problems = [];
 if (shotsAt) await mkdir(shotsAt, { recursive: true });
@@ -119,7 +194,7 @@ for (const width of [375, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
     let current = "";
     // The browser logs a 404 it fetched as a console error; on the page that tests the "no such run" state, that one is expected.
-    page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && problems.push(`${width} ${reducedMotion}: ${m.text()}`));
+    page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && !(current.startsWith("failed-") && /status of 500/.test(m.text())) && problems.push(`${width} ${reducedMotion}: ${m.text()}`));
     page.on("pageerror", (e) => problems.push(`${width} ${reducedMotion}: ${e.message}`));
     for (const [name, path] of pages) {
       current = name;
@@ -129,6 +204,49 @@ for (const width of [375, 1280]) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       if (wide) problems.push(`${name} at ${width}: sideways scroll`);
       if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `${name}-${width}.png`), fullPage: true });
+    }
+    // Done when (Phase 5, task 4): every page in each state, with a screenshot, reduced motion off and on.
+    for (const [mode, name, path, expect] of statePages) {
+      current = `${mode}-${name}`;
+      await page.context().addCookies([{ name: "overnight_mock", value: mode, url: base + "/" }]);
+      if (mode === "loading") {
+        await page.goto(base + path, { waitUntil: "domcontentloaded" });
+        await page.getByText(expect).first().waitFor({ timeout: LOADING_MS }).catch(() => problems.push(`${current} at ${width}: no loading state`));
+      } else {
+        await page.goto(base + path, { waitUntil: "networkidle" });
+        if (!(await page.getByText(expect).first().isVisible())) problems.push(`${current} at ${width} ${reducedMotion}: doesn't say ${expect}`);
+      }
+      const h1 = await page.locator("h1").count();
+      if (h1 !== 1) problems.push(`${current} at ${width}: ${h1} h1`);
+      if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`${current} at ${width}: sideways scroll`);
+      if (shotsAt) await page.screenshot({ path: join(shotsAt, `state-${current}-${width}${reducedMotion === "reduce" ? "-reduced" : ""}.png`), fullPage: true });
+      if (mode === "loading") await page.waitForLoadState("networkidle");
+      await page.context().clearCookies();
+    }
+    // Phase 5, task 4: readable contrast, keyboard reach with a visible focus ring, and no motion when
+    // reduced motion is asked for, on the pages with the most on them.
+    for (const [name, path] of [["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent?workspace=live"]]) {
+      current = `a11y-${name}`;
+      await page.goto(base + path, { waitUntil: "networkidle" });
+      for (const p of await page.evaluate(lowContrast)) problems.push(`contrast on ${name} at ${width}: ${p}`);
+      if (reducedMotion === "reduce") {
+        const moving = await page.evaluate(() => [...document.querySelectorAll("*")].filter((e) => { const c = getComputedStyle(e); return /[1-9]/.test(c.transitionDuration) || (c.animationName !== "none" && /[1-9]/.test(c.animationDuration)); }).map((e) => e.tagName + "." + [...e.classList].slice(-1)).slice(0, 3));
+        if (moving.length) problems.push(`motion on ${name} at ${width} with reduced motion: ${moving.join(", ")}`);
+      }
+      // Tab from the top: the skip link comes first, and every stop shows the 2px focus ring.
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      for (let i = 0; i < 25; i++) {
+        await page.keyboard.press("Tab");
+        const f = await page.evaluate(() => {
+          const e = document.activeElement;
+          if (!e || e === document.body) return null;
+          const c = getComputedStyle(e);
+          return { label: (e.getAttribute("aria-label") ?? e.textContent ?? e.tagName).trim().slice(0, 40), ring: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 2 };
+        });
+        if (!f) break;
+        if (i === 0 && f.label !== "Skip to the content") problems.push(`keyboard on ${name} at ${width}: the first stop is "${f.label}", not the skip link`);
+        if (!f.ring) problems.push(`keyboard on ${name} at ${width}: no focus ring on "${f.label}"`);
+      }
     }
     // Done when (Phase 4, task 1): on the demo morning, the demo moment's flag lands on the deleted test's lines.
     current = "flag";
@@ -241,4 +359,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

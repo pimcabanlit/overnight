@@ -189,7 +189,12 @@ workspace" with "Signed in as reviewer" when Pim is). The current page's nav ite
   and the link to what was sent.
 - **States.** Audit unavailable (the story shows "Audit unavailable: the second model's answer didn't
   check out", and the run is look closely); not fully read (an amber banner naming the files left out);
-  an approval voided by a new session ("A new session arrived after your approval. Look again.").
+  an approval voided by a new session ("A new session arrived after your approval. Look again."); a
+  failed run (a red-tinted note, "The run ended in an error. Look at it on Netlify before anything
+  else"); a cancelled run ("cancelled before it finished, so it has no tier"); a run still working ("picked
+  up by the next morning's collection"), whose flags say "Not read yet" rather than "No flags"; not
+  audited (why: today's budget, the gateway off, or a call that didn't go through). A failed run with no
+  diff stored says "None stored" and is never called "not fully read".
 
 ### Send back (on the run, under the decision)
 
@@ -259,12 +264,24 @@ do, what the writer and the auditor do and through which primitive (AI Gateway),
 (Netlify Database), where the runs come from (Agent Runners, the data source), what is fictional (the
 shop, its people and the planted risks, which were planted on purpose), and the privacy notice.
 
+## Every page's own states
+
+Each page has a loading line ("Loading this morning…", a dashed panel in `--muted`) and a failed line
+("Couldn't load this morning. Try again in a moment."), never an empty page standing in for a failed
+read. The ground is set in `index.html` too, so a page never flashes white before its styles load. The
+trends with no morning show one empty line per panel. `scripts/check-pages.mjs` opens every page in each
+state (loading, failed, quiet, the live states from a real review, the budget spent) at 375px and 1280px,
+reduced motion off and on, with a screenshot of each (Phase 5, task 4).
+
 ## Accessibility
 
 - One `h1` per page; sections have headings; the skip link comes first.
 - Real `<button>`, `<a href>`, `<label>` and `<textarea>`; toggles use `aria-pressed`; the progress bar
   has its value and label; icon-only controls have `aria-label`.
-- Focus rings: 2px `--skim`, offset 2px, on every interactive element.
+- Focus rings: 2px `--skim`, offset 2px, on every interactive element, MUI's buttons included (the theme
+  puts the ring on `.Mui-focusVisible`, since MUI drops the outline for its ripple).
+- An outlined or text button uses `--skim` for its label and border: `--primary` fills a button but is
+  under 4.5:1 as text on the dark surfaces.
 - Contrast as in Colour above; tier meaning never by colour alone.
 - Reduced motion respected (Motion above). No sound.
 - Diffs are announced by line number and sign ("line 3, removed").

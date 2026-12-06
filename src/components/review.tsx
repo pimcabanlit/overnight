@@ -56,13 +56,14 @@ export function StampPanel({ stamp, sentHref }: { stamp: ReviewStamp; sentHref?:
       <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0 }}>What this review read</Typography>
       <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "10px 18px" }}>
         <Fact label="Session">{stamp.session ? <Mono>#{stamp.session.n} · {stamp.session.netlifySessionId}</Mono> : "–"}</Fact>
-        <Fact label="Diff">{stamp.diffHash ? <Mono>{stamp.diffHash.slice(0, 12)}</Mono> : "No changes"}</Fact>
+        <Fact label="Diff">{stamp.diffHash ? <Mono>{stamp.diffHash.slice(0, 12)}</Mono> : stamp.session ? "No changes" : "None stored"}</Fact>
         <Fact label="Rules">{stamp.rulesVersion ? <Mono>version {stamp.rulesVersion}</Mono> : "–"}</Fact>
         <Fact label="Writer">{stamp.writer ? <Mono>{stamp.writer.provider} · {stamp.writer.model}</Mono> : "Not yet"}</Fact>
         <Fact label="Auditor">{stamp.auditor ? <Mono>{stamp.auditor.provider} · {stamp.auditor.model}</Mono> : "Not yet"}</Fact>
         <Fact label="Cost">{credits(stamp.credits)}</Fact>
       </Box>
-      {!stamp.fullyRead && (
+      {/* A run with no diff stored (a failed run) has nothing over the size cap. */}
+      {!stamp.fullyRead && stamp.diffHash && (
         <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "8px", p: "8px 12px" }}>
           <Typography variant="body2" sx={{ color: tokens["one-text"] }}>Not fully read: some of this diff was over the size cap.</Typography>
         </Box>
