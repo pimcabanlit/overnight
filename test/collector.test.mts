@@ -203,7 +203,11 @@ test("the background function refuses a wrong key or body and runs a queued coll
   const { db, client, api, ar } = await setup();
   api.addRun({ id: "r", site_id: "site-1", account_id: "acct-1", created_at: EVENING, diff: await seed("09-banner"), sessions: [{ id: "s", state: "done" }] });
   const key = "k".repeat(32);
-  const deps = { env: { get: (k: string) => (k === "OVERNIGHT_INTERNAL_KEY" ? key : undefined) }, db: async () => db, api: () => ar };
+  // The morning briefing by email, on, to one configured address through a fake Resend.
+  const vars: Record<string, string> = { OVERNIGHT_INTERNAL_KEY: key, BRIEFING_EMAIL_ON: "true", RESEND_API_KEY: "re_test_key", BRIEFING_EMAIL_TO: "pim@example.com", BRIEFING_EMAIL_FROM: "Overnight <briefing@example.com>", URL: "https://overnight.example" };
+  const emails: Request[] = [];
+  const emailFetch = (async (input: RequestInfo | URL, init?: RequestInit) => { emails.push(new Request(input, init)); return new Response(JSON.stringify({ id: "e1" }), { status: 200, headers: { "content-type": "application/json" } }); }) as typeof fetch;
+  const deps = { env: { get: (k: string) => vars[k] }, db: async () => db, api: () => ar, emailFetch };
   const opened = await openCollection(db, "live", NIGHT);
   const post = (headers: Record<string, string>, body: string) => new Request("https://x.test/api/collect/run", { method: "POST", headers, body });
   const json = { "content-type": "application/json" };
@@ -216,5 +220,7 @@ test("the background function refuses a wrong key or body and runs a queued coll
   assert.equal(typeof ok === "object" && ok.state, "done");
   const retry = await handleBackground(post({ ...json, [KEY_HEADER]: key }, JSON.stringify({ collectionId: opened!.id })), deps);
   assert.deepEqual(retry, { state: "skipped" }, "a retried background call does nothing");
+  assert.equal(emails.length, 1, "the live morning's briefing, once, after the good collection");
+  assert.deepEqual((await emails[0]!.json()).to, ["pim@example.com"]);
   await client.close();
 });

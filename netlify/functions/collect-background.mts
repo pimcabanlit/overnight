@@ -14,6 +14,8 @@ export default async (req: Request) => {
     gateway: (db) => gatewayFromEnv(Netlify.env, db),
     // Each watched site's rules file, read from its stored production URL (netlify/lib/team-rules.mts).
     rulesFetch: fetch,
+    // The morning briefing to the one configured address, through Resend (netlify/lib/email.mts); off unless BRIEFING_EMAIL_ON.
+    emailFetch: fetch,
   });
   console.log(`collect-background: ${typeof outcome === "string" ? outcome : outcome.state}`);
 };

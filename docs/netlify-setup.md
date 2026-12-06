@@ -113,3 +113,8 @@ Filled in from the first gateway calls, seed runs and deploys.
    earlier the better, once the app has nothing private on it.
 2. **Rate-limiting rules** on every function that calls AI Gateway, once they exist.
 3. **Measure** the summary and audit on two or three model pairs before setting caps.
+4. **The briefing email (Phase 6, task 5), when Pim wants it on.** Pim creates a Resend account, verifies a
+   sending domain (or uses Resend's test sender, which only reaches the account's own address), and creates an
+   API key with sending access only. Then, with Pim's go-ahead, on `overnight-pim` for Functions in production:
+   `RESEND_API_KEY` (secret), `BRIEFING_EMAIL_TO`, `BRIEFING_EMAIL_FROM` and `BRIEFING_EMAIL_ON=true`. It sends
+   after the next live collection, which runs only on a published deploy.
