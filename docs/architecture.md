@@ -102,7 +102,10 @@ flowchart LR
 
 The demo workspace is not collected. Its runs, sessions, diffs, flags, summaries and audits are the
 seeded runs (build plan, Phase 1, task 3), collected once with the same code, then written into a
-migration as fixed rows of the demo workspace, so the demo works with the Agent Runners API down.
+migration as fixed rows of the demo workspace, so the demo works with the Agent Runners API down. That
+migration is `20261206111618_demo_snapshot` (data-dictionary.md, "The shipped demo"): reviewed once through
+the real gateway on a Deploy Preview, so a judge's visit costs nothing, and replayed by every visitor. It
+reaches production with the next published deploy.
 
 ## Components
 

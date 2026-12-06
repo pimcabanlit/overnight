@@ -1,5 +1,8 @@
 // A real Postgres for tests: PGlite in memory, with every migration in netlify/database/migrations
 // applied in order, exactly as Netlify applies them on deploy. No network, no credits.
+//
+// The demo snapshot (`*_demo_snapshot`, the real morning that ships to production) is left out unless asked
+// for: most tests seed the demo workspace with their own scripted morning (helpers/seed-morning.mts).
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
@@ -21,9 +24,12 @@ export async function migrationFiles(): Promise<{ name: string; sql: string }[]>
   return out;
 }
 
-export async function testDb(): Promise<{ db: Db; client: PGlite }> {
+export const DEMO_SNAPSHOT = /_demo_snapshot$/;
+
+export async function testDb(opts: { demoSnapshot?: boolean } = {}): Promise<{ db: Db; client: PGlite }> {
   const client = new PGlite();
   for (const m of await migrationFiles()) {
+    if (!opts.demoSnapshot && DEMO_SNAPSHOT.test(m.name)) continue;
     await client.exec(m.sql.replaceAll("--> statement-breakpoint", ""));
   }
   const db = drizzle({ client, schema }) as unknown as Db;
