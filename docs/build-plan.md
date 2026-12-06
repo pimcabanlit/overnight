@@ -447,6 +447,9 @@ this order if time runs short.
    Tested with the SDK's own client against the seeded demo.
 4. **Sign in with Netlify.** OAuth for any team, the token encrypted server-side, read endpoints only
    until a click. Done when: a second Netlify account sees only its own runs.
+   **Not built (Pim's decision, Dec 6).** Netlify OAuth has no scopes, so a signed-in token opens the whole
+   account, too much trust to ask of a judge (the decision on who can act, above); the days left go to the real
+   seed runs, the spikes and launch. The demo needs no sign-in, and Pim's live workspace keeps its passphrase.
 5. **The morning briefing (Pim's Dec 6 ask).** A short daily digest of the morning, like a newsletter:
    what happened overnight, the count by tier, the top item (the highest-ranked run, its claim and the
    audit's mismatch, with its flags), other notable changes (the next runs that need a look, each with
