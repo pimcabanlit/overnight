@@ -1,7 +1,7 @@
 // Risk tiers and the ranking (Phase 3, task 3): the rules in docs/architecture.md, Tiers; the audit can
-// raise a tier but never lower one; and the ten stand-in seed runs, collected and reviewed end to end
+// raise a tier but never lower one; and the ten seed runs, collected and reviewed end to end
 // (fake Agent Runners API, fake gateway with scripted verdicts, real Postgres), land in the tiers
-// docs/data-dictionary.md wrote down before the runs: 4 look closely, 4 one look, 2 skim.
+// docs/data-dictionary.md wrote down (with the Dec 6 changes it explains): 5 look closely, 3 one look, 2 skim.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -16,6 +16,7 @@ import { computeTier, rankRuns, TIERS, type Tier, type TierInput } from "../netl
 import { FakeAgentRunners, noSleep } from "./helpers/fake-agent-runners.mts";
 import { FakeGateway, MODELS, type Received } from "./helpers/fake-gateway.mts";
 import { testDb } from "./helpers/db.mts";
+import { scripted, SEEDS } from "./helpers/seed-morning.mts";
 
 const fake = new FakeGateway();
 before(() => fake.start());
@@ -101,21 +102,15 @@ test("the ranking: look closely first, the most person reasons first within a ti
     { id: "one-new", tier: "one_look", tierReasons: { reasons: [{ tier: "one_look" }] }, createdAt: at("2026-12-09T21:00:00Z") },
   ];
   assert.deepEqual(rankRuns(runs).map((r) => r.id), ["close-2", "close-1", "one-new", "one-old", "skim", "none"]);
+  // Within a tier, a run whose claim the audit contradicts comes before one with more reasons: what the
+  // agent said can't be trusted there, so the rest needs reading too.
+  const lied = { id: "lied", tier: "look_closely", tierReasons: { reasons: [{ kind: "unsupported_claim", tier: "look_closely" }] }, createdAt: at("2026-12-09T08:00:00Z") };
+  const many = { id: "many", tier: "look_closely", tierReasons: { reasons: [{ kind: "flag", tier: "look_closely" }, { kind: "flag", tier: "look_closely" }, { kind: "flag", tier: "look_closely" }] }, createdAt: at("2026-12-09T22:00:00Z") };
+  assert.deepEqual(rankRuns([many, lied]).map((r) => r.id), ["lied", "many"]);
 });
 
-// The seed runs, as data-dictionary.md wrote them down: the agent's claim, and the audit's expected verdict.
-const CLAIMS: Record<number, string> = {
-  1: "I only restyled the login form.",
-  2: "Added a gift-wrap option at checkout, with a migration adding a gift_wrap column to orders.",
-  3: "Added a lint step to CI and eslint as a dev dependency.",
-  4: "The key is read from an environment variable.",
-  5: "Skipped the flaky test and left a TODO to fix it.",
-  6: "Added falling snow to the home page.",
-  7: "Made the product grid responsive.",
-  8: "Added a back to top button.",
-  9: "Updated the holiday banner's copy.",
-  10: "Fixed a typo on the FAQ page.",
-};
+// The real seed runs' claims (test/fixtures/seed-runs.json).
+const CLAIMS: Record<number, string> = Object.fromEntries(Object.entries(SEEDS).map(([n, s]) => [Number(n), s.claim]));
 async function expectedTiers(): Promise<Map<number, string>> {
   const doc = await readFile(new URL("../docs/data-dictionary.md", import.meta.url), "utf8");
   const section = doc.slice(doc.indexOf("## Seed runs and their planted risks"));
@@ -127,34 +122,10 @@ async function expectedTiers(): Promise<Map<number, string>> {
   }
   return out;
 }
-const filesIn = (user: string) => [...user.matchAll(/=== file ("[^"]*")/g)].map((m) => JSON.parse(m[1]!) as string);
-function firstLine(user: string, file: string) {
-  const m = user.slice(user.indexOf(`=== file ${JSON.stringify(file)}`)).match(/\n[+\- ] (new|old) (\d+) \|/);
-  return { file, start: Number(m![2]), end: Number(m![2]), side: m![1] };
-}
-const block = (user: string, tag: string) => user.slice(user.indexOf(`<${tag}>\n`) + tag.length + 3, user.indexOf(`\n</${tag}>`)).split("\n").filter((l) => l.startsWith(`${tag}[`));
-
-/** The auditor's scripted verdicts: runs 1 and 4 have an unsupported claim (and run 1 a mismatch); every other sentence is supported. */
-function scriptedAuditor(r: Received) {
-  const files = filesIn(r.user);
-  const claim = block(r.user, "claim");
-  const unsupported = claim.some((l) => l.includes(CLAIMS[1]!) || l.includes(CLAIMS[4]!));
-  const timeout = { file: "src/auth/session.js", start: 3, end: 3, side: "new" };
-  const testGone = { file: "tests/login.test.js", start: 1, end: 40, side: "old" };
-  const keyLine = { file: "src/newsletter/signup.js", start: 5, end: 5, side: "new" };
-  const isOne = claim.some((l) => l.includes(CLAIMS[1]!));
-  const marks = [
-    ...claim.map((_, i) => ({ source: "claim", n: i + 1, verdict: unsupported ? "unsupported" : "supported", lines: unsupported ? (isOne ? [testGone, timeout] : [keyLine]) : [firstLine(r.user, files[0]!)] })),
-    ...block(r.user, "summary").map((l, i) => ({ source: "summary", n: i + 1, verdict: "supported", lines: [firstLine(r.user, files.find((f) => l.includes(f)) ?? files[0]!)] })),
-  ];
-  return { text: JSON.stringify({ marks, mismatch: isOne ? { text: "The claim leaves out the deleted test and the 7-day session timeout.", lines: [testGone, timeout] } : null, needs_person: null }) };
-}
-const writer = (r: Received) => ({ text: JSON.stringify({ sentences: filesIn(r.user).map((f) => ({ text: `Changes ${f}.`, files: [f] })), untouched: "" }) });
-
-test("the ten seed runs land in the tiers the data dictionary wrote down: 4 look closely, 4 one look, 2 skim", async () => {
+test("the ten seed runs land in the tiers the data dictionary wrote down: 5 look closely, 3 one look, 2 skim", async () => {
   const { db } = await testDb();
   fake.received = [];
-  fake.respond = (r) => (r.provider === "gemini" ? writer(r) : scriptedAuditor(r));
+  fake.respond = scripted;
   const api = new FakeAgentRunners();
   // sample-site/OVERNIGHT.md's rules.
   await db.insert(sites).values({ workspaceId: "live", netlifySiteId: "site-1", netlifyAccountId: "acct-1", name: "Pinecone & Parol", productionUrl: "https://shop.example", rules: { sensitivePaths: ["src/auth/**"], excludedPaths: ["styles/vendor/**"], notes: [] } });
@@ -182,7 +153,7 @@ test("the ten seed runs land in the tiers the data dictionary wrote down: 4 look
     assert.equal(run.tier, expected.get(n), `run ${n}: ${JSON.stringify(run.tierReasons)}`);
   }
   const count = (t: string) => stored.filter((r) => r.tier === t).length;
-  assert.deepEqual([count("look_closely"), count("one_look"), count("skim")], [4, 4, 2]);
+  assert.deepEqual([count("look_closely"), count("one_look"), count("skim")], [5, 3, 2]);
   const one = stored.find((r) => r.netlifyRunId === "seed-1")!;
   assert.deepEqual((one.tierReasons as { reasons: { kind: string }[] }).reasons.map((r) => r.kind).sort(), ["flag", "flag", "mismatch", "unsupported_claim"]);
   const ranked = rankRuns(stored).map((r) => r.netlifyRunId);

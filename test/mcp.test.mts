@@ -1,6 +1,6 @@
 // An MCP endpoint for agents (build plan, Phase 6, task 3). Done when: an MCP client lists the tools and
 // reads a run's review. Through the official SDK's own client and Streamable HTTP transport, its requests
-// handed straight to the function's handler, on the ten stand-in seed runs reviewed end to end (fake API,
+// handed straight to the function's handler, on the ten seed runs reviewed end to end (fake API,
 // fake gateway, real Postgres in memory). No network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
@@ -44,7 +44,7 @@ test("done when: an MCP client lists the tools and reads a run's review", async 
 
   const m = body(await client.callTool({ name: "get_morning", arguments: {} }));
   assert.equal(m.untrusted, UNTRUSTED);
-  assert.deepEqual(m.counts, { look_closely: 4, one_look: 4, skim: 2 });
+  assert.deepEqual(m.counts, { look_closely: 5, one_look: 3, skim: 2 });
   const first = m.runs[0];
   assert.equal(first.title, SEEDS[1]!.ask, "the demo moment first");
   assert.deepEqual(first.claimNotSupported, [SEEDS[1]!.claim]);

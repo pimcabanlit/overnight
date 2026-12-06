@@ -312,7 +312,7 @@ reason is the tier it asks for, so the tier is the highest of them: the rules se
 audit can only add reasons or, through `needs_person`, raise one step. "Not fully read" counts files cut
 at `DIFF_MAX_BYTES` when stored and files cut at `MODEL_INPUT_MAX_CHARS` when shown to the models, so a
 clean audit of part of a diff never makes the run skim. The morning ranks runs by tier
-(look closely first), then by how many reasons need a person, then newest first (`rankRuns`).
+(look closely first), then runs whose claim the audit contradicts (an unsupported claim sentence or a mismatch: what the agent said can't be trusted), then by how many reasons need a person, then newest first (`rankRuns`).
 
 ## Decisions and send-backs
 

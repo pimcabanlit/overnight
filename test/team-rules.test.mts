@@ -1,7 +1,7 @@
 // Team rules (Phase 5, task 2). Done when: a seeded diff that edits the rules file doesn't change how that
 // run is reviewed. The rules are read from the site's production URL (a fake fetch here), never from a
 // run's diff; a send-back's reason can be saved as a note that rides along with that person's next
-// notes. The stand-in seed runs collected end to end (fake API, fake gateway, real Postgres): no
+// notes. The seed runs collected end to end (fake API, fake gateway, real Postgres): no
 // network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";

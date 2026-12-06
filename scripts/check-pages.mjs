@@ -14,7 +14,7 @@ const shotsAt = process.argv.includes("--shots") ? process.argv[process.argv.ind
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff" };
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
 
-// The API the pages read, mocked from scripts/fixtures, each written from a real review of the stand-in
+// The API the pages read, mocked from scripts/fixtures, each written from a real review of the seed
 // seed runs against the fakes: `WRITE_SENT_FIXTURES=1 node --test test/sent.test.mts` (the live
 // workspace's "what we sent") and `WRITE_MORNING_FIXTURES=1 node --test test/read.test.mts` (the demo
 // morning, and runs 1 and 9). The live morning is a quiet night with a failed collection.
@@ -201,11 +201,11 @@ const statePages = [
   ["failed", "briefing", "/briefing", "Couldn't load the briefing. Try again in a moment."],
   ["quiet", "briefing", "/briefing", "A quiet night: nothing came in."],
   ["states", "morning", "/live", "Last night's collection failed"],
-  ["states", "run-audit-unavailable", stateRun("Add a gift-wrap"), "Audit unavailable: the second model's answer didn't check out"],
-  ["states", "run-not-fully-read", stateRun("Make the product grid"), /[Nn]ot fully read/],
+  ["states", "run-audit-unavailable", stateRun("Add gift-wrap"), "Audit unavailable: the second model's answer didn't check out"],
+  ["states", "run-not-fully-read", stateRun("Make product grid"), /[Nn]ot fully read/],
   ["states", "run-failed", stateRun("Add a \"back to top\""), /^The run ended in an error\./],
-  ["states", "run-cancelled", stateRun("Fix a typo"), /^The run was cancelled before it finished/],
-  ["states", "run-waiting", stateRun("Update the holiday"), /^Still working: this run is picked up/],
+  ["states", "run-cancelled", stateRun("Correct spelling"), /^The run was cancelled before it finished/],
+  ["states", "run-waiting", stateRun("Update holiday banner"), /^Still working: this run is picked up/],
   ["budget", "morning", "/demo", /^Today's AI budget is spent/],
   ["budget", "run", `/demo/runs/${demoMoment.card.id}`, /^Not audited yet: today's AI budget is spent/],
 ];
@@ -429,7 +429,7 @@ for (const width of [375, 1280]) {
       if (!(await page.getByText(text, { exact: true }).first().isVisible())) problems.push(`self-check at ${width}: doesn't show "${text}"`);
     }
     if (!(await page.locator(`time[datetime="${latestScore.createdAt}"]`).first().isVisible())) problems.push(`self-check at ${width}: no date on the score`);
-    if (!(await page.getByText(/^Worse than the score of .*: catches fewer planted risks \(8 → 6\)/).isVisible())) problems.push(`self-check at ${width}: the worse prompt isn't called worse`);
+    if (!(await page.getByText(/^Worse than the score of .*: catches fewer planted risks \(8 → 7\)/).isVisible())) problems.push(`self-check at ${width}: the worse prompt isn't called worse`);
     if (!(await page.getByRole("listitem", { name: "Run 1: Missed" }).isVisible())) problems.push(`self-check at ${width}: run 1 isn't shown as missed`);
     if (firstScore && !(await page.getByRole("heading", { name: "Earlier scores" }).isVisible())) problems.push(`self-check at ${width}: no earlier scores`);
     await page.goto(base + "/demo", { waitUntil: "networkidle" });

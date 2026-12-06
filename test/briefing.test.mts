@@ -1,6 +1,6 @@
 // The morning briefing (build plan, Phase 6, task 5), the page's data. Done when: /briefing shows the demo
 // morning's numbers, top item, notable changes and bigger picture, and the bigger picture is inside the
-// gateway's daily budget and falls back to the rules. The ten stand-in seed runs collected and reviewed end
+// gateway's daily budget and falls back to the rules. The ten seed runs collected and reviewed end
 // to end (fake API, fake gateway through the providers' real SDKs, real Postgres). No network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
@@ -22,7 +22,7 @@ test("done when: the demo morning's numbers, top item, notable changes and bigge
   const { db } = await seedMorning(fake, "demo");
   const b = await briefing(db, "demo");
   assert.equal(b.day, "2026-12-10");
-  assert.deepEqual([b.total, b.counts], [10, { look_closely: 4, one_look: 4, skim: 2 }]);
+  assert.deepEqual([b.total, b.counts], [10, { look_closely: 5, one_look: 3, skim: 2 }]);
   assert.equal(b.top?.title, SEEDS[1]!.ask, "the demo moment is the top item");
   assert.deepEqual(b.top?.said, [SEEDS[1]!.claim], "what the agent said that the audit didn't find");
   assert.match(b.top?.found ?? "", /deleted login test/);

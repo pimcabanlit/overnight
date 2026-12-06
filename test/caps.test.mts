@@ -1,7 +1,7 @@
 // Caps and the cost guard (build plan, Phase 5, task 3). Done when: tests show each cap refusing with a
 // plain message, the daily budget stopping gateway calls, and the rate-limit rules (listed in the Deploy
 // Preview's post-processing; here, the functions' own config). Plus the demo pages served from the CDN
-// cache, so a judge's visit doesn't wake the database. The stand-in seed runs collected end to end
+// cache, so a judge's visit doesn't wake the database. The seed runs collected end to end
 // against the fakes: no network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";

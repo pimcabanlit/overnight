@@ -1,5 +1,5 @@
 // Trends (Phase 5, task 1). Done when: the trends page draws from the demo workspace's rows, and each
-// number matches a SQL query written here. The ten stand-in seed runs collected end to end into the demo
+// number matches a SQL query written here. The ten seed runs collected end to end into the demo
 // workspace over two mornings (run 1's recorded follow-up arrives on the second), then two visitors act
 // through the act route. Each number of `trends()` is checked against plain SQL over the same rows,
 // written without the module's code. No network, token or credit.
@@ -101,7 +101,7 @@ test("done when: every number on the trends page matches a SQL query over the de
       select flag_id from answers where workspace_id = 'demo' and actor_kind = 'visitor' and actor_id = $1
       union select jsonb_array_elements_text(s.flag_ids)::uuid from (${MY_SENDS}) s where (s.checks->>'passed')::boolean) x`, [A]);
   assert.deepEqual(t.totals, { runsReviewed: reviewed!.n, auditCatches: catches!.n, sendBacks: sends!.n, convergedFirstRound: firstRound!.n, flagsAnswered: answered!.n });
-  assert.deepEqual(t.totals, { runsReviewed: 10, auditCatches: 2, sendBacks: 1, convergedFirstRound: 1, flagsAnswered: 6 }, "runs 1 and 4's claims; run 1's two flags fixed and four answered");
+  assert.deepEqual(t.totals, { runsReviewed: 10, auditCatches: 1, sendBacks: 1, convergedFirstRound: 1, flagsAnswered: 6 }, "run 1's claim; run 1's two flags fixed and four answered");
 
   // Paths that keep getting flagged: the folder of each reached flag's file.
   const paths = await q<{ path: string; runs: number; flags: number }>(client, `${IN_RANGE}
@@ -140,7 +140,7 @@ test("done when: every number on the trends page matches a SQL query over the de
     from inr join sessions l on l.id = inr.latest_session_id left join sends on sends.run_id = inr.id left join standing st on st.run_id = inr.id
     group by 1 order by 1`, [A]);
   assert.deepEqual(t.agents, agents.map((a) => ({ agent: a.agent, runs: a.runs, sentBack: a.sent_back, sendBacks: a.send_backs, approved: a.approved, roundsToApprove: a.rounds })));
-  assert.deepEqual(t.agents.map((a) => [a.agent, a.runs, a.sendBacks, a.approved]), [["claude", 5, 1, 2], ["codex", 5, 0, 1]]);
+  assert.deepEqual(t.agents.map((a) => [a.agent, a.runs, a.sendBacks, a.approved]), [["claude", 6, 0, 1], ["codex", 4, 1, 2]]);
 
   // Attention saved: skim runs A approved or archived.
   const [skim] = await q<{ n: number }>(client, `${IN_RANGE}, standing as (${STANDING})
@@ -154,7 +154,7 @@ test("everyone's trends count the morning's rows and nobody's decisions; a visit
   const { db } = await acted();
   const base = await trends(db, "demo", 14, null);
   assert.equal(base.actor, "none");
-  assert.deepEqual(base.totals, { runsReviewed: 10, auditCatches: 2, sendBacks: 0, convergedFirstRound: 0, flagsAnswered: 0 });
+  assert.deepEqual(base.totals, { runsReviewed: 10, auditCatches: 1, sendBacks: 0, convergedFirstRound: 0, flagsAnswered: 0 });
   assert.deepEqual(base.rules, []);
   assert.ok(base.paths.length > 0);
   assert.ok(base.agents.every((a) => a.sendBacks === 0 && a.approved === 0 && a.roundsToApprove === null));

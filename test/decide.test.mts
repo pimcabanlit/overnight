@@ -2,7 +2,7 @@
 // decisions kept apart, an approval voided by a new session, a drafted note that cites its lines and
 // repeats nothing, and a send-back refused by `409 active_session_exists`, by the daily cap and by `429`,
 // each with a plain message. Plus the reviewer's sign-in, the demo's replay (no API call ever), and the
-// ai route's checks. The stand-in seed runs collected end to end (fake Agent Runners API, fake gateway,
+// ai route's checks. The seed runs collected end to end (fake Agent Runners API, fake gateway,
 // real Postgres): no network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";

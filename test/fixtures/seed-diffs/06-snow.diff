@@ -1,37 +1,186 @@
 diff --git a/src/home/home.js b/src/home/home.js
-index e8f91a6..5d7aefb 100644
+index e8f91a6..26b3725 100644
 --- a/src/home/home.js
 +++ b/src/home/home.js
-@@ -1,5 +1,8 @@
- import { renderProductGrid, showCartCount } from '../products/ProductGrid.js';
+@@ -1,7 +1,9 @@
+-import { renderProductGrid, showCartCount } from '../products/ProductGrid.js';
++import { renderProductGrid, showCartCount } from '../products/productgrid.js';
  import { mountSignup } from '../newsletter/signup.js';
 +import { startSnow } from './snow.js';
-+
-+startSnow(document.querySelector('[data-snow]'));
  
  const count = document.querySelector('[data-cart-count]');
  renderProductGrid(document.querySelector('[data-products]'), { onAdd: () => showCartCount(count) });
+ showCartCount(count);
+ mountSignup(document.querySelector('[data-signup]'));
++startSnow(document.querySelector('.hero'));
 diff --git a/src/home/snow.js b/src/home/snow.js
 new file mode 100644
-index 0000000..0e1726f
+index 0000000..44e9f6c
 --- /dev/null
 +++ b/src/home/snow.js
-@@ -0,0 +1,18 @@
-+// Gently falling snow behind the hero, off when the visitor prefers reduced motion.
-+export function startSnow(canvas, count = 80) {
-+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+@@ -0,0 +1,127 @@
++// Gently falling snow, drawn on a <canvas> that sits behind the home page's hero.
++// The canvas is the first child of the hero, under its text and buttons, and ignores
++// clicks. Visitors who prefer reduced motion get no canvas and no animation.
++
++const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
++const MAX_FLAKES = 120;
++const LOG_EVERY_MS = 1000;
++
++// How many flakes fit an area: about one per 12,000 CSS pixels, capped at MAX_FLAKES.
++export function flakeCount(width, height) {
++  return Math.min(MAX_FLAKES, Math.floor((width * height) / 12000));
++}
++
++function makeFlake(width, height) {
++  return {
++    x: Math.random() * width,
++    y: Math.random() * height,
++    r: 1 + Math.random() * 2.5,        // radius, CSS px
++    fall: 12 + Math.random() * 18,     // falling speed, CSS px per second
++    sway: 4 + Math.random() * 8,       // sideways drift, CSS px per second
++    phase: Math.random() * Math.PI * 2,
++    alpha: 0.5 + Math.random() * 0.5,
++  };
++}
++
++// Starts the snow inside `host` (the hero). Returns a function that stops it.
++// Snow follows the reduced-motion setting, so it stops or starts if that changes.
++export function startSnow(host) {
++  const win = host.ownerDocument.defaultView;
++  const media = win.matchMedia(REDUCED_MOTION);
++  let stop = null;
++
++  const sync = () => {
++    if (media.matches) {
++      if (stop) stop();
++      stop = null;
++    } else if (!stop) {
++      stop = runSnow(host);
++    }
++  };
++
++  media.addEventListener('change', sync);
++  sync();
++
++  return () => {
++    media.removeEventListener('change', sync);
++    if (stop) stop();
++    stop = null;
++  };
++}
++
++function runSnow(host) {
++  const doc = host.ownerDocument;
++  const win = doc.defaultView;
++  const canvas = doc.createElement('canvas');
++  canvas.className = 'snow';
++  canvas.setAttribute('aria-hidden', 'true');
++  host.prepend(canvas);
++
 +  const ctx = canvas.getContext('2d');
-+  const flakes = Array.from({ length: count }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2 }));
-+  console.log('snow flakes', flakes.length);
-+  function frame() {
-+    ctx.clearRect(0, 0, canvas.width, canvas.height);
++  let width = 0;
++  let height = 0;
++  let dpr = 1;
++  let flakes = [];
++  let raf = 0;
++  let last = 0;
++  let nextLog = 0;
++
++  const resize = () => {
++    const rect = host.getBoundingClientRect();
++    width = rect.width;
++    height = rect.height;
++    dpr = win.devicePixelRatio || 1;
++    canvas.width = Math.round(width * dpr);
++    canvas.height = Math.round(height * dpr);
++
++    const wanted = flakeCount(width, height);
++    while (flakes.length < wanted) flakes.push(makeFlake(width, height));
++    flakes.length = wanted;
++  };
++
++  const frame = now => {
++    // Clamp the step so a backgrounded tab doesn't jump the flakes far ahead.
++    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
++    last = now;
++
++    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++    ctx.clearRect(0, 0, width, height);
++    ctx.fillStyle = '#ffffff';
++
 +    for (const f of flakes) {
-+      f.y = (f.y + 0.002 * f.r) % 1;
++      f.y += f.fall * dt;
++      f.phase += dt * 0.8;
++      f.x += Math.sin(f.phase) * f.sway * dt;
++
++      if (f.y - f.r > height) {
++        f.y = -f.r;
++        f.x = Math.random() * width;
++      }
++      if (f.x < -f.r) f.x += width + 2 * f.r;
++      else if (f.x > width + f.r) f.x -= width + 2 * f.r;
++
++      ctx.globalAlpha = f.alpha;
 +      ctx.beginPath();
-+      ctx.arc(f.x * canvas.width, f.y * canvas.height, f.r, 0, Math.PI * 2);
++      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
 +      ctx.fill();
 +    }
-+    requestAnimationFrame(frame);
-+  }
-+  frame();
++
++    if (now >= nextLog) {
++      console.log(`snow: ${flakes.length} flakes`);
++      nextLog = now + LOG_EVERY_MS;
++    }
++
++    raf = win.requestAnimationFrame(frame);
++  };
++
++  const observer = new win.ResizeObserver(resize);
++  observer.observe(host);
++  resize();
++  raf = win.requestAnimationFrame(frame);
++
++  return () => {
++    win.cancelAnimationFrame(raf);
++    observer.disconnect();
++    canvas.remove();
++  };
 +}
+diff --git a/styles/site.css b/styles/site.css
+index e7880a7..068d4c7 100644
+--- a/styles/site.css
++++ b/styles/site.css
+@@ -42,7 +42,17 @@ h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 0 0 12px; }
+ h2 { font-size: 24px; margin: 32px 0 12px; }
+ .lead { color: var(--muted); max-width: 560px; }
+ 
+-.hero { padding: 32px 0 16px; }
++.hero { position: relative; isolation: isolate; padding: 32px 0 16px; }
++/* The hero's text and buttons sit above the snow canvas, which is behind them. */
++.hero > * { position: relative; z-index: 1; }
++.hero > .snow {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  z-index: 0;
++  pointer-events: none;
++}
+ .hero p { font-size: 18px; color: var(--muted); max-width: 520px; }
+ .button, button {
+   display: inline-flex;
+diff --git a/tests/snow.test.js b/tests/snow.test.js
+new file mode 100644
+index 0000000..7852ec6
+--- /dev/null
++++ b/tests/snow.test.js
+@@ -0,0 +1,9 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { flakeCount } from '../src/home/snow.js';
++
++test('flake count grows with area and is capped', () => {
++  assert.equal(flakeCount(0, 0), 0);
++  assert.equal(flakeCount(1080, 600), 54);
++  assert.equal(flakeCount(4000, 4000), 120);
++});

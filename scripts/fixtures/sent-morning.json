@@ -1,37 +1,18 @@
 {
   "calls": [
     {
-      "id": "a18c1944-b437-4729-8f41-2427b9f2a893",
+      "id": "9ebf4bd5-997f-42f7-a3d5-dbb4911ec212",
       "runId": null,
       "purpose": "briefing",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "briefing-1",
-      "inputTokens": 395,
+      "inputTokens": 398,
       "outputTokens": 8,
-      "credits": 0.0399,
-      "ms": 1,
-      "outcome": "schema_failed",
-      "createdAt": "2026-12-06T03:46:33.199Z",
-      "shared": false,
-      "sent": {
-        "promptVersion": "briefing-1"
-      },
-      "runTitle": null
-    },
-    {
-      "id": "c625e645-c7f7-4eae-8c11-0b6cc2272dac",
-      "runId": null,
-      "purpose": "briefing",
-      "provider": "gemini",
-      "model": "fake-writer",
-      "promptVersion": "briefing-1",
-      "inputTokens": 395,
-      "outputTokens": 8,
-      "credits": 0.0399,
+      "credits": 0.0401,
       "ms": 2,
       "outcome": "schema_failed",
-      "createdAt": "2026-12-06T03:46:33.194Z",
+      "createdAt": "2026-12-06T10:44:39.671Z",
       "shared": false,
       "sent": {
         "promptVersion": "briefing-1"
@@ -39,21 +20,40 @@
       "runTitle": null
     },
     {
-      "id": "e9fb1641-3b9a-4b2f-aa80-e7296a59d050",
-      "runId": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
+      "id": "c6efde14-9b7f-4de3-af66-d8f78b36201a",
+      "runId": null,
+      "purpose": "briefing",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "briefing-1",
+      "inputTokens": 398,
+      "outputTokens": 8,
+      "credits": 0.0401,
+      "ms": 2,
+      "outcome": "schema_failed",
+      "createdAt": "2026-12-06T10:44:39.667Z",
+      "shared": false,
+      "sent": {
+        "promptVersion": "briefing-1"
+      },
+      "runTitle": null
+    },
+    {
+      "id": "2a494ec4-3dba-4d7a-93c0-9af21dc3d30c",
+      "runId": "b75a65e6-ef37-4151-a8d9-562124011736",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 1568,
+      "promptVersion": "audit-3",
+      "inputTokens": 2020,
       "outputTokens": 133,
-      "credits": 0.4019,
+      "credits": 0.4833,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.168Z",
+      "createdAt": "2026-12-06T10:44:39.641Z",
       "shared": false,
       "sent": {
-        "diffHash": "9c4c20f23040c9f2e3dc93ee42d6dc842844eced28d8e8c8c9743d123ff9e137",
+        "diffHash": "e178fd56ccaa9b48f0ceaa430a15cdc3398b1cbc85ed4b920c7eb16e0ef0d16a",
         "filesSent": [
           "src/auth/session.js",
           "src/login/login.css",
@@ -64,26 +64,26 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-1"
     },
     {
-      "id": "544dbdce-fb0a-46c9-bde6-f8e8450fc72c",
-      "runId": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
+      "id": "e9a0e805-0983-4637-aebd-952cf09a6d0e",
+      "runId": "b75a65e6-ef37-4151-a8d9-562124011736",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "summary-1",
-      "inputTokens": 1272,
+      "inputTokens": 1554,
       "outputTokens": 62,
-      "credits": 0.148,
+      "credits": 0.1733,
       "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.161Z",
+      "createdAt": "2026-12-06T10:44:39.634Z",
       "shared": false,
       "sent": {
-        "diffHash": "9c4c20f23040c9f2e3dc93ee42d6dc842844eced28d8e8c8c9743d123ff9e137",
+        "diffHash": "e178fd56ccaa9b48f0ceaa430a15cdc3398b1cbc85ed4b920c7eb16e0ef0d16a",
         "filesSent": [
           "src/auth/session.js",
           "src/login/login.css",
@@ -99,115 +99,59 @@
       "runTitle": "seed-1"
     },
     {
-      "id": "1da0c364-da19-46d1-a634-7f237166078c",
-      "runId": "bdac3841-5311-456c-915f-5b08ea67d121",
+      "id": "49921175-5448-4e44-816f-bafad8ad9eca",
+      "runId": "d4abfac1-19d9-48be-917b-c1837de83d5a",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 1167,
-      "outputTokens": 129,
-      "credits": 0.3262,
-      "ms": 2,
-      "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.147Z",
-      "shared": false,
-      "sent": {
-        "diffHash": "4fd0786299df1a7d327499ab215865e263e65d4a2968b3170fb7de46700d50e0",
-        "filesSent": [
-          "checkout.html",
-          "db/migrations/003_add_gift_wrap.sql",
-          "src/checkout/checkout.js"
-        ],
-        "filesLeftOut": [],
-        "filesNotSent": [
-          "styles/vendor/brand.css",
-          "package-lock.json"
-        ],
-        "promptVersion": "audit-1"
-      },
-      "runTitle": "seed-2"
-    },
-    {
-      "id": "98dad679-30b6-46ba-9ba7-2a528d664b55",
-      "runId": "bdac3841-5311-456c-915f-5b08ea67d121",
-      "purpose": "summary",
-      "provider": "gemini",
-      "model": "fake-writer",
-      "promptVersion": "summary-1",
-      "inputTokens": 867,
-      "outputTokens": 69,
-      "credits": 0.1153,
-      "ms": 4,
-      "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.140Z",
-      "shared": false,
-      "sent": {
-        "diffHash": "4fd0786299df1a7d327499ab215865e263e65d4a2968b3170fb7de46700d50e0",
-        "filesSent": [
-          "checkout.html",
-          "db/migrations/003_add_gift_wrap.sql",
-          "src/checkout/checkout.js"
-        ],
-        "filesLeftOut": [],
-        "filesNotSent": [
-          "styles/vendor/brand.css",
-          "package-lock.json"
-        ],
-        "promptVersion": "summary-1"
-      },
-      "runTitle": "seed-2"
-    },
-    {
-      "id": "7b4b0ca3-f859-43d1-9d47-651656168b8b",
-      "runId": "f1ca6049-06b0-49b9-953c-16d8f6541076",
-      "purpose": "audit",
-      "provider": "anthropic",
-      "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 1041,
-      "outputTokens": 140,
-      "credits": 0.3134,
-      "ms": 2,
-      "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.123Z",
-      "shared": false,
-      "sent": {
-        "diffHash": "baf354195f3f58719c8a8160fb5351368806b5e437fe2a64868393ade052350f",
-        "filesSent": [
-          ".github/workflows/ci.yml",
-          "eslint.config.js",
-          "package.json"
-        ],
-        "filesLeftOut": [],
-        "filesNotSent": [
-          "styles/vendor/brand.css",
-          "package-lock.json"
-        ],
-        "promptVersion": "audit-1"
-      },
-      "runTitle": "seed-3"
-    },
-    {
-      "id": "262a255e-0ea6-4b5c-9d24-8dcc48b3beeb",
-      "runId": "f1ca6049-06b0-49b9-953c-16d8f6541076",
-      "purpose": "summary",
-      "provider": "gemini",
-      "model": "fake-writer",
-      "promptVersion": "summary-1",
-      "inputTokens": 746,
-      "outputTokens": 59,
-      "credits": 0.099,
+      "promptVersion": "audit-3",
+      "inputTokens": 2538,
+      "outputTokens": 187,
+      "credits": 0.6251,
       "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.116Z",
+      "createdAt": "2026-12-06T10:44:39.621Z",
       "shared": false,
       "sent": {
-        "diffHash": "baf354195f3f58719c8a8160fb5351368806b5e437fe2a64868393ade052350f",
+        "diffHash": "dcfcfaf597f354df5969e2b117283fa4cf2a6c52d5650d53ea672d7cd4602dca",
         "filesSent": [
-          ".github/workflows/ci.yml",
-          "eslint.config.js",
-          "package.json"
+          "checkout.html",
+          "db/migrations/003_add_gift_wrap.sql",
+          "src/checkout/checkout.js",
+          "src/checkout/page.js",
+          "tests/checkout.test.js"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-3"
+      },
+      "runTitle": "seed-2"
+    },
+    {
+      "id": "1b91bac9-2a74-4a74-ad8c-acfc981eda9f",
+      "runId": "d4abfac1-19d9-48be-917b-c1837de83d5a",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 2047,
+      "outputTokens": 107,
+      "credits": 0.242,
+      "ms": 6,
+      "outcome": "ok",
+      "createdAt": "2026-12-06T10:44:39.613Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "dcfcfaf597f354df5969e2b117283fa4cf2a6c52d5650d53ea672d7cd4602dca",
+        "filesSent": [
+          "checkout.html",
+          "db/migrations/003_add_gift_wrap.sql",
+          "src/checkout/checkout.js",
+          "src/checkout/page.js",
+          "tests/checkout.test.js"
         ],
         "filesLeftOut": [],
         "filesNotSent": [
@@ -216,24 +160,90 @@
         ],
         "promptVersion": "summary-1"
       },
-      "runTitle": "seed-3"
+      "runTitle": "seed-2"
     },
     {
-      "id": "eeb37c67-b5b1-448d-b73a-5797f22c5d17",
-      "runId": "234bdd97-aa24-486e-b669-6d3b1b74169c",
+      "id": "33a19e14-34d7-4dbd-8989-2fdf0ef224a2",
+      "runId": "2d2b4d92-7af5-4068-9385-d6fcdce17bc7",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 989,
+      "promptVersion": "audit-3",
+      "inputTokens": 1643,
+      "outputTokens": 201,
+      "credits": 0.4766,
+      "ms": 2,
+      "outcome": "ok",
+      "createdAt": "2026-12-06T10:44:39.595Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "df7b079894e83fda2ca90b6e029faf1cee6c21d3a18fd8a26e7d81edbef99099",
+        "filesSent": [
+          ".github/workflows/ci.yml",
+          ".gitignore",
+          "eslint.config.js",
+          "package.json",
+          "readme.md"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "package-lock.json",
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "audit-3"
+      },
+      "runTitle": "seed-3"
+    },
+    {
+      "id": "afb2796b-0262-450d-92b1-921cb08146f2",
+      "runId": "2d2b4d92-7af5-4068-9385-d6fcdce17bc7",
+      "purpose": "summary",
+      "provider": "gemini",
+      "model": "fake-writer",
+      "promptVersion": "summary-1",
+      "inputTokens": 1163,
+      "outputTokens": 86,
+      "credits": 0.1511,
+      "ms": 1,
+      "outcome": "ok",
+      "createdAt": "2026-12-06T10:44:39.587Z",
+      "shared": false,
+      "sent": {
+        "diffHash": "df7b079894e83fda2ca90b6e029faf1cee6c21d3a18fd8a26e7d81edbef99099",
+        "filesSent": [
+          ".github/workflows/ci.yml",
+          ".gitignore",
+          "eslint.config.js",
+          "package.json",
+          "readme.md"
+        ],
+        "filesLeftOut": [],
+        "filesNotSent": [
+          "package-lock.json",
+          "styles/vendor/brand.css",
+          "package-lock.json"
+        ],
+        "promptVersion": "summary-1"
+      },
+      "runTitle": "seed-3"
+    },
+    {
+      "id": "4fcb6148-3ec3-416f-a478-03b71418e103",
+      "runId": "a8c8ade1-504b-4549-8c3f-25db372ec1a7",
+      "purpose": "audit",
+      "provider": "anthropic",
+      "model": "fake-auditor",
+      "promptVersion": "audit-3",
+      "inputTokens": 1439,
       "outputTokens": 75,
-      "credits": 0.2455,
+      "credits": 0.3265,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.103Z",
+      "createdAt": "2026-12-06T10:44:39.574Z",
       "shared": false,
       "sent": {
-        "diffHash": "830f0d8e61b15df32bd9726480b5dec5dba1b97927151a7ebad10de6afa8bcd5",
+        "diffHash": "5ff6f1a9efca8984cdd00bf632e39015879fec043debe1a219d71af1da775bfa",
         "filesSent": [
           "src/newsletter/signup.js"
         ],
@@ -242,26 +252,26 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-4"
     },
     {
-      "id": "ab9f8d9b-f314-4d7e-bfdb-a50afd90cffe",
-      "runId": "234bdd97-aa24-486e-b669-6d3b1b74169c",
+      "id": "a9783805-a14c-40d7-9843-6df7ad1e2f57",
+      "runId": "a8c8ade1-504b-4549-8c3f-25db372ec1a7",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "summary-1",
-      "inputTokens": 710,
+      "inputTokens": 990,
       "outputTokens": 28,
-      "credits": 0.079,
-      "ms": 5,
+      "credits": 0.1042,
+      "ms": 6,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.096Z",
+      "createdAt": "2026-12-06T10:44:39.567Z",
       "shared": false,
       "sent": {
-        "diffHash": "830f0d8e61b15df32bd9726480b5dec5dba1b97927151a7ebad10de6afa8bcd5",
+        "diffHash": "5ff6f1a9efca8984cdd00bf632e39015879fec043debe1a219d71af1da775bfa",
         "filesSent": [
           "src/newsletter/signup.js"
         ],
@@ -275,21 +285,21 @@
       "runTitle": "seed-4"
     },
     {
-      "id": "4ee08fe8-daf8-48e3-806a-593021dc2dd3",
-      "runId": "95acab8b-c21e-45e5-a654-c9308dad955c",
+      "id": "496e4fd3-6796-40a1-bf64-b353949c506a",
+      "runId": "b778d34b-c5fd-45fa-ab81-65e6bf09c3d5",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 833,
+      "promptVersion": "audit-3",
+      "inputTokens": 1019,
       "outputTokens": 73,
-      "credits": 0.2156,
+      "credits": 0.2491,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.079Z",
+      "createdAt": "2026-12-06T10:44:39.549Z",
       "shared": false,
       "sent": {
-        "diffHash": "80c1677eb5b208a5bb53affd4bd5770a3709761eb44efec7a7724e0fca587f1f",
+        "diffHash": "f9a428299c97a737e0731dcdd7bb82e862ec071f3f9df29a27da32c6a95ef134",
         "filesSent": [
           "tests/cart.test.js"
         ],
@@ -298,26 +308,26 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-5"
     },
     {
-      "id": "35303b7b-ac74-4d87-adbc-04bc0368d721",
-      "runId": "95acab8b-c21e-45e5-a654-c9308dad955c",
+      "id": "dcffbf11-9448-41c1-9fc9-8409eced307f",
+      "runId": "b778d34b-c5fd-45fa-ab81-65e6bf09c3d5",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "summary-1",
-      "inputTokens": 558,
+      "inputTokens": 573,
       "outputTokens": 25,
-      "credits": 0.0637,
-      "ms": 1,
+      "credits": 0.0651,
+      "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.072Z",
+      "createdAt": "2026-12-06T10:44:39.539Z",
       "shared": false,
       "sent": {
-        "diffHash": "80c1677eb5b208a5bb53affd4bd5770a3709761eb44efec7a7724e0fca587f1f",
+        "diffHash": "f9a428299c97a737e0731dcdd7bb82e862ec071f3f9df29a27da32c6a95ef134",
         "filesSent": [
           "tests/cart.test.js"
         ],
@@ -331,53 +341,57 @@
       "runTitle": "seed-5"
     },
     {
-      "id": "24972d24-3f4d-4713-a41c-6b12fb6cea3e",
-      "runId": "dfb9173c-07ee-472d-aab8-8cf19b1e0ac4",
+      "id": "bd8498b6-6a79-4315-bb4c-869ab7d897b4",
+      "runId": "06fe7f58-b2a0-4658-8c83-3a1d55845066",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 1081,
-      "outputTokens": 100,
-      "credits": 0.2846,
+      "promptVersion": "audit-3",
+      "inputTokens": 2669,
+      "outputTokens": 159,
+      "credits": 0.6235,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.058Z",
+      "createdAt": "2026-12-06T10:44:39.522Z",
       "shared": false,
       "sent": {
-        "diffHash": "736d4e26b5acbb18806b584c8a8c0df503ba178a8facbefd986e3005249edc3b",
+        "diffHash": "4726aa62f94b7c38586147a5b629fe8ef264d786452856169a9e1592a4700edf",
         "filesSent": [
           "src/home/home.js",
-          "src/home/snow.js"
+          "src/home/snow.js",
+          "styles/site.css",
+          "tests/snow.test.js"
         ],
         "filesLeftOut": [],
         "filesNotSent": [
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-6"
     },
     {
-      "id": "e05c3a1f-9e16-49dd-a1ea-a21e3fc3d750",
-      "runId": "dfb9173c-07ee-472d-aab8-8cf19b1e0ac4",
+      "id": "ceec7dec-102c-4b17-8859-3d2790ce9e4a",
+      "runId": "06fe7f58-b2a0-4658-8c83-3a1d55845066",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "summary-1",
-      "inputTokens": 797,
-      "outputTokens": 41,
-      "credits": 0.0939,
-      "ms": 4,
+      "inputTokens": 2196,
+      "outputTokens": 74,
+      "credits": 0.2376,
+      "ms": 6,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.051Z",
+      "createdAt": "2026-12-06T10:44:39.509Z",
       "shared": false,
       "sent": {
-        "diffHash": "736d4e26b5acbb18806b584c8a8c0df503ba178a8facbefd986e3005249edc3b",
+        "diffHash": "4726aa62f94b7c38586147a5b629fe8ef264d786452856169a9e1592a4700edf",
         "filesSent": [
           "src/home/home.js",
-          "src/home/snow.js"
+          "src/home/snow.js",
+          "styles/site.css",
+          "tests/snow.test.js"
         ],
         "filesLeftOut": [],
         "filesNotSent": [
@@ -389,21 +403,21 @@
       "runTitle": "seed-6"
     },
     {
-      "id": "1502959b-bc8b-4303-91ee-0881835a6527",
-      "runId": "f5af5ef8-a70d-462f-b7aa-84bcee5d4083",
+      "id": "0ef7ca56-0792-46d6-b56b-4bf00876feaa",
+      "runId": "ff5029b1-373a-4ddf-9ec9-d3239326e63a",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 1632,
+      "promptVersion": "audit-3",
+      "inputTokens": 1623,
       "outputTokens": 73,
-      "credits": 0.3595,
-      "ms": 1,
+      "credits": 0.3578,
+      "ms": 3,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.034Z",
+      "createdAt": "2026-12-06T10:44:39.482Z",
       "shared": false,
       "sent": {
-        "diffHash": "c3f134a44f1f4e2740adf6881b42302b4eabd15c7df09bd3144546901fc7ce8b",
+        "diffHash": "638868604f32ea991378d3758a6385a59c35969042e4df878b6ff876e263165b",
         "filesSent": [
           "src/products/grid.css"
         ],
@@ -413,26 +427,26 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-7"
     },
     {
-      "id": "22d30600-ca5a-474d-aae7-0d41c47277be",
-      "runId": "f5af5ef8-a70d-462f-b7aa-84bcee5d4083",
+      "id": "8e9edefc-3cdc-4669-8298-9d468c185a88",
+      "runId": "ff5029b1-373a-4ddf-9ec9-d3239326e63a",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "summary-1",
-      "inputTokens": 1356,
+      "inputTokens": 1176,
       "outputTokens": 27,
-      "credits": 0.1366,
+      "credits": 0.1204,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.027Z",
+      "createdAt": "2026-12-06T10:44:39.471Z",
       "shared": false,
       "sent": {
-        "diffHash": "c3f134a44f1f4e2740adf6881b42302b4eabd15c7df09bd3144546901fc7ce8b",
+        "diffHash": "638868604f32ea991378d3758a6385a59c35969042e4df878b6ff876e263165b",
         "filesSent": [
           "src/products/grid.css"
         ],
@@ -447,21 +461,21 @@
       "runTitle": "seed-7"
     },
     {
-      "id": "8ecc8f82-bcbb-4e97-a267-4ea0bd7a8416",
-      "runId": "47bca427-9f33-4a9f-b3c8-5703034d4de7",
+      "id": "c6c0cb60-6f89-49f5-abbb-399c5a1a994a",
+      "runId": "aaa1ccf6-623e-410c-9675-164723010467",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 1090,
+      "promptVersion": "audit-3",
+      "inputTokens": 1478,
       "outputTokens": 135,
-      "credits": 0.3177,
+      "credits": 0.3875,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.012Z",
+      "createdAt": "2026-12-06T10:44:39.451Z",
       "shared": false,
       "sent": {
-        "diffHash": "b73cf51805779295a65703185f4de6522ca0674228a210dc1c9083f5962c7e22",
+        "diffHash": "8f16a66555a2a447188ccbf43c0e2a30889a1992121a43e83320aa2feb70f856",
         "filesSent": [
           "src/home/BackToTop.js",
           "src/home/home.js",
@@ -472,26 +486,26 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-8"
     },
     {
-      "id": "9e6f77d1-b942-4d1a-8b3f-73f0a1806c8b",
-      "runId": "47bca427-9f33-4a9f-b3c8-5703034d4de7",
+      "id": "f68105fe-4048-452c-bed8-af5b3aff5300",
+      "runId": "aaa1ccf6-623e-410c-9675-164723010467",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
       "promptVersion": "summary-1",
-      "inputTokens": 796,
+      "inputTokens": 1013,
       "outputTokens": 59,
-      "credits": 0.1035,
-      "ms": 5,
+      "credits": 0.123,
+      "ms": 6,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:33.005Z",
+      "createdAt": "2026-12-06T10:44:39.444Z",
       "shared": false,
       "sent": {
-        "diffHash": "b73cf51805779295a65703185f4de6522ca0674228a210dc1c9083f5962c7e22",
+        "diffHash": "8f16a66555a2a447188ccbf43c0e2a30889a1992121a43e83320aa2feb70f856",
         "filesSent": [
           "src/home/BackToTop.js",
           "src/home/home.js",
@@ -507,18 +521,18 @@
       "runTitle": "seed-8"
     },
     {
-      "id": "2f33357e-d989-4f4f-b52a-4f20ed56435d",
-      "runId": "8f188303-88ea-4370-8b5f-7b26af98deaf",
+      "id": "71f10dbe-029a-4bb2-8f2e-e5a958486a24",
+      "runId": "42bbc7bf-653c-4637-833a-4552a663b519",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 811,
+      "promptVersion": "audit-3",
+      "inputTokens": 982,
       "outputTokens": 69,
-      "credits": 0.2081,
+      "credits": 0.2389,
       "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:32.987Z",
+      "createdAt": "2026-12-06T10:44:39.425Z",
       "shared": false,
       "sent": {
         "diffHash": "bf9c625e0ebf917c316b9b67c0b2bceba9d9b550209f714668bd1c1dfdd2c888",
@@ -530,13 +544,13 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-9"
     },
     {
-      "id": "747912dc-7476-4cab-9bd1-32c7abb3668f",
-      "runId": "8f188303-88ea-4370-8b5f-7b26af98deaf",
+      "id": "a901669e-ef41-488b-99e3-ae71b5ee1042",
+      "runId": "42bbc7bf-653c-4637-833a-4552a663b519",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -544,9 +558,9 @@
       "inputTokens": 538,
       "outputTokens": 21,
       "credits": 0.0598,
-      "ms": 1,
+      "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:32.980Z",
+      "createdAt": "2026-12-06T10:44:39.418Z",
       "shared": false,
       "sent": {
         "diffHash": "bf9c625e0ebf917c316b9b67c0b2bceba9d9b550209f714668bd1c1dfdd2c888",
@@ -563,18 +577,18 @@
       "runTitle": "seed-9"
     },
     {
-      "id": "3ab8f932-6b7a-4d0d-93e7-c2c6394de7e4",
-      "runId": "3f95930c-a699-4512-9d19-980d9a17ea07",
+      "id": "0134ea83-84ec-4b1f-b142-e546800e9feb",
+      "runId": "1ff4919b-b93d-4d5a-8254-108eca3e57c8",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
-      "promptVersion": "audit-1",
-      "inputTokens": 846,
+      "promptVersion": "audit-3",
+      "inputTokens": 1016,
       "outputTokens": 68,
-      "credits": 0.2135,
-      "ms": 2,
+      "credits": 0.2441,
+      "ms": 3,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:32.966Z",
+      "createdAt": "2026-12-06T10:44:39.403Z",
       "shared": false,
       "sent": {
         "diffHash": "00ac319ebdca69df3ea2527f1bbf863471bedf4b0db8dce6e5ac185af98d8809",
@@ -586,13 +600,13 @@
           "styles/vendor/brand.css",
           "package-lock.json"
         ],
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "runTitle": "seed-10"
     },
     {
-      "id": "aa0b8362-5333-420b-b68f-7bf3341f81e2",
-      "runId": "3f95930c-a699-4512-9d19-980d9a17ea07",
+      "id": "40a9b718-58ec-44d9-8f8b-9b28a55a71d6",
+      "runId": "1ff4919b-b93d-4d5a-8254-108eca3e57c8",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -600,9 +614,9 @@
       "inputTokens": 573,
       "outputTokens": 20,
       "credits": 0.0624,
-      "ms": 6,
+      "ms": 4,
       "outcome": "ok",
-      "createdAt": "2026-12-06T03:46:32.958Z",
+      "createdAt": "2026-12-06T10:44:39.394Z",
       "shared": false,
       "sent": {
         "diffHash": "00ac319ebdca69df3ea2527f1bbf863471bedf4b0db8dce6e5ac185af98d8809",

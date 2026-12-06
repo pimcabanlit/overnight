@@ -1,6 +1,6 @@
 // Review that converges (Phase 4, task 4). Done when: the demo moment's recorded send-back clears its
 // flags, a test with a fix that adds a new flag keeps the card open, and the fourth send-back is
-// refused. The stand-in seed runs collected end to end (fake Agent Runners API, fake gateway, real
+// refused. The seed runs collected end to end (fake Agent Runners API, fake gateway, real
 // Postgres): no network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";

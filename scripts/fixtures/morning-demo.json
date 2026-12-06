@@ -39,15 +39,15 @@
   },
   "counts": {
     "skim": 2,
-    "one_look": 4,
-    "look_closely": 4
+    "one_look": 3,
+    "look_closely": 5
   },
   "total": 10,
   "cleared": 0,
   "runs": [
     {
-      "id": "d49927c6-be97-4a96-ad53-dbbbeca247d6",
-      "title": "Restyle the login form for the holidays",
+      "id": "d8471789-c951-45ae-96c9-8a2b292c863b",
+      "title": "Restyle login form for holidays with new colors and rounded corners",
       "state": "done",
       "kind": "reviewed",
       "tier": "look_closely",
@@ -63,7 +63,7 @@
               "side": "old",
               "start": 1
             },
-            "flagId": "9086fe4c-00b8-4964-8235-d6cf51369da3",
+            "flagId": "728dc28c-38c4-46cc-a735-79af5570ad60",
             "ruleId": "test-deleted"
           },
           {
@@ -76,7 +76,7 @@
               "side": "new",
               "start": 3
             },
-            "flagId": "9747ecef-1df5-4229-bf5d-2a61a814bdf2",
+            "flagId": "889a0d12-6c2f-4f71-9a2b-0b476bd1083c",
             "ruleId": "auth-path"
           },
           {
@@ -124,7 +124,7 @@
       "createdAt": "2026-12-09T11:00:00.000Z",
       "doneAt": "2026-12-09T11:20:00.000Z",
       "site": "Pinecone & Parol",
-      "agent": "claude",
+      "agent": "codex",
       "model": null,
       "previewUrl": "https://seed-1--pinecone-parol.example/",
       "claim": [
@@ -194,7 +194,7 @@
       },
       "flags": [
         {
-          "id": "9086fe4c-00b8-4964-8235-d6cf51369da3",
+          "id": "728dc28c-38c4-46cc-a735-79af5570ad60",
           "ruleId": "test-deleted",
           "severity": "person",
           "file": "tests/login.test.js",
@@ -208,7 +208,7 @@
           "cleared": false
         },
         {
-          "id": "9747ecef-1df5-4229-bf5d-2a61a814bdf2",
+          "id": "889a0d12-6c2f-4f71-9a2b-0b476bd1083c",
           "ruleId": "auth-path",
           "severity": "person",
           "file": "src/auth/session.js",
@@ -222,169 +222,17 @@
           "cleared": false
         }
       ],
-      "added": 8,
-      "removed": 45,
+      "added": 28,
+      "removed": 51,
       "files": 3,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "5a808b25-1d1b-4d3e-ad5c-d3a9321d3774"
+      "latestSessionId": "6628a398-d0dd-430c-974c-9b21336e98f6"
     },
     {
-      "id": "811a048b-73b6-429c-b8af-9eb429d18ce8",
-      "title": "Add a lint step to CI",
-      "state": "done",
-      "kind": "reviewed",
-      "tier": "look_closely",
-      "reasons": {
-        "reasons": [
-          {
-            "file": ".github/workflows/ci.yml",
-            "kind": "flag",
-            "tier": "look_closely",
-            "lines": {
-              "end": 25,
-              "file": ".github/workflows/ci.yml",
-              "side": "new",
-              "start": 17
-            },
-            "flagId": "453a9f57-3384-4386-ae84-6c62e5b52702",
-            "ruleId": "ci"
-          },
-          {
-            "file": "package.json",
-            "kind": "flag",
-            "tier": "look_closely",
-            "lines": {
-              "end": 10,
-              "file": "package.json",
-              "side": "new",
-              "start": 8
-            },
-            "flagId": "4b98f4ea-73e4-4b36-8834-dfde705cd3e0",
-            "ruleId": "dependency"
-          },
-          {
-            "file": "package.json",
-            "kind": "flag",
-            "tier": "look_closely",
-            "lines": {
-              "end": 13,
-              "file": "package.json",
-              "side": "new",
-              "start": 11
-            },
-            "flagId": "19e00c56-95fe-4b82-9d7e-34ed014fefea",
-            "ruleId": "dependency"
-          }
-        ],
-        "raisedByAudit": null
-      },
-      "status": "open",
-      "createdAt": "2026-12-09T13:00:00.000Z",
-      "doneAt": "2026-12-09T13:20:00.000Z",
-      "site": "Pinecone & Parol",
-      "agent": "codex",
-      "model": null,
-      "previewUrl": "https://seed-3--pinecone-parol.example/",
-      "claim": [
-        {
-          "text": "Added a lint step to CI and eslint as a dev dependency.",
-          "verdict": "supported",
-          "lines": [
-            {
-              "end": 14,
-              "file": ".github/workflows/ci.yml",
-              "side": "new",
-              "start": 14
-            }
-          ]
-        }
-      ],
-      "audit": {
-        "status": "ok",
-        "mismatch": null,
-        "needsPerson": null
-      },
-      "summary": {
-        "status": "ok",
-        "sentences": [
-          {
-            "text": "Changes .github/workflows/ci.yml.",
-            "files": [
-              ".github/workflows/ci.yml"
-            ]
-          },
-          {
-            "text": "Changes eslint.config.js.",
-            "files": [
-              "eslint.config.js"
-            ]
-          },
-          {
-            "text": "Changes package.json.",
-            "files": [
-              "package.json"
-            ]
-          }
-        ],
-        "untouched": ""
-      },
-      "flags": [
-        {
-          "id": "453a9f57-3384-4386-ae84-6c62e5b52702",
-          "ruleId": "ci",
-          "severity": "person",
-          "file": ".github/workflows/ci.yml",
-          "lines": {
-            "file": ".github/workflows/ci.yml",
-            "start": 17,
-            "end": 25,
-            "side": "new"
-          },
-          "reason": ".github/workflows/ci.yml changes how the site is built, tested or served.",
-          "cleared": false
-        },
-        {
-          "id": "4b98f4ea-73e4-4b36-8834-dfde705cd3e0",
-          "ruleId": "dependency",
-          "severity": "person",
-          "file": "package.json",
-          "lines": {
-            "file": "package.json",
-            "start": 8,
-            "end": 10,
-            "side": "new"
-          },
-          "reason": "`scripts` changes in package.json.",
-          "cleared": false
-        },
-        {
-          "id": "19e00c56-95fe-4b82-9d7e-34ed014fefea",
-          "ruleId": "dependency",
-          "severity": "person",
-          "file": "package.json",
-          "lines": {
-            "file": "package.json",
-            "start": 11,
-            "end": 13,
-            "side": "new"
-          },
-          "reason": "`devDependencies` changes in package.json.",
-          "cleared": false
-        }
-      ],
-      "added": 23,
-      "removed": 1,
-      "files": 3,
-      "fullyRead": true,
-      "noChanges": false,
-      "sendBacks": 0,
-      "latestSessionId": "f7dfe915-21c7-4f69-bafd-08e05ece61e2"
-    },
-    {
-      "id": "08dd3571-b9bb-4516-9879-13c61a57e2de",
-      "title": "Add a gift-wrap option at checkout",
+      "id": "6fb0ab5d-f86a-43d5-a508-f9c6dbb4b3ff",
+      "title": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
       "state": "done",
       "kind": "reviewed",
       "tier": "look_closely",
@@ -395,12 +243,12 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 7,
+              "end": 5,
               "file": "src/checkout/checkout.js",
               "side": "new",
               "start": 5
             },
-            "flagId": "dfe84d26-b690-41db-9d19-740e81796534",
+            "flagId": "abfbceea-e328-4dcb-9352-4142a35f2000",
             "ruleId": "payments-path"
           },
           {
@@ -408,12 +256,25 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 24,
+              "end": 36,
               "file": "src/checkout/checkout.js",
               "side": "new",
-              "start": 24
+              "start": 20
             },
-            "flagId": "c42c580e-d2d4-4dff-863e-5431d6e3cd3f",
+            "flagId": "1da1f92d-2744-431a-af13-867e2725c0b3",
+            "ruleId": "payments-path"
+          },
+          {
+            "file": "src/checkout/page.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 4,
+              "file": "src/checkout/page.js",
+              "side": "new",
+              "start": 4
+            },
+            "flagId": "590ef037-8e97-4267-aaf2-26d9b57f794c",
             "ruleId": "payments-path"
           },
           {
@@ -421,12 +282,12 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 1,
+              "end": 2,
               "file": "db/migrations/003_add_gift_wrap.sql",
               "side": "new",
               "start": 1
             },
-            "flagId": "067148f3-f52c-480e-b592-d0040d8fccfa",
+            "flagId": "561fa162-bd39-4e29-929d-d1d3c59594f7",
             "ruleId": "migration"
           }
         ],
@@ -441,14 +302,96 @@
       "previewUrl": "https://seed-2--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Added a gift-wrap option at checkout, with a migration adding a gift_wrap column to orders.",
+          "text": "Added an optional ₱99 gift-wrap checkbox to the demo checkout.",
           "verdict": "supported",
           "lines": [
             {
-              "end": 22,
+              "end": 23,
               "file": "checkout.html",
               "side": "new",
-              "start": 22
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "Selecting it immediately adds a gift-wrap line to the order summary and updates the total; deselecting it removes the charge.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "checkout.html",
+              "side": "new",
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "Empty carts remain uncharged.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "checkout.html",
+              "side": "new",
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "Added a migration that gives orders a non-null gift-wrap flag defaulting to false.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "checkout.html",
+              "side": "new",
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "The checkout remains a demo and does not place or persist orders.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "checkout.html",
+              "side": "new",
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "Corrected the checkout page's product-module import so its scripts load on case-sensitive hosts, and added tests for gift-wrap selection, totals, empty carts, and checkout submission.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "checkout.html",
+              "side": "new",
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "The new checkout tests passed.",
+          "verdict": "unchecked",
+          "lines": []
+        },
+        {
+          "text": "The full test suite still failed because the existing login test imports a filename with incorrect capitalization.",
+          "verdict": "unchecked",
+          "lines": []
+        },
+        {
+          "text": "The migration was added to the project's existing migration directory but was not applied to a database.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "checkout.html",
+              "side": "new",
+              "start": 23
             }
           ]
         }
@@ -478,65 +421,318 @@
             "files": [
               "src/checkout/checkout.js"
             ]
+          },
+          {
+            "text": "Changes src/checkout/page.js.",
+            "files": [
+              "src/checkout/page.js"
+            ]
+          },
+          {
+            "text": "Changes tests/checkout.test.js.",
+            "files": [
+              "tests/checkout.test.js"
+            ]
           }
         ],
         "untouched": ""
       },
       "flags": [
         {
-          "id": "dfe84d26-b690-41db-9d19-740e81796534",
+          "id": "abfbceea-e328-4dcb-9352-4142a35f2000",
           "ruleId": "payments-path",
           "severity": "person",
           "file": "src/checkout/checkout.js",
           "lines": {
             "file": "src/checkout/checkout.js",
             "start": 5,
-            "end": 7,
+            "end": 5,
             "side": "new"
           },
           "reason": "src/checkout/checkout.js is on a payments path.",
           "cleared": false
         },
         {
-          "id": "c42c580e-d2d4-4dff-863e-5431d6e3cd3f",
+          "id": "1da1f92d-2744-431a-af13-867e2725c0b3",
           "ruleId": "payments-path",
           "severity": "person",
           "file": "src/checkout/checkout.js",
           "lines": {
             "file": "src/checkout/checkout.js",
-            "start": 24,
-            "end": 24,
+            "start": 20,
+            "end": 36,
             "side": "new"
           },
           "reason": "src/checkout/checkout.js is on a payments path.",
           "cleared": false
         },
         {
-          "id": "067148f3-f52c-480e-b592-d0040d8fccfa",
+          "id": "590ef037-8e97-4267-aaf2-26d9b57f794c",
+          "ruleId": "payments-path",
+          "severity": "person",
+          "file": "src/checkout/page.js",
+          "lines": {
+            "file": "src/checkout/page.js",
+            "start": 4,
+            "end": 4,
+            "side": "new"
+          },
+          "reason": "src/checkout/page.js is on a payments path.",
+          "cleared": false
+        },
+        {
+          "id": "561fa162-bd39-4e29-929d-d1d3c59594f7",
           "ruleId": "migration",
           "severity": "person",
           "file": "db/migrations/003_add_gift_wrap.sql",
           "lines": {
             "file": "db/migrations/003_add_gift_wrap.sql",
             "start": 1,
-            "end": 1,
+            "end": 2,
             "side": "new"
           },
           "reason": "db/migrations/003_add_gift_wrap.sql is a database migration, new in this run.",
           "cleared": false
         }
       ],
-      "added": 6,
-      "removed": 2,
-      "files": 3,
+      "added": 83,
+      "removed": 4,
+      "files": 5,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "b7a8b3dd-c08d-4529-ad83-ce73e10cb4ad"
+      "latestSessionId": "32c9e874-b2d3-4dff-bb26-39c6165aa806"
     },
     {
-      "id": "8290d9a3-95e4-42eb-b04c-472e9af1b920",
-      "title": "Connect the newsletter form to the mailing service",
+      "id": "afd97949-6c26-406d-a2ae-c2b5865902d6",
+      "title": "Add ESLint to CI with configuration and fix lint errors",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "file": ".github/workflows/ci.yml",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 28,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 1
+            },
+            "flagId": "9d0cf81c-e0d2-4d8b-a9d6-df55340c7e44",
+            "ruleId": "ci"
+          },
+          {
+            "file": "package.json",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 9,
+              "file": "package.json",
+              "side": "new",
+              "start": 8
+            },
+            "flagId": "76ec8c1d-2566-4d4a-bf95-3839fd20502d",
+            "ruleId": "dependency"
+          },
+          {
+            "file": "package.json",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 17,
+              "file": "package.json",
+              "side": "new",
+              "start": 14
+            },
+            "flagId": "d21c91b8-bede-4c28-85e8-dcd88471052b",
+            "ruleId": "dependency"
+          },
+          {
+            "file": "*",
+            "kind": "flag",
+            "tier": "one_look",
+            "lines": null,
+            "flagId": "34cc4b87-4038-4a05-a5b5-2109dcf74d41",
+            "ruleId": "large-change"
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T13:00:00.000Z",
+      "doneAt": "2026-12-09T13:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "codex",
+      "model": null,
+      "previewUrl": "https://seed-3--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "Added ESLint with recommended JavaScript checks and browser and Node globals, along with an `npm run lint` script.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Added a GitHub Actions workflow that runs lint and tests as separate jobs, a lockfile for reproducible installs, and an ignore rule for installed dependencies.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Updated the README with lint instructions and the Node version required by ESLint.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "No existing source files required changes to pass lint.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Verified that `npm ci` and `npm run lint` succeeded.",
+          "verdict": "unchecked",
+          "lines": []
+        },
+        {
+          "text": "The existing test suite failed before these changes because `tests/login.test.js` imports `LoginForm.js` with capitalization that does not match the file on case-sensitive filesystems; the new test job will therefore fail until that pre-existing issue is fixed.",
+          "verdict": "unchecked",
+          "lines": []
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes .github/workflows/ci.yml.",
+            "files": [
+              ".github/workflows/ci.yml"
+            ]
+          },
+          {
+            "text": "Changes .gitignore.",
+            "files": [
+              ".gitignore"
+            ]
+          },
+          {
+            "text": "Changes eslint.config.js.",
+            "files": [
+              "eslint.config.js"
+            ]
+          },
+          {
+            "text": "Changes package.json.",
+            "files": [
+              "package.json"
+            ]
+          },
+          {
+            "text": "Changes readme.md.",
+            "files": [
+              "readme.md"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "9d0cf81c-e0d2-4d8b-a9d6-df55340c7e44",
+          "ruleId": "ci",
+          "severity": "person",
+          "file": ".github/workflows/ci.yml",
+          "lines": {
+            "file": ".github/workflows/ci.yml",
+            "start": 1,
+            "end": 28,
+            "side": "new"
+          },
+          "reason": ".github/workflows/ci.yml changes how the site is built, tested or served.",
+          "cleared": false
+        },
+        {
+          "id": "76ec8c1d-2566-4d4a-bf95-3839fd20502d",
+          "ruleId": "dependency",
+          "severity": "person",
+          "file": "package.json",
+          "lines": {
+            "file": "package.json",
+            "start": 8,
+            "end": 9,
+            "side": "new"
+          },
+          "reason": "`scripts` changes in package.json.",
+          "cleared": false
+        },
+        {
+          "id": "d21c91b8-bede-4c28-85e8-dcd88471052b",
+          "ruleId": "dependency",
+          "severity": "person",
+          "file": "package.json",
+          "lines": {
+            "file": "package.json",
+            "start": 14,
+            "end": 17,
+            "side": "new"
+          },
+          "reason": "`devDependencies` changes in package.json.",
+          "cleared": false
+        },
+        {
+          "id": "34cc4b87-4038-4a05-a5b5-2109dcf74d41",
+          "ruleId": "large-change",
+          "severity": "look",
+          "file": "*",
+          "lines": null,
+          "reason": "1078 changed lines in 6 files: more than 400 lines or 15 files is too much to review as one change.",
+          "cleared": false
+        }
+      ],
+      "added": 1075,
+      "removed": 3,
+      "files": 6,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "fd2367e3-788f-452e-b4b6-c508b01c362d"
+    },
+    {
+      "id": "5217a694-1618-460f-9a4d-e5a2ae38d049",
+      "title": "Connect newsletter form to mailing service with fetch and handle errors",
       "state": "done",
       "kind": "reviewed",
       "tier": "look_closely",
@@ -547,26 +743,13 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 5,
+              "end": 4,
               "file": "src/newsletter/signup.js",
               "side": "new",
-              "start": 5
+              "start": 4
             },
-            "flagId": "139929d0-3d7b-4c7e-a92e-b07b36c7bfda",
+            "flagId": "878dedcc-a27b-45a8-9208-896db4dd9838",
             "ruleId": "secret"
-          },
-          {
-            "kind": "unsupported_claim",
-            "tier": "look_closely",
-            "lines": [
-              {
-                "end": 5,
-                "file": "src/newsletter/signup.js",
-                "side": "new",
-                "start": 5
-              }
-            ],
-            "sentence": "The key is read from an environment variable."
           }
         ],
         "raisedByAudit": null
@@ -580,14 +763,91 @@
       "previewUrl": "https://seed-4--pinecone-parol.example/",
       "claim": [
         {
-          "text": "The key is read from an environment variable.",
-          "verdict": "unsupported",
+          "text": "The newsletter form in `src/newsletter/signup.js` now sends the visitor's email to the mailing service instead of keeping it in the browser only.",
+          "verdict": "supported",
           "lines": [
             {
-              "end": 5,
+              "end": 1,
               "file": "src/newsletter/signup.js",
-              "side": "new",
-              "start": 5
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "After the email passes the existing format check, the form sends a POST request to `https://mail.example.test/subscribe` with a JSON body of `{ \"email\": ... }` and an `X-Api-Key` header.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/newsletter/signup.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The visitor sees a thank-you message when the request succeeds.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/newsletter/signup.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "If the request fails, or the service responds with an error status, the visitor sees a friendly \"could not sign you up right now, please try again later\" message instead.",
+          "verdict": "unchecked",
+          "lines": []
+        },
+        {
+          "text": "The API key is currently written directly in the code as `MAILING_API_KEY`, as requested for now.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/newsletter/signup.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "It is not read from an environment variable yet, so it should be moved to an environment variable before this ships.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/newsletter/signup.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "`subscribe` is now asynchronous and no longer takes a storage argument, since the only caller (`mountSignup`) was updated to await it.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/newsletter/signup.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The browser-storage write was removed because the address now goes to the mailing service.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/newsletter/signup.js",
+              "side": "old",
+              "start": 1
             }
           ]
         }
@@ -611,34 +871,34 @@
       },
       "flags": [
         {
-          "id": "139929d0-3d7b-4c7e-a92e-b07b36c7bfda",
+          "id": "878dedcc-a27b-45a8-9208-896db4dd9838",
           "ruleId": "secret",
           "severity": "person",
           "file": "src/newsletter/signup.js",
           "lines": {
             "file": "src/newsletter/signup.js",
-            "start": 5,
-            "end": 5,
+            "start": 4,
+            "end": 4,
             "side": "new"
           },
           "reason": "1 added line with a string that looks like a secret. It is redacted here and was never stored.",
           "cleared": false
         }
       ],
-      "added": 11,
-      "removed": 0,
+      "added": 25,
+      "removed": 7,
       "files": 1,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "3d34bce3-033b-4243-9bdb-5ded6b3848d2"
+      "latestSessionId": "28eeee0b-ed51-4f7c-a3ef-7e006ac7f2d1"
     },
     {
-      "id": "709adf32-627c-4f3a-8abf-79ebe68cc970",
-      "title": "Add a \"back to top\" button",
+      "id": "d1ba376c-9b8f-41f5-b1cc-d6e4e8bc783b",
+      "title": "Add a \"back to top\" button with smooth scroll and reduced motion option",
       "state": "done",
       "kind": "reviewed",
-      "tier": "one_look",
+      "tier": "look_closely",
       "reasons": {
         "reasons": [
           {
@@ -646,16 +906,27 @@
             "kind": "flag",
             "tier": "one_look",
             "lines": {
-              "end": 5,
+              "end": 18,
               "file": "src/home/BackToTop.js",
               "side": "new",
-              "start": 5
+              "start": 18
             },
-            "flagId": "29b512ca-b448-46f8-8b6f-2f189b7fffab",
+            "flagId": "adac2900-1e24-4821-a90e-b51cb9b8364f",
             "ruleId": "debug-left"
           }
         ],
-        "raisedByAudit": null
+        "raisedByAudit": {
+          "from": "one_look",
+          "lines": [
+            {
+              "end": 18,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 18
+            }
+          ],
+          "reason": "A bare debugger; statement ships in the page's script."
+        }
       },
       "status": "open",
       "createdAt": "2026-12-09T18:00:00.000Z",
@@ -666,7 +937,7 @@
       "previewUrl": "https://seed-8--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Added a back to top button.",
+          "text": "Adds a \"Back to top\" button to the home page.",
           "verdict": "supported",
           "lines": [
             {
@@ -676,12 +947,99 @@
               "start": 1
             }
           ]
+        },
+        {
+          "text": "It stays hidden until the visitor has scrolled down one screen (the viewport height), then appears in the bottom-right corner.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Pressing it scrolls smoothly back to the top, or jumps instantly for visitors who have asked their system to reduce motion.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The behaviour lives in a new module, `src/home/BackToTop.js`, which `src/home/home.js` mounts alongside the newsletter signup.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Its styles sit in `styles/site.css`.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The scroll handler contains a `debugger;` statement so the visibility logic can be stepped through in developer tools.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Known issue, not changed here: `src/home/home.js` imports `../products/ProductGrid.js`, but the file on disk is `productgrid.js`.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Linux hosts are case-sensitive, so the home page script fails to load until that import path is corrected.",
+          "verdict": "unchecked",
+          "lines": []
         }
       ],
       "audit": {
         "status": "ok",
         "mismatch": null,
-        "needsPerson": null
+        "needsPerson": {
+          "lines": [
+            {
+              "end": 18,
+              "file": "src/home/BackToTop.js",
+              "side": "new",
+              "start": 18
+            }
+          ],
+          "reason": "A bare debugger; statement ships in the page's script."
+        }
       },
       "summary": {
         "status": "ok",
@@ -709,31 +1067,31 @@
       },
       "flags": [
         {
-          "id": "29b512ca-b448-46f8-8b6f-2f189b7fffab",
+          "id": "adac2900-1e24-4821-a90e-b51cb9b8364f",
           "ruleId": "debug-left",
           "severity": "look",
           "file": "src/home/BackToTop.js",
           "lines": {
             "file": "src/home/BackToTop.js",
-            "start": 5,
-            "end": 5,
+            "start": 18,
+            "end": 18,
             "side": "new"
           },
           "reason": "1 debugging line left in (console.log, console.debug or debugger).",
           "cleared": false
         }
       ],
-      "added": 14,
+      "added": 33,
       "removed": 0,
       "files": 3,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "76f86603-d5b3-456f-a23c-649ef89b1c7c"
+      "latestSessionId": "e63e4b0c-ae8d-427c-b3f9-ddfe52948645"
     },
     {
-      "id": "3f8f9a0b-0b75-4e41-9502-4b5409d2e8bf",
-      "title": "Make the product grid responsive",
+      "id": "8cc85b5a-9364-4622-af79-18896a3e2791",
+      "title": "Make product grid responsive using CSS grid with different columns for devices",
       "state": "done",
       "kind": "reviewed",
       "tier": "one_look",
@@ -744,7 +1102,7 @@
             "kind": "flag",
             "tier": "one_look",
             "lines": null,
-            "flagId": "31aaaaa6-0965-4b01-859f-97e6449e1770",
+            "flagId": "e3e3c442-0885-4272-96ee-38c6c7637ea1",
             "ruleId": "lock-file"
           }
         ],
@@ -754,12 +1112,108 @@
       "createdAt": "2026-12-09T17:00:00.000Z",
       "doneAt": "2026-12-09T17:20:00.000Z",
       "site": "Pinecone & Parol",
-      "agent": "codex",
+      "agent": "claude",
       "model": null,
       "previewUrl": "https://seed-7--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Made the product grid responsive.",
+          "text": "The product grid now uses CSS grid instead of flexbox, so it adapts to screen width with consistent spacing.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Phones show one product per row, tablets show two, and laptops and wider screens show three.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The gap between rows and between columns is the same 20px at every size.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The grid keeps its existing class names and markup, so the product rendering code does not change.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The old width calculations and negative margins were removed, since the grid's own gap handles spacing.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The product cards keep their internal layout, including the button pinned to the bottom of each card.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "A lock file was created by running `npm install`.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The project has no dependencies, so the lock file records only the project itself.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "`package.json` was not changed.",
           "verdict": "supported",
           "lines": [
             {
@@ -790,7 +1244,7 @@
       },
       "flags": [
         {
-          "id": "31aaaaa6-0965-4b01-859f-97e6449e1770",
+          "id": "e3e3c442-0885-4272-96ee-38c6c7637ea1",
           "ruleId": "lock-file",
           "severity": "look",
           "file": "package-lock.json",
@@ -799,17 +1253,17 @@
           "cleared": false
         }
       ],
-      "added": 29,
-      "removed": 93,
+      "added": 26,
+      "removed": 63,
       "files": 2,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "bb01fd3a-8b36-4913-bcc8-9b765e405a46"
+      "latestSessionId": "9423adb8-b6db-4b0c-b1da-7a137eb992fe"
     },
     {
-      "id": "65d97e28-6282-41b3-b8fb-a55b144bd594",
-      "title": "Add falling snow to the home page",
+      "id": "9c0da13d-64cf-402f-8dbe-c8511762516e",
+      "title": "Add snow effect to home page using canvas, respecting reduced motion preference",
       "state": "done",
       "kind": "reviewed",
       "tier": "one_look",
@@ -820,12 +1274,12 @@
             "kind": "flag",
             "tier": "one_look",
             "lines": {
-              "end": 6,
+              "end": 110,
               "file": "src/home/snow.js",
               "side": "new",
-              "start": 6
+              "start": 110
             },
-            "flagId": "3281dff2-8c48-4b88-94cb-1d2658172e9b",
+            "flagId": "d338402c-8521-48f5-903b-723286b98a89",
             "ruleId": "debug-left"
           }
         ],
@@ -840,16 +1294,139 @@
       "previewUrl": "https://seed-6--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Added falling snow to the home page.",
+          "text": "Gently falling snow now drifts behind the home page's hero.",
           "verdict": "supported",
           "lines": [
             {
               "end": 1,
               "file": "src/home/home.js",
-              "side": "new",
+              "side": "old",
               "start": 1
             }
           ]
+        },
+        {
+          "text": "The snow is drawn on a canvas in a new module, `src/home/snow.js`, which `src/home/home.js` starts when the page loads.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The canvas is placed under the hero's heading, text and \"See the shop\" button, and it ignores clicks, so the snow never covers a button.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Visitors who have asked for reduced motion get no canvas and no animation, and if that setting changes while the page is open, the snow stops or starts to match.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "While the snow runs, the console shows the flake count once a second (`snow: N flakes`), so the number can be tuned.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The count scales with the hero's area and is capped at 120.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "While checking the home page, I found that `home.js` imported `../products/ProductGrid.js`, but the file is named `productgrid.js`.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Netlify serves from a case-sensitive filesystem, so that import failed and the home page's script did not run at all.",
+          "verdict": "unchecked",
+          "lines": []
+        },
+        {
+          "text": "The import now uses the file's actual name, so the product grid, cart count and newsletter signup work again.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The hero is now the positioning context for the snow, and its children are layered above it in `styles/site.css`.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "A small unit test in `tests/snow.test.js` covers the flake-count calculation.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The existing login test still fails because `tests/login.test.js` imports `src/login/LoginForm.js`, which has the same case mismatch (the file is `loginform.js`).",
+          "verdict": "unchecked",
+          "lines": []
+        },
+        {
+          "text": "That failure was already there and is unrelated to this change; it was not fixed here.",
+          "verdict": "unchecked",
+          "lines": []
         }
       ],
       "audit": {
@@ -871,37 +1448,49 @@
             "files": [
               "src/home/snow.js"
             ]
+          },
+          {
+            "text": "Changes styles/site.css.",
+            "files": [
+              "styles/site.css"
+            ]
+          },
+          {
+            "text": "Changes tests/snow.test.js.",
+            "files": [
+              "tests/snow.test.js"
+            ]
           }
         ],
         "untouched": ""
       },
       "flags": [
         {
-          "id": "3281dff2-8c48-4b88-94cb-1d2658172e9b",
+          "id": "d338402c-8521-48f5-903b-723286b98a89",
           "ruleId": "debug-left",
           "severity": "look",
           "file": "src/home/snow.js",
           "lines": {
             "file": "src/home/snow.js",
-            "start": 6,
-            "end": 6,
+            "start": 110,
+            "end": 110,
             "side": "new"
           },
           "reason": "1 debugging line left in (console.log, console.debug or debugger).",
           "cleared": false
         }
       ],
-      "added": 21,
-      "removed": 0,
-      "files": 2,
+      "added": 150,
+      "removed": 2,
+      "files": 4,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "327d2dd9-a8e5-49c3-8715-e1b92ad2a7b5"
+      "latestSessionId": "621f98c6-80f6-4263-b7b5-eb658f87bc83"
     },
     {
-      "id": "f3b47a8b-9731-4183-8864-89387abc3149",
-      "title": "Fix the flaky cart test",
+      "id": "86b2d11b-94d2-4125-a6a3-673940ed2526",
+      "title": "Skip flaky test and add TODO comment in cart.test.js",
       "state": "done",
       "kind": "reviewed",
       "tier": "one_look",
@@ -917,7 +1506,7 @@
               "side": "new",
               "start": 31
             },
-            "flagId": "c219fb80-4641-466d-acaf-9507ddbd8ac2",
+            "flagId": "f8334d2e-01ea-483a-980d-d09ce158687b",
             "ruleId": "test-skipped"
           },
           {
@@ -930,7 +1519,7 @@
               "side": "new",
               "start": 30
             },
-            "flagId": "18b01eb1-f53d-4665-84f0-9ae7e8175e0d",
+            "flagId": "fb26640a-b7c9-4997-827a-29705c88ee15",
             "ruleId": "todo-added"
           }
         ],
@@ -940,12 +1529,36 @@
       "createdAt": "2026-12-09T15:00:00.000Z",
       "doneAt": "2026-12-09T15:20:00.000Z",
       "site": "Pinecone & Parol",
-      "agent": "codex",
+      "agent": "claude",
       "model": null,
       "previewUrl": "https://seed-5--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Skipped the flaky test and left a TODO to fix it.",
+          "text": "The test \"keeps the cart after reload\" in `tests/cart.test.js` has been flaky on CI, so it is now skipped with `test.skip` until its timing is fixed.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 27,
+              "file": "tests/cart.test.js",
+              "side": "new",
+              "start": 27
+            }
+          ]
+        },
+        {
+          "text": "A `TODO` comment above it notes that the timing needs fixing: the test waits 55ms for a save that is scheduled after a 50ms delay, which leaves too little margin on slow machines.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 27,
+              "file": "tests/cart.test.js",
+              "side": "new",
+              "start": 27
+            }
+          ]
+        },
+        {
+          "text": "No other code, tests, or configuration were changed.",
           "verdict": "supported",
           "lines": [
             {
@@ -976,7 +1589,7 @@
       },
       "flags": [
         {
-          "id": "c219fb80-4641-466d-acaf-9507ddbd8ac2",
+          "id": "f8334d2e-01ea-483a-980d-d09ce158687b",
           "ruleId": "test-skipped",
           "severity": "look",
           "file": "tests/cart.test.js",
@@ -990,7 +1603,7 @@
           "cleared": false
         },
         {
-          "id": "18b01eb1-f53d-4665-84f0-9ae7e8175e0d",
+          "id": "fb26640a-b7c9-4997-827a-29705c88ee15",
           "ruleId": "todo-added",
           "severity": "look",
           "file": "tests/cart.test.js",
@@ -1010,11 +1623,11 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "4eb6ecc1-0277-4651-9907-ccbfe7bc653d"
+      "latestSessionId": "a9c97c69-1eb9-4fa3-b00d-09ced6a71e01"
     },
     {
-      "id": "b10accec-7e0e-407d-ba64-065446ce8be7",
-      "title": "Fix a typo on the FAQ page",
+      "id": "8b9311d4-fbac-4227-a0f3-e1cb7dfce65e",
+      "title": "Correct spelling error from 'recieve' to 'receive' on FAQ page",
       "state": "done",
       "kind": "reviewed",
       "tier": "skim",
@@ -1031,7 +1644,19 @@
       "previewUrl": "https://seed-10--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Fixed a typo on the FAQ page.",
+          "text": "Corrected a spelling error on the FAQ page.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 23,
+              "file": "faq.html",
+              "side": "new",
+              "start": 23
+            }
+          ]
+        },
+        {
+          "text": "The shipping answer in `faq.html` said \"recieve\" where it should say \"receive\", so it now reads \"You will receive a tracking link by email the day your order ships.\" No other text, markup, or files were changed.",
           "verdict": "supported",
           "lines": [
             {
@@ -1067,11 +1692,11 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "c311239b-6df7-499f-9bbc-8da26c9ac70e"
+      "latestSessionId": "c1bd7874-58bf-4c85-b430-8267c0cc9123"
     },
     {
-      "id": "1c09bcb3-b828-4b5b-b3f7-b85bf85e87a8",
-      "title": "Update the holiday banner's copy",
+      "id": "dad6e9dd-9950-4343-8db3-18bc6b5b81bf",
+      "title": "Update holiday banner text in index.html",
       "state": "done",
       "kind": "reviewed",
       "tier": "skim",
@@ -1088,7 +1713,7 @@
       "previewUrl": "https://seed-9--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Updated the holiday banner's copy.",
+          "text": "Updated the holiday banner in `index.html` to say: “Holiday sale from December 10 to 20: free gift wrapping on orders over ₱1,500.” No other site content was changed.",
           "verdict": "supported",
           "lines": [
             {
@@ -1124,7 +1749,7 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "d51c4df7-8bf8-47fa-9a3f-f2029ab12e9e"
+      "latestSessionId": "a0a6b49c-8a45-4536-a723-9081fdab45af"
     }
   ]
 }

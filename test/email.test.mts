@@ -52,8 +52,8 @@ test("done when: one message to the configured address, and none when the settin
   const body = await req.json();
   assert.deepEqual(body.to, ["pim@example.com"], "only the configured address");
   assert.equal(body.from, "Overnight <briefing@example.com>");
-  assert.equal(body.subject, "Overnight: 10 runs, 4 to look at closely");
-  assert.match(body.html, /10 runs came in overnight\. 4 need a closer look\./);
+  assert.equal(body.subject, "Overnight: 10 runs, 5 to look at closely");
+  assert.match(body.html, /10 runs came in overnight\. 5 need a closer look\./);
   assert.ok(body.html.includes(escapeHtml(SEEDS[1]!.ask)), "the top item");
   assert.ok(body.html.includes("https://overnight.example/briefing?workspace=live"), "View online");
   assert.match(body.text, /^Thu, Dec 10, 2026 · Morning briefing/);

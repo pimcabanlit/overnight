@@ -9,8 +9,8 @@
         "day": "2026-12-10",
         "counts": {
           "skim": 2,
-          "one_look": 4,
-          "look_closely": 3
+          "one_look": 3,
+          "look_closely": 4
         },
         "total": 9
       },
@@ -29,7 +29,7 @@
       "sendBacks": 1,
       "convergedFirstRound": 1,
       "flagsAnswered": 6,
-      "auditCatches": 2
+      "auditCatches": 1
     },
     "paths": [
       {
@@ -43,12 +43,12 @@
         "flags": 2
       },
       {
-        "path": "package.json",
+        "path": "src/checkout/",
         "runs": 1,
-        "flags": 2
+        "flags": 3
       },
       {
-        "path": "src/checkout/",
+        "path": "package.json",
         "runs": 1,
         "flags": 2
       },
@@ -123,19 +123,19 @@
     "agents": [
       {
         "agent": "claude",
-        "runs": 5,
-        "sentBack": 1,
-        "sendBacks": 1,
-        "approved": 2,
-        "roundsToApprove": 0.5
-      },
-      {
-        "agent": "codex",
-        "runs": 5,
+        "runs": 6,
         "sentBack": 0,
         "sendBacks": 0,
         "approved": 1,
         "roundsToApprove": 0
+      },
+      {
+        "agent": "codex",
+        "runs": 4,
+        "sentBack": 1,
+        "sendBacks": 1,
+        "approved": 2,
+        "roundsToApprove": 0.5
       }
     ],
     "attention": {

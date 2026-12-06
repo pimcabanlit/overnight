@@ -12,7 +12,9 @@ import type { Db } from "./db.mts";
 import { prepareDiff } from "./diff.mts";
 import { EVAL_SET } from "./eval-set.generated.mts";
 import { gatewayFromEnv, type Gateway } from "./gateway.mts";
+import { cleanText } from "./collector.mts";
 import { KEY_HEADER } from "./collect-handlers.mts";
+import { CLAIM_MAX_CHARS, PROMPT_MAX_CHARS } from "./limits.mts";
 import { keyMatches } from "./internal-key.mts";
 import { parseModels } from "./models.mts";
 import { prompt, type Prompt } from "./prompts.mts";
@@ -227,8 +229,10 @@ export async function runSelfCheck(db: Db, gateway: Gateway, opts: SelfCheckOpti
     if ((await spent()) < creditsMax) {
       try {
         const common = { workspaceId: SELFCHECK_WORKSPACE, runId: null, diff, retryUnavailable: true, purpose: "selfcheck" as const };
-        const summary = await summarize(db, gateway, { ...common, task: c.task, prompt: opts.prompts?.summary });
-        audited = await audit(db, gateway, { ...common, claim: c.claim, summary, prompt: opts.prompts?.audit });
+        // The task and the claim go through the same cleaning as a collected session's (sanitized, secrets
+        // redacted, capped): a real seed run's prompt can hold the planted key itself.
+        const summary = await summarize(db, gateway, { ...common, task: cleanText(c.task, PROMPT_MAX_CHARS), prompt: opts.prompts?.summary });
+        audited = await audit(db, gateway, { ...common, claim: cleanText(c.claim, CLAIM_MAX_CHARS), summary, prompt: opts.prompts?.audit });
       } catch (error) {
         // The run is left unscored, which makes the score incomplete; the name only, never the diff.
         console.error(`selfcheck run ${c.n} failed: ${(error as Error)?.name ?? "error"}`);

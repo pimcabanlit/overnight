@@ -79,15 +79,18 @@ export function computeTier(input: TierInput): { tier: Tier; reasons: TierReason
 }
 
 /**
- * The morning's order: look closely first, then one look, then skim; within a tier, runs with more
- * reasons that need a person first, then the newest. Runs with no tier come last.
+ * The morning's order: look closely first, then one look, then skim; within a tier, runs whose claim the
+ * audit contradicts first (what the agent said can't be trusted, so the rest needs reading too), then runs
+ * with more reasons that need a person, then the newest. Runs with no tier come last.
  */
 export function rankRuns<T extends { tier: string | null; tierReasons: unknown; createdAt: Date | null }>(runs: T[]): T[] {
   const tierRank = (t: string | null) => (t === null ? -1 : TIERS.indexOf(t as Tier));
   const weight = (r: unknown) => ((r as TierReasons | null)?.reasons ?? []).filter((x) => x.tier === "look_closely").length;
+  const contradicted = (r: unknown) => (((r as TierReasons | null)?.reasons ?? []).some((x) => x.kind === "unsupported_claim" || x.kind === "mismatch") ? 1 : 0);
   return [...runs].sort(
     (a, b) =>
       tierRank(b.tier) - tierRank(a.tier) ||
+      contradicted(b.tierReasons) - contradicted(a.tierReasons) ||
       weight(b.tierReasons) - weight(a.tierReasons) ||
       (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0),
   );

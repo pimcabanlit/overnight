@@ -1,7 +1,7 @@
 // Honest coverage (Phase 3, task 4): for each seeded run, "what we sent" shows exactly what the fake
 // gateway received, and nothing from an excluded path or a redacted secret appears in it; every run
 // keeps its review stamp; the route reads one workspace only. Fake Agent Runners API, fake gateway,
-// real Postgres (PGlite); the seed diffs are the stand-ins in test/fixtures/seed-diffs.
+// real Postgres (PGlite); the seed diffs are the real ones in test/fixtures/seed-diffs.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
