@@ -18,6 +18,9 @@ shipped (Mon Dec 7), because both projects share the team's 3 run slots and its 
    `ephraim-cabanlit`, deployed by Netlify Drop from the `sample-site/` folder only, with no Git. Runs on
    a project without Git start from its deploy (Unwrap's template proved this; its lessons 12 and 14).
    Only `sample-site/` is dropped, so the agents never see Overnight's own docs, this page included.
+   Deploy it from a copy outside this repo, or from `sample-site/` with its own `netlify.toml`: on Dec 6
+   a CLI deploy from `sample-site/` (before that file existed) read Overnight's `netlify.toml` from the
+   folder above and shipped Overnight's 13 functions with the shop, so it was deployed again from a clean copy.
 3. **Make its previews public**, so judges and the app can open them logged out. The shop sends
    `X-Robots-Tag: noindex` from `_headers` and a `noindex` meta tag on every page, because Netlify may
    replace headers on a run's preview.
