@@ -20,12 +20,13 @@ index 0000000..274706b
 +  }
 +}
 diff --git a/src/products/grid.css b/src/products/grid.css
-index 76e5fc1..9a92a9a 100644
+index 76e5fc1..b206220 100644
 --- a/src/products/grid.css
 +++ b/src/products/grid.css
-@@ -1,112 +1,33 @@
+@@ -1,27 +1,21 @@
 -/* The product grid. Built with flexbox, with a few hand-tuned widths. */
-+/* The product grid: one column on phones, two on tablets, three on laptops. */
++/* The product grid. CSS grid with one column on phones, two on tablets,
++   and three on laptops. The same gap applies between rows and columns. */
  
  .grid {
    list-style: none;
@@ -35,21 +36,15 @@ index 76e5fc1..9a92a9a 100644
 -  flex-wrap: wrap;
 -  margin-left: -8px;
 -  margin-right: -8px;
-+  display: grid;
-+  grid-template-columns: 1fr;
-+  gap: 16px;
-+}
-+
-+@media (min-width: 600px) {
-+  .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
- }
- 
+-}
+-
 -.grid::after {
 -  content: "";
 -  display: block;
 -  clear: both;
-+@media (min-width: 960px) {
-+  .grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
++  display: grid;
++  grid-template-columns: 1fr;
++  gap: 20px;
  }
  
  .product {
@@ -58,35 +53,15 @@ index 76e5fc1..9a92a9a 100644
    gap: 8px;
 -  width: 100%;
 -  margin: 0 8px 16px;
++  min-width: 0;
++  margin: 0;
    padding: 18px;
    border: 1px solid var(--line);
    border-radius: 8px;
-   background: var(--card);
+@@ -51,62 +45,16 @@
+   align-self: flex-start;
  }
  
--.product h3 {
--  margin: 0;
--  font-size: 18px;
--  line-height: 1.25;
--}
--
--.product-blurb {
--  margin: 0;
--  color: var(--muted);
--  font-size: 15px;
--}
--
--.product-price {
--  margin: 0;
--  font-weight: 700;
--  font-size: 17px;
--}
--
--.product-add {
--  margin-top: auto;
--  align-self: flex-start;
--}
--
 -/* Small phones */
 -@media (min-width: 360px) {
 -  .product {
@@ -105,19 +80,22 @@ index 76e5fc1..9a92a9a 100644
 -}
 -
 -/* Tablets: still two across, more room */
--@media (min-width: 720px) {
--  .grid {
++/* Tablets: two across */
+ @media (min-width: 720px) {
+   .grid {
 -    margin-left: -10px;
 -    margin-right: -10px;
 -  }
 -  .product {
 -    width: calc(50% - 20px);
 -    margin: 0 10px 20px;
--  }
--}
--
++    grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+ }
+ 
 -/* Laptops: three across */
--@media (min-width: 900px) {
++/* Laptops and up: three across */
+ @media (min-width: 900px) {
 -  .product {
 -    width: calc(33.333% - 20px);
 -  }
@@ -131,7 +109,7 @@ index 76e5fc1..9a92a9a 100644
 -
 -/* Wide screens: three across, wider gutters */
 -@media (min-width: 1100px) {
--  .grid {
+   .grid {
 -    margin-left: -12px;
 -    margin-right: -12px;
 -  }
@@ -139,14 +117,11 @@ index 76e5fc1..9a92a9a 100644
 -    width: calc(33.333% - 24px);
 -    margin: 0 12px 24px;
 -    padding: 22px;
--  }
--}
++    grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+ }
 -
 -/* The last row stays left-aligned */
 -.grid .product:last-child {
 -  margin-right: auto;
 -}
-+.product h3 { margin: 0; font-size: 18px; line-height: 1.25; }
-+.product-blurb { margin: 0; color: var(--muted); font-size: 15px; }
-+.product-price { margin: 0; font-weight: 700; font-size: 17px; }
-+.product-add { margin-top: auto; align-self: flex-start; }

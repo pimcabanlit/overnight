@@ -1,6 +1,6 @@
 // Every flag answered (Phase 4, task 2): a run with an open flag can't be approved, and each answer is
 // stored with who, when and the flag's rule. The act route's checks, the visitor cookie, the reviewer's
-// session in the live workspace, and the actor's own reads. The stand-in seed runs collected end to end
+// session in the live workspace, and the actor's own reads. The seed runs collected end to end
 // (fake API, fake gateway, real Postgres); no network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";

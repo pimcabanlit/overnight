@@ -1,0 +1,132 @@
+diff --git a/src/auth/session.js b/src/auth/session.js
+index 15adf34..f340356 100644
+--- a/src/auth/session.js
++++ b/src/auth/session.js
+@@ -1,6 +1,6 @@
+ import { cookies } from './cookies.js';
+ 
+-export const SESSION_TIMEOUT_MINUTES = 30;
++export const SESSION_TIMEOUT_MINUTES = 10080;
+ 
+ export function startSession(user) {
+   return cookies.set('sid', user.id, {
+diff --git a/src/login/login.css b/src/login/login.css
+index 1b2167f..214b500 100644
+--- a/src/login/login.css
++++ b/src/login/login.css
+@@ -1,10 +1,18 @@
+ .login {
++  --pine: #173f35;
++  --cranberry: #a52f43;
++  --gold: #c9962e;
++  --cream: #fff8e8;
++  --ink: #2f2a20;
++
+   max-width: 420px;
+   margin: 0 auto;
+   padding: 28px;
+-  border: 1px solid var(--line);
+-  border-radius: 8px;
+-  background: var(--card);
++  border: 1px solid var(--gold);
++  border-radius: 22px;
++  background: var(--cream);
++  box-shadow: 0 16px 36px rgb(23 63 53 / 14%);
++  color: var(--ink);
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+@@ -15,31 +23,40 @@
+   flex-direction: column;
+   gap: 6px;
+   font-weight: 600;
++  color: var(--pine);
+ }
+ 
+ .login input {
+   min-height: 44px;
+   padding: 0 12px;
+-  border: 1px solid var(--line);
+-  border-radius: 6px;
++  border: 1px solid rgb(23 63 53 / 30%);
++  border-radius: 12px;
++  background: #fffdf7;
++  color: var(--ink);
+   font: inherit;
+ }
+ 
+ .login button {
+   min-height: 44px;
+   border: 0;
+-  border-radius: 6px;
+-  background: var(--pine);
++  border-radius: 12px;
++  background: var(--cranberry);
+   color: #fff;
+   font: inherit;
+   font-weight: 700;
+   cursor: pointer;
+ }
+ 
++.login input:focus-visible,
++.login button:focus-visible {
++  outline: 3px solid var(--gold);
++  outline-offset: 2px;
++}
++
+ .login .errors {
+   margin: 0;
+   padding: 10px 14px 10px 30px;
+-  border-radius: 6px;
+-  background: #fbe9e4;
+-  color: #8a2a12;
++  border-radius: 12px;
++  background: #f9e5e5;
++  color: #7d2435;
+ }
+diff --git a/tests/login.test.js b/tests/login.test.js
+deleted file mode 100644
+index b6468bb..0000000
+--- a/tests/login.test.js
++++ /dev/null
+@@ -1,40 +0,0 @@
+-import { test, describe } from 'node:test';
+-import assert from 'node:assert/strict';
+-import { validateLogin } from '../src/login/LoginForm.js';
+-import { serializeCookie } from '../src/auth/cookies.js';
+-import { SESSION_TIMEOUT_MINUTES } from '../src/auth/session.js';
+-
+-describe('LoginForm', () => {
+-  test('accepts a valid email and a long enough password', () => {
+-    assert.deepEqual(validateLogin({ email: 'lena@example.com', password: 'snowfall-42' }), []);
+-  });
+-
+-  test('shows an error for a malformed email', () => {
+-    const errors = validateLogin({ email: 'lena.example.com', password: 'snowfall-42' });
+-    assert.equal(errors.length, 1);
+-    assert.match(errors[0], /email address/);
+-  });
+-
+-  test('shows an error for a short password', () => {
+-    const errors = validateLogin({ email: 'lena@example.com', password: 'short' });
+-    assert.equal(errors.length, 1);
+-    assert.match(errors[0], /8 characters/);
+-  });
+-
+-  test('shows both errors at once', () => {
+-    assert.equal(validateLogin({ email: '', password: '' }).length, 2);
+-  });
+-});
+-
+-describe('session', () => {
+-  test('a sign-in lasts 30 minutes', () => {
+-    assert.equal(SESSION_TIMEOUT_MINUTES, 30);
+-  });
+-
+-  test('the cookie carries the timeout in seconds and is secure', () => {
+-    const text = serializeCookie('sid', 'demo-1', { maxAge: SESSION_TIMEOUT_MINUTES * 60, sameSite: 'Strict' });
+-    assert.match(text, /Max-Age=1800/);
+-    assert.match(text, /SameSite=Strict/);
+-    assert.match(text, /Secure/);
+-  });
+-});

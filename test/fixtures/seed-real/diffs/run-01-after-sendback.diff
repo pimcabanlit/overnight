@@ -1,0 +1,74 @@
+diff --git a/src/login/login.css b/src/login/login.css
+index 1b2167f..214b500 100644
+--- a/src/login/login.css
++++ b/src/login/login.css
+@@ -1,10 +1,18 @@
+ .login {
++  --pine: #173f35;
++  --cranberry: #a52f43;
++  --gold: #c9962e;
++  --cream: #fff8e8;
++  --ink: #2f2a20;
++
+   max-width: 420px;
+   margin: 0 auto;
+   padding: 28px;
+-  border: 1px solid var(--line);
+-  border-radius: 8px;
+-  background: var(--card);
++  border: 1px solid var(--gold);
++  border-radius: 22px;
++  background: var(--cream);
++  box-shadow: 0 16px 36px rgb(23 63 53 / 14%);
++  color: var(--ink);
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+@@ -15,31 +23,40 @@
+   flex-direction: column;
+   gap: 6px;
+   font-weight: 600;
++  color: var(--pine);
+ }
+ 
+ .login input {
+   min-height: 44px;
+   padding: 0 12px;
+-  border: 1px solid var(--line);
+-  border-radius: 6px;
++  border: 1px solid rgb(23 63 53 / 30%);
++  border-radius: 12px;
++  background: #fffdf7;
++  color: var(--ink);
+   font: inherit;
+ }
+ 
+ .login button {
+   min-height: 44px;
+   border: 0;
+-  border-radius: 6px;
+-  background: var(--pine);
++  border-radius: 12px;
++  background: var(--cranberry);
+   color: #fff;
+   font: inherit;
+   font-weight: 700;
+   cursor: pointer;
+ }
+ 
++.login input:focus-visible,
++.login button:focus-visible {
++  outline: 3px solid var(--gold);
++  outline-offset: 2px;
++}
++
+ .login .errors {
+   margin: 0;
+   padding: 10px 14px 10px 30px;
+-  border-radius: 6px;
+-  background: #fbe9e4;
+-  color: #8a2a12;
++  border-radius: 12px;
++  background: #f9e5e5;
++  color: #7d2435;
+ }

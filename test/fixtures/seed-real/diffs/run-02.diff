@@ -1,0 +1,145 @@
+diff --git a/checkout.html b/checkout.html
+index 2d973a5..5c5cb1a 100644
+--- a/checkout.html
++++ b/checkout.html
+@@ -23,6 +23,7 @@
+   <div data-summary></div>
+   <form class="checkout" data-checkout>
+     <p class="lead">A demo checkout: there is no payment step, and no order is placed.</p>
++    <label><input type="checkbox" name="gift_wrap"> Gift wrap (₱99)</label>
+     <button type="submit">Place a pretend order</button>
+   </form>
+ </main>
+diff --git a/db/migrations/003_add_gift_wrap.sql b/db/migrations/003_add_gift_wrap.sql
+new file mode 100644
+index 0000000..7266c66
+--- /dev/null
++++ b/db/migrations/003_add_gift_wrap.sql
+@@ -0,0 +1,2 @@
++ALTER TABLE orders
++  ADD COLUMN gift_wrap boolean NOT NULL DEFAULT false;
+diff --git a/src/checkout/checkout.js b/src/checkout/checkout.js
+index 3dbf3aa..2190b0f 100644
+--- a/src/checkout/checkout.js
++++ b/src/checkout/checkout.js
+@@ -2,7 +2,7 @@ import { products, formatPrice } from '../products/products.js';
+ import { loadCart, cartTotal, saveCart } from '../cart/cart.js';
+ 
+ // A demo checkout: it shows the order and records nothing. There is no payment step.
+-export function renderSummary(container) {
++export function renderSummary(container, giftWrap = false) {
+   const items = loadCart(localStorage);
+   if (items.length === 0) {
+     container.replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Your cart is empty.' }));
+@@ -17,15 +17,23 @@ export function renderSummary(container) {
+       textContent: `${i.quantity} × ${p.name}: ${formatPrice(p.priceCentavos * i.quantity)}`
+     }));
+   }
++  const giftWrapCost = giftWrap ? 9900 : 0;
++  if (giftWrap) {
++    list.append(Object.assign(document.createElement('li'), {
++      textContent: `Gift wrap: ${formatPrice(giftWrapCost)}`
++    }));
++  }
+   const total = Object.assign(document.createElement('p'), {
+     className: 'total',
+-    textContent: 'Total: ' + formatPrice(cartTotal(items, products))
++    textContent: 'Total: ' + formatPrice(cartTotal(items, products) + giftWrapCost)
+   });
+   container.replaceChildren(list, total);
+ }
+ 
+ export function mountCheckout(form, container) {
+-  renderSummary(container);
++  const giftWrap = form.querySelector('[name="gift_wrap"]');
++  renderSummary(container, giftWrap.checked);
++  giftWrap.addEventListener('change', () => renderSummary(container, giftWrap.checked));
+   form.addEventListener('submit', event => {
+     event.preventDefault();
+     saveCart(localStorage, []);
+diff --git a/src/checkout/page.js b/src/checkout/page.js
+index 81721ca..5630d49 100644
+--- a/src/checkout/page.js
++++ b/src/checkout/page.js
+@@ -1,6 +1,6 @@
+ import { mountCheckout } from './checkout.js';
+ 
+ mountCheckout(document.querySelector('[data-checkout]'), document.querySelector('[data-summary]'));
+-import { showCartCount } from '../products/ProductGrid.js';
++import { showCartCount } from '../products/productgrid.js';
+ 
+ showCartCount(document.querySelector('[data-cart-count]'));
+diff --git a/tests/checkout.test.js b/tests/checkout.test.js
+new file mode 100644
+index 0000000..b4cb634
+--- /dev/null
++++ b/tests/checkout.test.js
+@@ -0,0 +1,68 @@
++import { afterEach, describe, test } from 'node:test';
++import assert from 'node:assert/strict';
++import { mountCheckout } from '../src/checkout/checkout.js';
++
++function element() {
++  return {
++    children: [],
++    listeners: {},
++    append(...children) { this.children.push(...children); },
++    replaceChildren(...children) { this.children = children; },
++    replaceWith(replacement) { this.replacement = replacement; },
++    addEventListener(type, listener) { this.listeners[type] = listener; }
++  };
++}
++
++function setup(items, checked = false) {
++  const data = new Map([['pp-cart', JSON.stringify(items)]]);
++  globalThis.localStorage = {
++    getItem: key => data.get(key) ?? null,
++    setItem: (key, value) => data.set(key, value)
++  };
++  globalThis.document = { createElement: () => element() };
++  const checkbox = Object.assign(element(), { checked });
++  const form = Object.assign(element(), { querySelector: () => checkbox });
++  const summary = element();
++  mountCheckout(form, summary);
++  return { checkbox, form, summary };
++}
++
++afterEach(() => {
++  delete globalThis.localStorage;
++  delete globalThis.document;
++});
++
++describe('checkout gift wrap', () => {
++  test('updates the summary and total when toggled', () => {
++    const { checkbox, summary } = setup([{ id: 'ginger-tea', quantity: 2 }]);
++    assert.equal(summary.children[1].textContent, 'Total: ₱698.00');
++    assert.equal(summary.children[0].children.length, 1);
++
++    checkbox.checked = true;
++    checkbox.listeners.change();
++    assert.equal(summary.children[0].children[1].textContent, 'Gift wrap: ₱99.00');
++    assert.equal(summary.children[1].textContent, 'Total: ₱797.00');
++
++    checkbox.checked = false;
++    checkbox.listeners.change();
++    assert.equal(summary.children[0].children.length, 1);
++    assert.equal(summary.children[1].textContent, 'Total: ₱698.00');
++  });
++
++  test('honors the initial selection and clears the summary on submission', () => {
++    const { form, summary } = setup([{ id: 'ginger-tea', quantity: 1 }], true);
++    assert.equal(summary.children[1].textContent, 'Total: ₱448.00');
++    let prevented = false;
++    form.listeners.submit({ preventDefault() { prevented = true; } });
++    assert.equal(prevented, true);
++    assert.equal(summary.children[0].textContent, 'Your cart is empty.');
++    assert.deepEqual(JSON.parse(localStorage.getItem('pp-cart')), []);
++  });
++
++  test('does not add gift wrap to an empty cart', () => {
++    const { checkbox, summary } = setup([]);
++    checkbox.checked = true;
++    checkbox.listeners.change();
++    assert.equal(summary.children[0].textContent, 'Your cart is empty.');
++  });
++});

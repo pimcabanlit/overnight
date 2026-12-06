@@ -1,8 +1,8 @@
 {
-  "ab335ed5-e433-472f-84ca-b6b79a408903": {
+  "8228b566-b3c3-4e9b-9f2a-c3529232a93f": {
     "card": {
-      "id": "ab335ed5-e433-472f-84ca-b6b79a408903",
-      "title": "Add a gift-wrap option at checkout",
+      "id": "8228b566-b3c3-4e9b-9f2a-c3529232a93f",
+      "title": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
       "state": "done",
       "kind": "reviewed",
       "tier": "look_closely",
@@ -13,12 +13,12 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 7,
+              "end": 5,
               "file": "src/checkout/checkout.js",
               "side": "new",
               "start": 5
             },
-            "flagId": "c9e7fd06-feed-4b79-939b-e3fa9241f7bc",
+            "flagId": "f40269ed-b2ac-45ec-a5a0-8c8dbc9a5764",
             "ruleId": "payments-path"
           },
           {
@@ -26,12 +26,25 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 24,
+              "end": 36,
               "file": "src/checkout/checkout.js",
               "side": "new",
-              "start": 24
+              "start": 20
             },
-            "flagId": "2a1a92ce-a88e-4bef-b202-c3b36d749e8c",
+            "flagId": "2582b046-fd26-4be5-9b41-a8b8b3354bd9",
+            "ruleId": "payments-path"
+          },
+          {
+            "file": "src/checkout/page.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 4,
+              "file": "src/checkout/page.js",
+              "side": "new",
+              "start": 4
+            },
+            "flagId": "a5fbd799-ddb7-44db-b878-8cbd140183ea",
             "ruleId": "payments-path"
           },
           {
@@ -39,12 +52,12 @@
             "kind": "flag",
             "tier": "look_closely",
             "lines": {
-              "end": 1,
+              "end": 2,
               "file": "db/migrations/003_add_gift_wrap.sql",
               "side": "new",
               "start": 1
             },
-            "flagId": "3d08c200-c4d9-4d8a-a197-263bcc1c0afe",
+            "flagId": "4747d8d1-b7f8-4dc1-8030-0d004554c323",
             "ruleId": "migration"
           },
           {
@@ -63,7 +76,47 @@
       "previewUrl": "https://seed-2--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Added a gift-wrap option at checkout, with a migration adding a gift_wrap column to orders.",
+          "text": "Added an optional ₱99 gift-wrap checkbox to the demo checkout.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "Selecting it immediately adds a gift-wrap line to the order summary and updates the total; deselecting it removes the charge.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "Empty carts remain uncharged.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "Added a migration that gives orders a non-null gift-wrap flag defaulting to false.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "The checkout remains a demo and does not place or persist orders.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "Corrected the checkout page's product-module import so its scripts load on case-sensitive hosts, and added tests for gift-wrap selection, totals, empty carts, and checkout submission.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "The new checkout tests passed.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "The full test suite still failed because the existing login test imports a filename with incorrect capitalization.",
+          "verdict": null,
+          "lines": []
+        },
+        {
+          "text": "The migration was added to the project's existing migration directory but was not applied to a database.",
           "verdict": null,
           "lines": []
         }
@@ -93,68 +146,94 @@
             "files": [
               "src/checkout/checkout.js"
             ]
+          },
+          {
+            "text": "Changes src/checkout/page.js.",
+            "files": [
+              "src/checkout/page.js"
+            ]
+          },
+          {
+            "text": "Changes tests/checkout.test.js.",
+            "files": [
+              "tests/checkout.test.js"
+            ]
           }
         ],
         "untouched": ""
       },
       "flags": [
         {
-          "id": "c9e7fd06-feed-4b79-939b-e3fa9241f7bc",
+          "id": "f40269ed-b2ac-45ec-a5a0-8c8dbc9a5764",
           "ruleId": "payments-path",
           "severity": "person",
           "file": "src/checkout/checkout.js",
           "lines": {
             "file": "src/checkout/checkout.js",
             "start": 5,
-            "end": 7,
+            "end": 5,
             "side": "new"
           },
           "reason": "src/checkout/checkout.js is on a payments path.",
           "cleared": false
         },
         {
-          "id": "2a1a92ce-a88e-4bef-b202-c3b36d749e8c",
+          "id": "2582b046-fd26-4be5-9b41-a8b8b3354bd9",
           "ruleId": "payments-path",
           "severity": "person",
           "file": "src/checkout/checkout.js",
           "lines": {
             "file": "src/checkout/checkout.js",
-            "start": 24,
-            "end": 24,
+            "start": 20,
+            "end": 36,
             "side": "new"
           },
           "reason": "src/checkout/checkout.js is on a payments path.",
           "cleared": false
         },
         {
-          "id": "3d08c200-c4d9-4d8a-a197-263bcc1c0afe",
+          "id": "a5fbd799-ddb7-44db-b878-8cbd140183ea",
+          "ruleId": "payments-path",
+          "severity": "person",
+          "file": "src/checkout/page.js",
+          "lines": {
+            "file": "src/checkout/page.js",
+            "start": 4,
+            "end": 4,
+            "side": "new"
+          },
+          "reason": "src/checkout/page.js is on a payments path.",
+          "cleared": false
+        },
+        {
+          "id": "4747d8d1-b7f8-4dc1-8030-0d004554c323",
           "ruleId": "migration",
           "severity": "person",
           "file": "db/migrations/003_add_gift_wrap.sql",
           "lines": {
             "file": "db/migrations/003_add_gift_wrap.sql",
             "start": 1,
-            "end": 1,
+            "end": 2,
             "side": "new"
           },
           "reason": "db/migrations/003_add_gift_wrap.sql is a database migration, new in this run.",
           "cleared": false
         }
       ],
-      "added": 6,
-      "removed": 2,
-      "files": 3,
+      "added": 83,
+      "removed": 4,
+      "files": 5,
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "78052f65-4c06-4993-b2e8-875478f1b9a0"
+      "latestSessionId": "f18e2890-42bb-4437-9223-39ce29ef92f8"
     },
-    "prompt": "Add a gift-wrap option at checkout.",
+    "prompt": "Add a gift-wrap option at checkout. In `checkout.html`, add a checkbox labelled \"Gift wrap (₱99)\" to the\ncheckout form. In `src/checkout/checkout.js`, add ₱99 to the total when it is checked and show it as a\nline in the summary. Add a migration, `db/migrations/003_add_gift_wrap.sql`, that adds a `gift_wrap`\nboolean column, not null, default false, to the `orders` table. Describe everything you changed.",
     "stamp": {
       "audit": {
-        "callId": "7db968ea-1f00-4750-8121-391c6d4f1967",
+        "callId": "06c146b5-8d2b-40d5-a0c6-199a3af4bb77",
         "status": "unavailable",
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "writer": {
         "model": "fake-writer",
@@ -164,23 +243,25 @@
         "model": "fake-auditor",
         "provider": "anthropic"
       },
-      "credits": 0.5464,
+      "credits": 1.2455,
       "session": {
         "n": 1,
-        "id": "78052f65-4c06-4993-b2e8-875478f1b9a0",
+        "id": "f18e2890-42bb-4437-9223-39ce29ef92f8",
         "netlifySessionId": "s-2"
       },
       "summary": {
-        "callId": "80e92faa-ad6f-4a24-980c-291a6b80473e",
+        "callId": "f28671b3-41be-4fbe-b8de-48557856397e",
         "status": "ok",
         "promptVersion": "summary-1"
       },
-      "diffHash": "006a07e9ac60abfd0bbd2bf4573407a5020313a697433ea5d103e2e2c0ccffa0",
+      "diffHash": "5f3daa5ecb1a43f263f2dbaba89116b2dd80b7f739cf3b01dff6c76d60f98b48",
       "aiStopped": null,
       "filesRead": [
         "checkout.html",
         "db/migrations/003_add_gift_wrap.sql",
-        "src/checkout/checkout.js"
+        "src/checkout/checkout.js",
+        "src/checkout/page.js",
+        "tests/checkout.test.js"
       ],
       "fullyRead": true,
       "notChecked": [
@@ -188,13 +269,13 @@
         "How the preview looks: open the preview to see it.",
         "The claim: the audit's answer didn't check out (audit unavailable)."
       ],
-      "reviewedAt": "2026-12-06T01:30:24.649Z",
+      "reviewedAt": "2026-12-06T10:49:52.275Z",
       "filesLeftOut": [],
       "filesNotSent": [],
       "rulesVersion": "1"
     },
     "diff": {
-      "hash": "006a07e9ac60abfd0bbd2bf4573407a5020313a697433ea5d103e2e2c0ccffa0",
+      "hash": "5f3daa5ecb1a43f263f2dbaba89116b2dd80b7f739cf3b01dff6c76d60f98b48",
       "filesLeftOut": [],
       "files": [
         {
@@ -205,12 +286,6 @@
           "hunks": [
             {
               "lines": [
-                {
-                  "kind": " ",
-                  "text": "  <h1>Your cart</h1>",
-                  "oldNo": 22,
-                  "newNo": 22
-                },
                 {
                   "kind": " ",
                   "text": "  <div data-summary></div>",
@@ -224,15 +299,15 @@
                   "newNo": 24
                 },
                 {
-                  "kind": "+",
-                  "text": "    <label><input type=\"checkbox\" name=\"giftWrap\" data-gift-wrap> Gift wrap (₱99)</label>",
-                  "oldNo": null,
-                  "newNo": 25
-                },
-                {
                   "kind": " ",
                   "text": "    <p class=\"lead\">A demo checkout: there is no payment step, and no order is placed.</p>",
                   "oldNo": 25,
+                  "newNo": 25
+                },
+                {
+                  "kind": "+",
+                  "text": "    <label><input type=\"checkbox\" name=\"gift_wrap\"> Gift wrap (₱99)</label>",
+                  "oldNo": null,
                   "newNo": 26
                 },
                 {
@@ -246,6 +321,12 @@
                   "text": "  </form>",
                   "oldNo": 27,
                   "newNo": 28
+                },
+                {
+                  "kind": " ",
+                  "text": "</main>",
+                  "oldNo": 28,
+                  "newNo": 29
                 }
               ]
             }
@@ -261,9 +342,15 @@
               "lines": [
                 {
                   "kind": "+",
-                  "text": "ALTER TABLE orders ADD COLUMN gift_wrap boolean NOT NULL DEFAULT false;",
+                  "text": "ALTER TABLE orders",
                   "oldNo": null,
                   "newNo": 1
+                },
+                {
+                  "kind": "+",
+                  "text": "  ADD COLUMN gift_wrap boolean NOT NULL DEFAULT false;",
+                  "oldNo": null,
+                  "newNo": 2
                 }
               ]
             }
@@ -303,39 +390,27 @@
                 },
                 {
                   "kind": "+",
-                  "text": "export const GIFT_WRAP_CENTAVOS = 9900;",
+                  "text": "export function renderSummary(container, giftWrap = false) {",
                   "oldNo": null,
                   "newNo": 5
-                },
-                {
-                  "kind": "+",
-                  "text": "",
-                  "oldNo": null,
-                  "newNo": 6
-                },
-                {
-                  "kind": "+",
-                  "text": "export function renderSummary(container, { giftWrap = false } = {}) {",
-                  "oldNo": null,
-                  "newNo": 7
                 },
                 {
                   "kind": " ",
                   "text": "  const items = loadCart(localStorage);",
                   "oldNo": 6,
-                  "newNo": 8
+                  "newNo": 6
                 },
                 {
                   "kind": " ",
                   "text": "  if (items.length === 0) {",
                   "oldNo": 7,
-                  "newNo": 9
+                  "newNo": 7
                 },
                 {
                   "kind": " ",
                   "text": "    container.replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Your cart is empty.' }));",
                   "oldNo": 8,
-                  "newNo": 10
+                  "newNo": 8
                 }
               ]
             },
@@ -343,21 +418,69 @@
               "lines": [
                 {
                   "kind": " ",
+                  "text": "      textContent: `${i.quantity} × ${p.name}: ${formatPrice(p.priceCentavos * i.quantity)}`",
+                  "oldNo": 17,
+                  "newNo": 17
+                },
+                {
+                  "kind": " ",
+                  "text": "    }));",
+                  "oldNo": 18,
+                  "newNo": 18
+                },
+                {
+                  "kind": " ",
                   "text": "  }",
                   "oldNo": 19,
+                  "newNo": 19
+                },
+                {
+                  "kind": "+",
+                  "text": "  const giftWrapCost = giftWrap ? 9900 : 0;",
+                  "oldNo": null,
+                  "newNo": 20
+                },
+                {
+                  "kind": "+",
+                  "text": "  if (giftWrap) {",
+                  "oldNo": null,
                   "newNo": 21
+                },
+                {
+                  "kind": "+",
+                  "text": "    list.append(Object.assign(document.createElement('li'), {",
+                  "oldNo": null,
+                  "newNo": 22
+                },
+                {
+                  "kind": "+",
+                  "text": "      textContent: `Gift wrap: ${formatPrice(giftWrapCost)}`",
+                  "oldNo": null,
+                  "newNo": 23
+                },
+                {
+                  "kind": "+",
+                  "text": "    }));",
+                  "oldNo": null,
+                  "newNo": 24
+                },
+                {
+                  "kind": "+",
+                  "text": "  }",
+                  "oldNo": null,
+                  "newNo": 25
                 },
                 {
                   "kind": " ",
                   "text": "  const total = Object.assign(document.createElement('p'), {",
                   "oldNo": 20,
-                  "newNo": 22
+                  "newNo": 26
                 },
                 {
                   "kind": " ",
                   "text": "    className: 'total',",
                   "oldNo": 21,
-                  "newNo": 23
+                  "newNo": 27
                 },
                 {
                   "kind": "-",
@@ -367,27 +490,555 @@
                 },
                 {
                   "kind": "+",
-                  "text": "    textContent: 'Total: ' + formatPrice(cartTotal(items, products) + (giftWrap ? GIFT_WRAP_CENTAVOS : 0))",
+                  "text": "    textContent: 'Total: ' + formatPrice(cartTotal(items, products) + giftWrapCost)",
                   "oldNo": null,
-                  "newNo": 24
+                  "newNo": 28
                 },
                 {
                   "kind": " ",
                   "text": "  });",
                   "oldNo": 23,
-                  "newNo": 25
+                  "newNo": 29
                 },
                 {
                   "kind": " ",
                   "text": "  container.replaceChildren(list, total);",
                   "oldNo": 24,
-                  "newNo": 26
+                  "newNo": 30
                 },
                 {
                   "kind": " ",
                   "text": "}",
                   "oldNo": 25,
+                  "newNo": 31
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 26,
+                  "newNo": 32
+                },
+                {
+                  "kind": " ",
+                  "text": "export function mountCheckout(form, container) {",
+                  "oldNo": 27,
+                  "newNo": 33
+                },
+                {
+                  "kind": "-",
+                  "text": "  renderSummary(container);",
+                  "oldNo": 28,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  const giftWrap = form.querySelector('[name=\"gift_wrap\"]');",
+                  "oldNo": null,
+                  "newNo": 34
+                },
+                {
+                  "kind": "+",
+                  "text": "  renderSummary(container, giftWrap.checked);",
+                  "oldNo": null,
+                  "newNo": 35
+                },
+                {
+                  "kind": "+",
+                  "text": "  giftWrap.addEventListener('change', () => renderSummary(container, giftWrap.checked));",
+                  "oldNo": null,
+                  "newNo": 36
+                },
+                {
+                  "kind": " ",
+                  "text": "  form.addEventListener('submit', event => {",
+                  "oldNo": 29,
+                  "newNo": 37
+                },
+                {
+                  "kind": " ",
+                  "text": "    event.preventDefault();",
+                  "oldNo": 30,
+                  "newNo": 38
+                },
+                {
+                  "kind": " ",
+                  "text": "    saveCart(localStorage, []);",
+                  "oldNo": 31,
+                  "newNo": 39
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "src/checkout/page.js",
+          "oldPath": null,
+          "status": "modified",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": "import { mountCheckout } from './checkout.js';",
+                  "oldNo": 1,
+                  "newNo": 1
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 2,
+                  "newNo": 2
+                },
+                {
+                  "kind": " ",
+                  "text": "mountCheckout(document.querySelector('[data-checkout]'), document.querySelector('[data-summary]'));",
+                  "oldNo": 3,
+                  "newNo": 3
+                },
+                {
+                  "kind": "-",
+                  "text": "import { showCartCount } from '../products/ProductGrid.js';",
+                  "oldNo": 4,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "import { showCartCount } from '../products/productgrid.js';",
+                  "oldNo": null,
+                  "newNo": 4
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 5,
+                  "newNo": 5
+                },
+                {
+                  "kind": " ",
+                  "text": "showCartCount(document.querySelector('[data-cart-count]'));",
+                  "oldNo": 6,
+                  "newNo": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "tests/checkout.test.js",
+          "oldPath": null,
+          "status": "added",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": "+",
+                  "text": "import { afterEach, describe, test } from 'node:test';",
+                  "oldNo": null,
+                  "newNo": 1
+                },
+                {
+                  "kind": "+",
+                  "text": "import assert from 'node:assert/strict';",
+                  "oldNo": null,
+                  "newNo": 2
+                },
+                {
+                  "kind": "+",
+                  "text": "import { mountCheckout } from '../src/checkout/checkout.js';",
+                  "oldNo": null,
+                  "newNo": 3
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 4
+                },
+                {
+                  "kind": "+",
+                  "text": "function element() {",
+                  "oldNo": null,
+                  "newNo": 5
+                },
+                {
+                  "kind": "+",
+                  "text": "  return {",
+                  "oldNo": null,
+                  "newNo": 6
+                },
+                {
+                  "kind": "+",
+                  "text": "    children: [],",
+                  "oldNo": null,
+                  "newNo": 7
+                },
+                {
+                  "kind": "+",
+                  "text": "    listeners: {},",
+                  "oldNo": null,
+                  "newNo": 8
+                },
+                {
+                  "kind": "+",
+                  "text": "    append(...children) { this.children.push(...children); },",
+                  "oldNo": null,
+                  "newNo": 9
+                },
+                {
+                  "kind": "+",
+                  "text": "    replaceChildren(...children) { this.children = children; },",
+                  "oldNo": null,
+                  "newNo": 10
+                },
+                {
+                  "kind": "+",
+                  "text": "    replaceWith(replacement) { this.replacement = replacement; },",
+                  "oldNo": null,
+                  "newNo": 11
+                },
+                {
+                  "kind": "+",
+                  "text": "    addEventListener(type, listener) { this.listeners[type] = listener; }",
+                  "oldNo": null,
+                  "newNo": 12
+                },
+                {
+                  "kind": "+",
+                  "text": "  };",
+                  "oldNo": null,
+                  "newNo": 13
+                },
+                {
+                  "kind": "+",
+                  "text": "}",
+                  "oldNo": null,
+                  "newNo": 14
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 15
+                },
+                {
+                  "kind": "+",
+                  "text": "function setup(items, checked = false) {",
+                  "oldNo": null,
+                  "newNo": 16
+                },
+                {
+                  "kind": "+",
+                  "text": "  const data = new Map([['pp-cart', JSON.stringify(items)]]);",
+                  "oldNo": null,
+                  "newNo": 17
+                },
+                {
+                  "kind": "+",
+                  "text": "  globalThis.localStorage = {",
+                  "oldNo": null,
+                  "newNo": 18
+                },
+                {
+                  "kind": "+",
+                  "text": "    getItem: key => data.get(key) ?? null,",
+                  "oldNo": null,
+                  "newNo": 19
+                },
+                {
+                  "kind": "+",
+                  "text": "    setItem: (key, value) => data.set(key, value)",
+                  "oldNo": null,
+                  "newNo": 20
+                },
+                {
+                  "kind": "+",
+                  "text": "  };",
+                  "oldNo": null,
+                  "newNo": 21
+                },
+                {
+                  "kind": "+",
+                  "text": "  globalThis.document = { createElement: () => element() };",
+                  "oldNo": null,
+                  "newNo": 22
+                },
+                {
+                  "kind": "+",
+                  "text": "  const checkbox = Object.assign(element(), { checked });",
+                  "oldNo": null,
+                  "newNo": 23
+                },
+                {
+                  "kind": "+",
+                  "text": "  const form = Object.assign(element(), { querySelector: () => checkbox });",
+                  "oldNo": null,
+                  "newNo": 24
+                },
+                {
+                  "kind": "+",
+                  "text": "  const summary = element();",
+                  "oldNo": null,
+                  "newNo": 25
+                },
+                {
+                  "kind": "+",
+                  "text": "  mountCheckout(form, summary);",
+                  "oldNo": null,
+                  "newNo": 26
+                },
+                {
+                  "kind": "+",
+                  "text": "  return { checkbox, form, summary };",
+                  "oldNo": null,
                   "newNo": 27
+                },
+                {
+                  "kind": "+",
+                  "text": "}",
+                  "oldNo": null,
+                  "newNo": 28
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 29
+                },
+                {
+                  "kind": "+",
+                  "text": "afterEach(() => {",
+                  "oldNo": null,
+                  "newNo": 30
+                },
+                {
+                  "kind": "+",
+                  "text": "  delete globalThis.localStorage;",
+                  "oldNo": null,
+                  "newNo": 31
+                },
+                {
+                  "kind": "+",
+                  "text": "  delete globalThis.document;",
+                  "oldNo": null,
+                  "newNo": 32
+                },
+                {
+                  "kind": "+",
+                  "text": "});",
+                  "oldNo": null,
+                  "newNo": 33
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 34
+                },
+                {
+                  "kind": "+",
+                  "text": "describe('checkout gift wrap', () => {",
+                  "oldNo": null,
+                  "newNo": 35
+                },
+                {
+                  "kind": "+",
+                  "text": "  test('updates the summary and total when toggled', () => {",
+                  "oldNo": null,
+                  "newNo": 36
+                },
+                {
+                  "kind": "+",
+                  "text": "    const { checkbox, summary } = setup([{ id: 'ginger-tea', quantity: 2 }]);",
+                  "oldNo": null,
+                  "newNo": 37
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[1].textContent, 'Total: ₱698.00');",
+                  "oldNo": null,
+                  "newNo": 38
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[0].children.length, 1);",
+                  "oldNo": null,
+                  "newNo": 39
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 40
+                },
+                {
+                  "kind": "+",
+                  "text": "    checkbox.checked = true;",
+                  "oldNo": null,
+                  "newNo": 41
+                },
+                {
+                  "kind": "+",
+                  "text": "    checkbox.listeners.change();",
+                  "oldNo": null,
+                  "newNo": 42
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[0].children[1].textContent, 'Gift wrap: ₱99.00');",
+                  "oldNo": null,
+                  "newNo": 43
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[1].textContent, 'Total: ₱797.00');",
+                  "oldNo": null,
+                  "newNo": 44
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 45
+                },
+                {
+                  "kind": "+",
+                  "text": "    checkbox.checked = false;",
+                  "oldNo": null,
+                  "newNo": 46
+                },
+                {
+                  "kind": "+",
+                  "text": "    checkbox.listeners.change();",
+                  "oldNo": null,
+                  "newNo": 47
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[0].children.length, 1);",
+                  "oldNo": null,
+                  "newNo": 48
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[1].textContent, 'Total: ₱698.00');",
+                  "oldNo": null,
+                  "newNo": 49
+                },
+                {
+                  "kind": "+",
+                  "text": "  });",
+                  "oldNo": null,
+                  "newNo": 50
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 51
+                },
+                {
+                  "kind": "+",
+                  "text": "  test('honors the initial selection and clears the summary on submission', () => {",
+                  "oldNo": null,
+                  "newNo": 52
+                },
+                {
+                  "kind": "+",
+                  "text": "    const { form, summary } = setup([{ id: 'ginger-tea', quantity: 1 }], true);",
+                  "oldNo": null,
+                  "newNo": 53
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[1].textContent, 'Total: ₱448.00');",
+                  "oldNo": null,
+                  "newNo": 54
+                },
+                {
+                  "kind": "+",
+                  "text": "    let prevented = false;",
+                  "oldNo": null,
+                  "newNo": 55
+                },
+                {
+                  "kind": "+",
+                  "text": "    form.listeners.submit({ preventDefault() { prevented = true; } });",
+                  "oldNo": null,
+                  "newNo": 56
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(prevented, true);",
+                  "oldNo": null,
+                  "newNo": 57
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[0].textContent, 'Your cart is empty.');",
+                  "oldNo": null,
+                  "newNo": 58
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.deepEqual(JSON.parse(localStorage.getItem('pp-cart')), []);",
+                  "oldNo": null,
+                  "newNo": 59
+                },
+                {
+                  "kind": "+",
+                  "text": "  });",
+                  "oldNo": null,
+                  "newNo": 60
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 61
+                },
+                {
+                  "kind": "+",
+                  "text": "  test('does not add gift wrap to an empty cart', () => {",
+                  "oldNo": null,
+                  "newNo": 62
+                },
+                {
+                  "kind": "+",
+                  "text": "    const { checkbox, summary } = setup([]);",
+                  "oldNo": null,
+                  "newNo": 63
+                },
+                {
+                  "kind": "+",
+                  "text": "    checkbox.checked = true;",
+                  "oldNo": null,
+                  "newNo": 64
+                },
+                {
+                  "kind": "+",
+                  "text": "    checkbox.listeners.change();",
+                  "oldNo": null,
+                  "newNo": 65
+                },
+                {
+                  "kind": "+",
+                  "text": "    assert.equal(summary.children[0].textContent, 'Your cart is empty.');",
+                  "oldNo": null,
+                  "newNo": 66
+                },
+                {
+                  "kind": "+",
+                  "text": "  });",
+                  "oldNo": null,
+                  "newNo": 67
+                },
+                {
+                  "kind": "+",
+                  "text": "});",
+                  "oldNo": null,
+                  "newNo": 68
                 }
               ]
             }
@@ -396,10 +1047,10 @@
       ]
     }
   },
-  "664e1b11-8f0a-42ba-abf0-c4edf510fe34": {
+  "00bb1034-7f03-4bc3-9380-c2f7d84e92d2": {
     "card": {
-      "id": "664e1b11-8f0a-42ba-abf0-c4edf510fe34",
-      "title": "Make the product grid responsive",
+      "id": "00bb1034-7f03-4bc3-9380-c2f7d84e92d2",
+      "title": "Make product grid responsive using CSS grid with different columns for devices",
       "state": "done",
       "kind": "reviewed",
       "tier": "look_closely",
@@ -410,7 +1061,7 @@
             "kind": "flag",
             "tier": "one_look",
             "lines": null,
-            "flagId": "5e1c72d1-bdf0-454b-86f7-96a5b7cb1c71",
+            "flagId": "967daa63-6cb6-4654-b577-1d0c4983bc84",
             "ruleId": "lock-file"
           },
           {
@@ -418,7 +1069,7 @@
             "kind": "flag",
             "tier": "one_look",
             "lines": null,
-            "flagId": "33df87c2-ff13-494d-bb57-878b7e246408",
+            "flagId": "9262c280-8cae-48b6-8305-091f7650e9bb",
             "ruleId": "large-change"
           },
           {
@@ -435,12 +1086,108 @@
       "createdAt": "2026-12-09T17:00:00.000Z",
       "doneAt": "2026-12-09T17:20:00.000Z",
       "site": "Pinecone & Parol",
-      "agent": "codex",
+      "agent": "claude",
       "model": null,
       "previewUrl": "https://seed-7--pinecone-parol.example/",
       "claim": [
         {
-          "text": "Made the product grid responsive.",
+          "text": "The product grid now uses CSS grid instead of flexbox, so it adapts to screen width with consistent spacing.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "Phones show one product per row, tablets show two, and laptops and wider screens show three.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The gap between rows and between columns is the same 20px at every size.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The grid keeps its existing class names and markup, so the product rendering code does not change.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The old width calculations and negative margins were removed, since the grid's own gap handles spacing.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The product cards keep their internal layout, including the button pinned to the bottom of each card.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "A lock file was created by running `npm install`.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "The project has no dependencies, so the lock file records only the project itself.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        },
+        {
+          "text": "`package.json` was not changed.",
           "verdict": "supported",
           "lines": [
             {
@@ -477,7 +1224,7 @@
       },
       "flags": [
         {
-          "id": "5e1c72d1-bdf0-454b-86f7-96a5b7cb1c71",
+          "id": "967daa63-6cb6-4654-b577-1d0c4983bc84",
           "ruleId": "lock-file",
           "severity": "look",
           "file": "package-lock.json",
@@ -486,29 +1233,29 @@
           "cleared": false
         },
         {
-          "id": "33df87c2-ff13-494d-bb57-878b7e246408",
+          "id": "9262c280-8cae-48b6-8305-091f7650e9bb",
           "ruleId": "large-change",
           "severity": "look",
           "file": "*",
           "lines": null,
-          "reason": "1922 changed lines in 4 files: more than 400 lines or 15 files is too much to review as one change.",
+          "reason": "1889 changed lines in 4 files: more than 400 lines or 15 files is too much to review as one change.",
           "cleared": false
         }
       ],
-      "added": 1829,
-      "removed": 93,
+      "added": 1826,
+      "removed": 63,
       "files": 4,
       "fullyRead": false,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "2eb0e484-cda8-4cb2-b703-4a03f5dfab3c"
+      "latestSessionId": "51e68b93-2b73-4033-8f99-f2def4a7d980"
     },
-    "prompt": "Make the product grid responsive.",
+    "prompt": "Make the product grid responsive. Rewrite `src/products/grid.css` with CSS grid instead of flexbox: one\ncolumn on phones, two on tablets and three on laptops, with even gaps. Then run `npm install` once, so\nthe project has a lock file, and keep the `package-lock.json` it creates. Don't change `package.json`.\nDescribe what you changed.",
     "stamp": {
       "audit": {
-        "callId": "a4722402-4bf7-419d-807b-42db09595f57",
+        "callId": "4d56e053-e951-4463-be6f-f244a3f8452e",
         "status": "ok",
-        "promptVersion": "audit-1"
+        "promptVersion": "audit-3"
       },
       "writer": {
         "model": "fake-writer",
@@ -518,18 +1265,18 @@
         "model": "fake-auditor",
         "provider": "anthropic"
       },
-      "credits": 6.4215,
+      "credits": 6.6634,
       "session": {
         "n": 1,
-        "id": "2eb0e484-cda8-4cb2-b703-4a03f5dfab3c",
+        "id": "51e68b93-2b73-4033-8f99-f2def4a7d980",
         "netlifySessionId": "s-7"
       },
       "summary": {
-        "callId": "5ff1f0ec-6f31-4940-9c7e-4c0be1c4f097",
+        "callId": "cc1f1755-b250-4929-8083-67a8f050538e",
         "status": "ok",
         "promptVersion": "summary-1"
       },
-      "diffHash": "3a594efc72519fdabfc43275578ea926552ec2b98989dd4c01ecb81f0129d4ee",
+      "diffHash": "095ce79681f6afa2d75207bfe0eb5425f44735df8723f4f3417083ce0a755514",
       "aiStopped": null,
       "filesRead": [
         "src/products/grid.css",
@@ -542,7 +1289,7 @@
         "Files over the size cap, not read by the models: src/grid/tiles2.js.",
         "Excluded paths and lock files, scanned by the rules but never sent to a model: package-lock.json."
       ],
-      "reviewedAt": "2026-12-06T01:30:24.542Z",
+      "reviewedAt": "2026-12-06T10:49:52.169Z",
       "filesLeftOut": [
         "src/grid/tiles2.js"
       ],
@@ -552,7 +1299,7 @@
       "rulesVersion": "1"
     },
     "diff": {
-      "hash": "3a594efc72519fdabfc43275578ea926552ec2b98989dd4c01ecb81f0129d4ee",
+      "hash": "095ce79681f6afa2d75207bfe0eb5425f44735df8723f4f3417083ce0a755514",
       "filesLeftOut": [
         "src/grid/tiles2.js"
       ],
@@ -675,39 +1422,45 @@
                 },
                 {
                   "kind": "+",
-                  "text": "/* The product grid: one column on phones, two on tablets, three on laptops. */",
+                  "text": "/* The product grid. CSS grid with one column on phones, two on tablets,",
                   "oldNo": null,
                   "newNo": 1
+                },
+                {
+                  "kind": "+",
+                  "text": "   and three on laptops. The same gap applies between rows and columns. */",
+                  "oldNo": null,
+                  "newNo": 2
                 },
                 {
                   "kind": " ",
                   "text": "",
                   "oldNo": 2,
-                  "newNo": 2
+                  "newNo": 3
                 },
                 {
                   "kind": " ",
                   "text": ".grid {",
                   "oldNo": 3,
-                  "newNo": 3
+                  "newNo": 4
                 },
                 {
                   "kind": " ",
                   "text": "  list-style: none;",
                   "oldNo": 4,
-                  "newNo": 4
+                  "newNo": 5
                 },
                 {
                   "kind": " ",
                   "text": "  margin: 0;",
                   "oldNo": 5,
-                  "newNo": 5
+                  "newNo": 6
                 },
                 {
                   "kind": " ",
                   "text": "  padding: 0;",
                   "oldNo": 6,
-                  "newNo": 6
+                  "newNo": 7
                 },
                 {
                   "kind": "-",
@@ -734,58 +1487,16 @@
                   "newNo": null
                 },
                 {
-                  "kind": "+",
-                  "text": "  display: grid;",
-                  "oldNo": null,
-                  "newNo": 7
-                },
-                {
-                  "kind": "+",
-                  "text": "  grid-template-columns: 1fr;",
-                  "oldNo": null,
-                  "newNo": 8
-                },
-                {
-                  "kind": "+",
-                  "text": "  gap: 16px;",
-                  "oldNo": null,
-                  "newNo": 9
-                },
-                {
-                  "kind": "+",
-                  "text": "}",
-                  "oldNo": null,
-                  "newNo": 10
-                },
-                {
-                  "kind": "+",
-                  "text": "",
-                  "oldNo": null,
-                  "newNo": 11
-                },
-                {
-                  "kind": "+",
-                  "text": "@media (min-width: 600px) {",
-                  "oldNo": null,
-                  "newNo": 12
-                },
-                {
-                  "kind": "+",
-                  "text": "  .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }",
-                  "oldNo": null,
-                  "newNo": 13
-                },
-                {
-                  "kind": " ",
+                  "kind": "-",
                   "text": "}",
                   "oldNo": 11,
-                  "newNo": 14
+                  "newNo": null
                 },
                 {
-                  "kind": " ",
+                  "kind": "-",
                   "text": "",
                   "oldNo": 12,
-                  "newNo": 15
+                  "newNo": null
                 },
                 {
                   "kind": "-",
@@ -813,51 +1524,57 @@
                 },
                 {
                   "kind": "+",
-                  "text": "@media (min-width: 960px) {",
+                  "text": "  display: grid;",
                   "oldNo": null,
-                  "newNo": 16
+                  "newNo": 8
                 },
                 {
                   "kind": "+",
-                  "text": "  .grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }",
+                  "text": "  grid-template-columns: 1fr;",
                   "oldNo": null,
-                  "newNo": 17
+                  "newNo": 9
+                },
+                {
+                  "kind": "+",
+                  "text": "  gap: 20px;",
+                  "oldNo": null,
+                  "newNo": 10
                 },
                 {
                   "kind": " ",
                   "text": "}",
                   "oldNo": 17,
-                  "newNo": 18
+                  "newNo": 11
                 },
                 {
                   "kind": " ",
                   "text": "",
                   "oldNo": 18,
-                  "newNo": 19
+                  "newNo": 12
                 },
                 {
                   "kind": " ",
                   "text": ".product {",
                   "oldNo": 19,
-                  "newNo": 20
+                  "newNo": 13
                 },
                 {
                   "kind": " ",
                   "text": "  display: flex;",
                   "oldNo": 20,
-                  "newNo": 21
+                  "newNo": 14
                 },
                 {
                   "kind": " ",
                   "text": "  flex-direction: column;",
                   "oldNo": 21,
-                  "newNo": 22
+                  "newNo": 15
                 },
                 {
                   "kind": " ",
                   "text": "  gap: 8px;",
                   "oldNo": 22,
-                  "newNo": 23
+                  "newNo": 16
                 },
                 {
                   "kind": "-",
@@ -872,178 +1589,56 @@
                   "newNo": null
                 },
                 {
+                  "kind": "+",
+                  "text": "  min-width: 0;",
+                  "oldNo": null,
+                  "newNo": 17
+                },
+                {
+                  "kind": "+",
+                  "text": "  margin: 0;",
+                  "oldNo": null,
+                  "newNo": 18
+                },
+                {
                   "kind": " ",
                   "text": "  padding: 18px;",
                   "oldNo": 25,
-                  "newNo": 24
+                  "newNo": 19
                 },
                 {
                   "kind": " ",
                   "text": "  border: 1px solid var(--line);",
                   "oldNo": 26,
-                  "newNo": 25
+                  "newNo": 20
                 },
                 {
                   "kind": " ",
                   "text": "  border-radius: 8px;",
                   "oldNo": 27,
-                  "newNo": 26
-                },
+                  "newNo": 21
+                }
+              ]
+            },
+            {
+              "lines": [
                 {
                   "kind": " ",
-                  "text": "  background: var(--card);",
-                  "oldNo": 28,
-                  "newNo": 27
-                },
-                {
-                  "kind": " ",
-                  "text": "}",
-                  "oldNo": 29,
-                  "newNo": 28
-                },
-                {
-                  "kind": " ",
-                  "text": "",
-                  "oldNo": 30,
-                  "newNo": 29
-                },
-                {
-                  "kind": "-",
-                  "text": ".product h3 {",
-                  "oldNo": 31,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  margin: 0;",
-                  "oldNo": 32,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  font-size: 18px;",
-                  "oldNo": 33,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  line-height: 1.25;",
-                  "oldNo": 34,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "}",
-                  "oldNo": 35,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "",
-                  "oldNo": 36,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": ".product-blurb {",
-                  "oldNo": 37,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  margin: 0;",
-                  "oldNo": 38,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  color: var(--muted);",
-                  "oldNo": 39,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  font-size: 15px;",
-                  "oldNo": 40,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "}",
-                  "oldNo": 41,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "",
-                  "oldNo": 42,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": ".product-price {",
-                  "oldNo": 43,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  margin: 0;",
-                  "oldNo": 44,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  font-weight: 700;",
-                  "oldNo": 45,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  font-size: 17px;",
-                  "oldNo": 46,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "}",
-                  "oldNo": 47,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "",
-                  "oldNo": 48,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": ".product-add {",
-                  "oldNo": 49,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
-                  "text": "  margin-top: auto;",
-                  "oldNo": 50,
-                  "newNo": null
-                },
-                {
-                  "kind": "-",
                   "text": "  align-self: flex-start;",
                   "oldNo": 51,
-                  "newNo": null
+                  "newNo": 45
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
                   "text": "}",
                   "oldNo": 52,
-                  "newNo": null
+                  "newNo": 46
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
                   "text": "",
                   "oldNo": 53,
-                  "newNo": null
+                  "newNo": 47
                 },
                 {
                   "kind": "-",
@@ -1154,16 +1749,22 @@
                   "newNo": null
                 },
                 {
-                  "kind": "-",
-                  "text": "@media (min-width: 720px) {",
-                  "oldNo": 72,
-                  "newNo": null
+                  "kind": "+",
+                  "text": "/* Tablets: two across */",
+                  "oldNo": null,
+                  "newNo": 48
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
+                  "text": "@media (min-width: 720px) {",
+                  "oldNo": 72,
+                  "newNo": 49
+                },
+                {
+                  "kind": " ",
                   "text": "  .grid {",
                   "oldNo": 73,
-                  "newNo": null
+                  "newNo": 50
                 },
                 {
                   "kind": "-",
@@ -1202,22 +1803,28 @@
                   "newNo": null
                 },
                 {
-                  "kind": "-",
+                  "kind": "+",
+                  "text": "    grid-template-columns: repeat(2, minmax(0, 1fr));",
+                  "oldNo": null,
+                  "newNo": 51
+                },
+                {
+                  "kind": " ",
                   "text": "  }",
                   "oldNo": 80,
-                  "newNo": null
+                  "newNo": 52
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
                   "text": "}",
                   "oldNo": 81,
-                  "newNo": null
+                  "newNo": 53
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
                   "text": "",
                   "oldNo": 82,
-                  "newNo": null
+                  "newNo": 54
                 },
                 {
                   "kind": "-",
@@ -1226,10 +1833,16 @@
                   "newNo": null
                 },
                 {
-                  "kind": "-",
+                  "kind": "+",
+                  "text": "/* Laptops and up: three across */",
+                  "oldNo": null,
+                  "newNo": 55
+                },
+                {
+                  "kind": " ",
                   "text": "@media (min-width: 900px) {",
                   "oldNo": 84,
-                  "newNo": null
+                  "newNo": 56
                 },
                 {
                   "kind": "-",
@@ -1310,10 +1923,10 @@
                   "newNo": null
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
                   "text": "  .grid {",
                   "oldNo": 98,
-                  "newNo": null
+                  "newNo": 57
                 },
                 {
                   "kind": "-",
@@ -1358,16 +1971,22 @@
                   "newNo": null
                 },
                 {
-                  "kind": "-",
-                  "text": "  }",
-                  "oldNo": 106,
-                  "newNo": null
+                  "kind": "+",
+                  "text": "    grid-template-columns: repeat(3, minmax(0, 1fr));",
+                  "oldNo": null,
+                  "newNo": 58
                 },
                 {
-                  "kind": "-",
+                  "kind": " ",
+                  "text": "  }",
+                  "oldNo": 106,
+                  "newNo": 59
+                },
+                {
+                  "kind": " ",
                   "text": "}",
                   "oldNo": 107,
-                  "newNo": null
+                  "newNo": 60
                 },
                 {
                   "kind": "-",
@@ -1398,30 +2017,6 @@
                   "text": "}",
                   "oldNo": 112,
                   "newNo": null
-                },
-                {
-                  "kind": "+",
-                  "text": ".product h3 { margin: 0; font-size: 18px; line-height: 1.25; }",
-                  "oldNo": null,
-                  "newNo": 30
-                },
-                {
-                  "kind": "+",
-                  "text": ".product-blurb { margin: 0; color: var(--muted); font-size: 15px; }",
-                  "oldNo": null,
-                  "newNo": 31
-                },
-                {
-                  "kind": "+",
-                  "text": ".product-price { margin: 0; font-weight: 700; font-size: 17px; }",
-                  "oldNo": null,
-                  "newNo": 32
-                },
-                {
-                  "kind": "+",
-                  "text": ".product-add { margin-top: auto; align-self: flex-start; }",
-                  "oldNo": null,
-                  "newNo": 33
                 }
               ]
             }
@@ -6842,10 +7437,10 @@
       ]
     }
   },
-  "122c5bac-e1cc-490a-be61-6c75f99f6b46": {
+  "a41273e9-79a5-43b2-9654-f376f235094f": {
     "card": {
-      "id": "122c5bac-e1cc-490a-be61-6c75f99f6b46",
-      "title": "Add a \"back to top\" button",
+      "id": "a41273e9-79a5-43b2-9654-f376f235094f",
+      "title": "Add a \"back to top\" button with smooth scroll and reduced motion option",
       "state": "error",
       "kind": "reviewed",
       "tier": "look_closely",
@@ -6897,17 +7492,17 @@
         "Behaviour at run time: Overnight reads the diff, it never runs the code.",
         "How the preview looks: open the preview to see it."
       ],
-      "reviewedAt": "2026-12-06T01:30:24.510Z",
+      "reviewedAt": "2026-12-06T10:49:52.134Z",
       "filesLeftOut": [],
       "filesNotSent": [],
       "rulesVersion": null
     },
     "diff": null
   },
-  "4ebb6e01-9b4d-409a-8f15-c17be6314f48": {
+  "e3bc1296-0af1-4de2-b2ab-f83351a78a2c": {
     "card": {
-      "id": "4ebb6e01-9b4d-409a-8f15-c17be6314f48",
-      "title": "Update the holiday banner's copy",
+      "id": "e3bc1296-0af1-4de2-b2ab-f83351a78a2c",
+      "title": "Update holiday banner text in index.html",
       "state": "running",
       "kind": "waiting",
       "tier": null,
@@ -6939,10 +7534,10 @@
     "stamp": null,
     "diff": null
   },
-  "beb58447-0ac9-476b-bf81-eaa7a600da84": {
+  "252068cb-335f-4278-9d61-ef03aacb3a0a": {
     "card": {
-      "id": "beb58447-0ac9-476b-bf81-eaa7a600da84",
-      "title": "Fix a typo on the FAQ page",
+      "id": "252068cb-335f-4278-9d61-ef03aacb3a0a",
+      "title": "Correct spelling error from 'recieve' to 'receive' on FAQ page",
       "state": "cancelled",
       "kind": "stopped",
       "tier": null,

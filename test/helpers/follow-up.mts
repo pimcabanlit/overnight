@@ -1,5 +1,4 @@
-// Run 1's recorded follow-up for the tests (Phase 4, task 4): the stand-in seed diff of run 1 split by
-// file, each file's change undone, and a later collection that finds the agent's next session.
+// Run 1's recorded follow-up for the tests (Phase 4, task 4): run 1's seed diff split by file, each file's change undone, and a later collection that finds the agent's next session.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createAgentRunners } from "../../netlify/lib/agent-runners.mts";

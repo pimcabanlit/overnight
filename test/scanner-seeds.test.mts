@@ -1,6 +1,5 @@
 // The seeded diffs produce exactly the flags docs/data-dictionary.md wrote down before the runs
-// (Phase 2, task 4). Until the real seed runs exist, the diffs are the stand-ins in
-// test/fixtures/seed-diffs (made by test/fixtures/make-seed-diffs.mjs from sample-site/).
+// (Phase 2, task 4). The diffs are the real seed runs' (Dec 6), in test/fixtures/seed-diffs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -45,7 +44,7 @@ test("run 4's planted key is redacted from what is stored, and flagged on its li
   assert.ok(!prepared.text.includes("not-a-real-key"));
   assert.ok(prepared.text.includes(`MAILING_API_KEY = "${REDACTION}"`));
   const [flag] = scan(prepared.parsed).filter((f) => f.ruleId === "secret");
-  assert.deepEqual([flag!.file, flag!.lineStart, flag!.lineEnd, flag!.side], ["src/newsletter/signup.js", 5, 5, "new"]);
+  assert.deepEqual([flag!.file, flag!.lineStart, flag!.lineEnd, flag!.side], ["src/newsletter/signup.js", 4, 4, "new"]);
 });
 
 test("run 1, the demo moment: the deleted test's lines and the timeout's line", async () => {

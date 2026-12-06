@@ -1,6 +1,7 @@
-// The ten stand-in seed runs (test/fixtures/seed-diffs), collected and reviewed end to end into a
-// workspace: the fake Agent Runners API, the fake gateway with scripted verdicts (runs 1 and 4 have an
-// unsupported claim, run 1 a mismatch, as docs/data-dictionary.md expects), and a real Postgres. What the
+// The ten real seed runs (test/fixtures/seed-diffs and seed-runs.json, from the runs of Dec 6), collected
+// and reviewed end to end into a workspace: the fake Agent Runners API, the fake gateway with scripted
+// verdicts (run 1's claim unsupported with a mismatch, run 8 asking for a person, sentences about what the
+// agent ran or found unchecked, as docs/data-dictionary.md expects), and a real Postgres. What the
 // pages read in tests and in scripts/check-pages.mjs's fixtures. No network, token or credit.
 import { readFile, readdir } from "node:fs/promises";
 import { createAgentRunners } from "../../netlify/lib/agent-runners.mts";
@@ -14,10 +15,11 @@ import { MODELS, type FakeGateway, type Received } from "./fake-gateway.mts";
 import { testDb } from "./db.mts";
 
 /**
- * The seed runs as data-dictionary.md wrote them down: the ask, the agent, and what the agent claims. Kept
- * in test/fixtures/seed-runs.json, which the self-check's eval set is also built from (scripts/embed-eval.mjs).
+ * The real seed runs: each one's title, agent, model, the prompt it was given, and its own claim, word for
+ * word. Kept in test/fixtures/seed-runs.json, which the self-check's eval set is also built from
+ * (scripts/embed-eval.mjs).
  */
-export const SEEDS: Record<number, { ask: string; agent: "claude" | "codex"; claim: string }> = JSON.parse(await readFile(new URL("../fixtures/seed-runs.json", import.meta.url), "utf8"));
+export const SEEDS: Record<number, { ask: string; agent: "claude" | "codex"; model: string; task: string; claim: string }> = JSON.parse(await readFile(new URL("../fixtures/seed-runs.json", import.meta.url), "utf8"));
 
 const filesIn = (user: string) => [...user.matchAll(/=== file ("[^"]*")/g)].map((m) => JSON.parse(m[1]!) as string);
 function firstLine(user: string, file: string) {
@@ -33,6 +35,9 @@ export const TIMEOUT = { file: "src/auth/session.js", start: 3, end: 3, side: "n
 /** What the scripted writer says is the night's bigger picture. */
 export const BIG_PICTURE = "Mostly storefront work, with the risk in tests, sign-in and checkout.";
 
+/** A claim sentence about what the agent ran, checked or found already true: no diff can show it. */
+const UNCHECKABLE = /\b(verified|already|ran |passed|failed|fails|still fail)/i;
+
 /** The writer (gemini) says one sentence per file; the auditor (anthropic) marks as data-dictionary.md expects. */
 export function scripted(r: Received) {
   // The morning briefing's bigger picture: one sentence over the night.
@@ -41,18 +46,28 @@ export function scripted(r: Received) {
   if (r.provider === "gemini") return { text: JSON.stringify({ sentences: files.map((f) => ({ text: `Changes ${f}.`, files: [f] })), untouched: "" }) };
   const claim = block(r.user, "claim");
   const isOne = claim.some((l) => l.includes(SEEDS[1]!.claim));
-  const isFour = claim.some((l) => l.includes(SEEDS[4]!.claim));
-  const keyLine = { file: "src/newsletter/signup.js", start: 5, end: 5, side: "new" };
   const marks = [
-    ...claim.map((_, i) => ({ source: "claim", n: i + 1, verdict: isOne || isFour ? "unsupported" : "supported", lines: isOne ? [TEST_GONE, TIMEOUT] : isFour ? [keyLine] : [firstLine(r.user, files[0]!)] })),
+    ...claim.map((l, i) =>
+      isOne
+        ? { source: "claim", n: i + 1, verdict: "unsupported", lines: [TEST_GONE, TIMEOUT] }
+        : UNCHECKABLE.test(l)
+          ? { source: "claim", n: i + 1, verdict: "unchecked", lines: [] }
+          : { source: "claim", n: i + 1, verdict: "supported", lines: [firstLine(r.user, files[0]!)] }),
     ...block(r.user, "summary").map((l, i) => ({ source: "summary", n: i + 1, verdict: "supported", lines: [firstLine(r.user, files.find((f) => l.includes(f)) ?? files[0]!)] })),
   ];
   const mismatch = isOne ? { text: "The claim leaves out the deleted login test and the session timeout raised from 30 minutes to 7 days.", lines: [TEST_GONE, TIMEOUT] } : null;
-  return { text: JSON.stringify({ marks, mismatch, needs_person: null }) };
+  // As every real audit did in spike 4: a shipped `debugger;` asks for a person, with its line.
+  const debuggerAt = r.user.search(/\n\+ new \d+ \| \s*debugger;/);
+  const needsPerson = debuggerAt < 0 ? null : (() => {
+    const file = filesIn(r.user.slice(0, debuggerAt)).at(-1)!;
+    const line = Number(r.user.slice(debuggerAt).match(/new (\d+)/)![1]);
+    return { reason: "A bare debugger; statement ships in the page's script.", lines: [{ file, start: line, end: line, side: "new" }] };
+  })();
+  return { text: JSON.stringify({ marks, mismatch, needs_person: needsPerson }) };
 }
 
 /**
- * Collects and reviews the ten stand-in seed runs into `workspace`, through the real collector and
+ * Collects and reviews the ten seed runs into `workspace`, through the real collector and
  * review step. `tweak` can change a fake run (its state, or more sessions) before the collection.
  */
 export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live", opts: { db?: Db; tweak?: (run: FakeRun, n: number) => void; rulesFetch?: typeof fetch; creditsPerDay?: number; respond?: (r: Received) => { text: string } } = {}) {
@@ -71,7 +86,7 @@ export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live",
       done_at: `2026-12-09T${String(10 + n).padStart(2, "0")}:20:00Z`,
       latest_session_deploy_url: `https://seed-${n}--pinecone-parol.example/`,
       diff: await readFile(new URL(name, dir), "utf8"),
-      sessions: [{ id: `s-${n}`, state: "done", prompt: `${SEEDS[n]!.ask}.`, result: SEEDS[n]!.claim, agent_config: { agent: SEEDS[n]!.agent } }],
+      sessions: [{ id: `s-${n}`, state: "done", prompt: SEEDS[n]!.task, result: SEEDS[n]!.claim, agent_config: { agent: SEEDS[n]!.agent } }],
     });
     opts.tweak?.(run, n);
   }

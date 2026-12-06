@@ -1,7 +1,7 @@
 // The audit (Phase 3, task 2) against the fake gateway and a real Postgres (PGlite): the prompt's shape
 // and provider, every sentence marked with lines that exist, the demo moment's claim marked unsupported
 // with its lines and a mismatch, no mismatch on the clean runs, "audit unavailable" (never clean) after
-// two malformed answers, and the cache. The seeded diffs are the stand-ins in test/fixtures/seed-diffs
+// two malformed answers, and the cache. The seeded diffs are the real seed runs' in test/fixtures/seed-diffs
 // until the real seed runs exist; the auditor's verdicts here are scripted, so these tests check
 // Overnight's handling of an audit, not a model's judgement (that is spike 4, on the real runs).
 import { test, after, before } from "node:test";

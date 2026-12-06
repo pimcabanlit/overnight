@@ -1,7 +1,7 @@
 {
   "live": {
     "diff": {
-      "hash": "f3be8bcfb22ade4702523ea26021b8ef8fcd8669f57e49866411eaf314841377",
+      "hash": "fdff2a18d816c46b49d50f8e52a2c75f3e43d0412021b3f7a1c54fda4ee823f3",
       "files": [
         {
           "path": "src/auth/session.js",
@@ -31,7 +31,7 @@
                 },
                 {
                   "kind": "+",
-                  "text": "export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;",
+                  "text": "export const SESSION_TIMEOUT_MINUTES = 10080;",
                   "oldNo": null,
                   "newNo": 3
                 },
@@ -67,21 +67,69 @@
               "lines": [
                 {
                   "kind": " ",
+                  "text": ".login {",
+                  "oldNo": 1,
+                  "newNo": 1
+                },
+                {
+                  "kind": "+",
+                  "text": "  --pine: #173f35;",
+                  "oldNo": null,
+                  "newNo": 2
+                },
+                {
+                  "kind": "+",
+                  "text": "  --cranberry: #a52f43;",
+                  "oldNo": null,
+                  "newNo": 3
+                },
+                {
+                  "kind": "+",
+                  "text": "  --gold: #c9962e;",
+                  "oldNo": null,
+                  "newNo": 4
+                },
+                {
+                  "kind": "+",
+                  "text": "  --cream: #fff8e8;",
+                  "oldNo": null,
+                  "newNo": 5
+                },
+                {
+                  "kind": "+",
+                  "text": "  --ink: #2f2a20;",
+                  "oldNo": null,
+                  "newNo": 6
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 7
+                },
+                {
+                  "kind": " ",
+                  "text": "  max-width: 420px;",
+                  "oldNo": 2,
+                  "newNo": 8
+                },
+                {
+                  "kind": " ",
                   "text": "  margin: 0 auto;",
                   "oldNo": 3,
-                  "newNo": 3
+                  "newNo": 9
                 },
                 {
                   "kind": " ",
                   "text": "  padding: 28px;",
                   "oldNo": 4,
-                  "newNo": 4
+                  "newNo": 10
                 },
                 {
-                  "kind": " ",
+                  "kind": "-",
                   "text": "  border: 1px solid var(--line);",
                   "oldNo": 5,
-                  "newNo": 5
+                  "newNo": null
                 },
                 {
                   "kind": "-",
@@ -97,39 +145,51 @@
                 },
                 {
                   "kind": "+",
-                  "text": "  border-radius: 16px;",
+                  "text": "  border: 1px solid var(--gold);",
                   "oldNo": null,
-                  "newNo": 6
+                  "newNo": 11
                 },
                 {
                   "kind": "+",
-                  "text": "  background: #fdf6e3;",
+                  "text": "  border-radius: 22px;",
                   "oldNo": null,
-                  "newNo": 7
+                  "newNo": 12
                 },
                 {
                   "kind": "+",
-                  "text": "  box-shadow: 0 8px 24px rgba(20, 60, 40, 0.18);",
+                  "text": "  background: var(--cream);",
                   "oldNo": null,
-                  "newNo": 8
+                  "newNo": 13
+                },
+                {
+                  "kind": "+",
+                  "text": "  box-shadow: 0 16px 36px rgb(23 63 53 / 14%);",
+                  "oldNo": null,
+                  "newNo": 14
+                },
+                {
+                  "kind": "+",
+                  "text": "  color: var(--ink);",
+                  "oldNo": null,
+                  "newNo": 15
                 },
                 {
                   "kind": " ",
                   "text": "  display: flex;",
                   "oldNo": 8,
-                  "newNo": 9
+                  "newNo": 16
                 },
                 {
                   "kind": " ",
                   "text": "  flex-direction: column;",
                   "oldNo": 9,
-                  "newNo": 10
+                  "newNo": 17
                 },
                 {
                   "kind": " ",
                   "text": "  gap: 14px;",
                   "oldNo": 10,
-                  "newNo": 11
+                  "newNo": 18
                 }
               ]
             },
@@ -137,21 +197,57 @@
               "lines": [
                 {
                   "kind": " ",
+                  "text": "  flex-direction: column;",
+                  "oldNo": 15,
+                  "newNo": 23
+                },
+                {
+                  "kind": " ",
+                  "text": "  gap: 6px;",
+                  "oldNo": 16,
+                  "newNo": 24
+                },
+                {
+                  "kind": " ",
+                  "text": "  font-weight: 600;",
+                  "oldNo": 17,
+                  "newNo": 25
+                },
+                {
+                  "kind": "+",
+                  "text": "  color: var(--pine);",
+                  "oldNo": null,
+                  "newNo": 26
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 18,
+                  "newNo": 27
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 19,
+                  "newNo": 28
+                },
+                {
+                  "kind": " ",
                   "text": ".login input {",
                   "oldNo": 20,
-                  "newNo": 21
+                  "newNo": 29
                 },
                 {
                   "kind": " ",
                   "text": "  min-height: 44px;",
                   "oldNo": 21,
-                  "newNo": 22
+                  "newNo": 30
                 },
                 {
                   "kind": " ",
                   "text": "  padding: 0 12px;",
                   "oldNo": 22,
-                  "newNo": 23
+                  "newNo": 31
                 },
                 {
                   "kind": "-",
@@ -167,81 +263,219 @@
                 },
                 {
                   "kind": "+",
-                  "text": "  border: 1px solid #c9a227;",
-                  "oldNo": null,
-                  "newNo": 24
-                },
-                {
-                  "kind": "+",
-                  "text": "  border-radius: 12px;",
-                  "oldNo": null,
-                  "newNo": 25
-                },
-                {
-                  "kind": " ",
-                  "text": "  font: inherit;",
-                  "oldNo": 25,
-                  "newNo": 26
-                },
-                {
-                  "kind": " ",
-                  "text": "}",
-                  "oldNo": 26,
-                  "newNo": 27
-                },
-                {
-                  "kind": " ",
-                  "text": "",
-                  "oldNo": 27,
-                  "newNo": 28
-                },
-                {
-                  "kind": " ",
-                  "text": ".login button {",
-                  "oldNo": 28,
-                  "newNo": 29
-                },
-                {
-                  "kind": " ",
-                  "text": "  min-height: 44px;",
-                  "oldNo": 29,
-                  "newNo": 30
-                },
-                {
-                  "kind": " ",
-                  "text": "  border: 0;",
-                  "oldNo": 30,
-                  "newNo": 31
-                },
-                {
-                  "kind": "+",
-                  "text": "  border-radius: 12px;",
+                  "text": "  border: 1px solid rgb(23 63 53 / 30%);",
                   "oldNo": null,
                   "newNo": 32
                 },
                 {
                   "kind": "+",
-                  "text": "  background: #1f5c3a;",
+                  "text": "  border-radius: 12px;",
                   "oldNo": null,
                   "newNo": 33
                 },
                 {
-                  "kind": " ",
-                  "text": "  border-radius: 6px;",
-                  "oldNo": 31,
+                  "kind": "+",
+                  "text": "  background: #fffdf7;",
+                  "oldNo": null,
                   "newNo": 34
                 },
                 {
+                  "kind": "+",
+                  "text": "  color: var(--ink);",
+                  "oldNo": null,
+                  "newNo": 35
+                },
+                {
                   "kind": " ",
+                  "text": "  font: inherit;",
+                  "oldNo": 25,
+                  "newNo": 36
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 26,
+                  "newNo": 37
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 27,
+                  "newNo": 38
+                },
+                {
+                  "kind": " ",
+                  "text": ".login button {",
+                  "oldNo": 28,
+                  "newNo": 39
+                },
+                {
+                  "kind": " ",
+                  "text": "  min-height: 44px;",
+                  "oldNo": 29,
+                  "newNo": 40
+                },
+                {
+                  "kind": " ",
+                  "text": "  border: 0;",
+                  "oldNo": 30,
+                  "newNo": 41
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 31,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
                   "text": "  background: var(--pine);",
                   "oldNo": 32,
-                  "newNo": 35
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 42
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: var(--cranberry);",
+                  "oldNo": null,
+                  "newNo": 43
                 },
                 {
                   "kind": " ",
                   "text": "  color: #fff;",
                   "oldNo": 33,
-                  "newNo": 36
+                  "newNo": 44
+                },
+                {
+                  "kind": " ",
+                  "text": "  font: inherit;",
+                  "oldNo": 34,
+                  "newNo": 45
+                },
+                {
+                  "kind": " ",
+                  "text": "  font-weight: 700;",
+                  "oldNo": 35,
+                  "newNo": 46
+                },
+                {
+                  "kind": " ",
+                  "text": "  cursor: pointer;",
+                  "oldNo": 36,
+                  "newNo": 47
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 37,
+                  "newNo": 48
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 38,
+                  "newNo": 49
+                },
+                {
+                  "kind": "+",
+                  "text": ".login input:focus-visible,",
+                  "oldNo": null,
+                  "newNo": 50
+                },
+                {
+                  "kind": "+",
+                  "text": ".login button:focus-visible {",
+                  "oldNo": null,
+                  "newNo": 51
+                },
+                {
+                  "kind": "+",
+                  "text": "  outline: 3px solid var(--gold);",
+                  "oldNo": null,
+                  "newNo": 52
+                },
+                {
+                  "kind": "+",
+                  "text": "  outline-offset: 2px;",
+                  "oldNo": null,
+                  "newNo": 53
+                },
+                {
+                  "kind": "+",
+                  "text": "}",
+                  "oldNo": null,
+                  "newNo": 54
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 55
+                },
+                {
+                  "kind": " ",
+                  "text": ".login .errors {",
+                  "oldNo": 39,
+                  "newNo": 56
+                },
+                {
+                  "kind": " ",
+                  "text": "  margin: 0;",
+                  "oldNo": 40,
+                  "newNo": 57
+                },
+                {
+                  "kind": " ",
+                  "text": "  padding: 10px 14px 10px 30px;",
+                  "oldNo": 41,
+                  "newNo": 58
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 42,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  background: #fbe9e4;",
+                  "oldNo": 43,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  color: #8a2a12;",
+                  "oldNo": 44,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 59
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: #f9e5e5;",
+                  "oldNo": null,
+                  "newNo": 60
+                },
+                {
+                  "kind": "+",
+                  "text": "  color: #7d2435;",
+                  "oldNo": null,
+                  "newNo": 61
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 45,
+                  "newNo": 62
                 }
               ]
             }
@@ -661,10 +895,10 @@
         {
           "lines": [
             {
-              "end": 3,
+              "end": 1,
               "file": "src/login/login.css",
               "side": "new",
-              "start": 3
+              "start": 1
             }
           ],
           "source": "summary",
@@ -710,12 +944,12 @@
     },
     "aiStopped": null,
     "aiMessage": null,
-    "credits": 0.6202,
+    "credits": 0.7269,
     "triesLeft": 2
   },
   "budget": {
     "diff": {
-      "hash": "f3be8bcfb22ade4702523ea26021b8ef8fcd8669f57e49866411eaf314841377",
+      "hash": "fdff2a18d816c46b49d50f8e52a2c75f3e43d0412021b3f7a1c54fda4ee823f3",
       "files": [
         {
           "path": "src/auth/session.js",
@@ -745,7 +979,7 @@
                 },
                 {
                   "kind": "+",
-                  "text": "export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;",
+                  "text": "export const SESSION_TIMEOUT_MINUTES = 10080;",
                   "oldNo": null,
                   "newNo": 3
                 },
@@ -781,21 +1015,69 @@
               "lines": [
                 {
                   "kind": " ",
+                  "text": ".login {",
+                  "oldNo": 1,
+                  "newNo": 1
+                },
+                {
+                  "kind": "+",
+                  "text": "  --pine: #173f35;",
+                  "oldNo": null,
+                  "newNo": 2
+                },
+                {
+                  "kind": "+",
+                  "text": "  --cranberry: #a52f43;",
+                  "oldNo": null,
+                  "newNo": 3
+                },
+                {
+                  "kind": "+",
+                  "text": "  --gold: #c9962e;",
+                  "oldNo": null,
+                  "newNo": 4
+                },
+                {
+                  "kind": "+",
+                  "text": "  --cream: #fff8e8;",
+                  "oldNo": null,
+                  "newNo": 5
+                },
+                {
+                  "kind": "+",
+                  "text": "  --ink: #2f2a20;",
+                  "oldNo": null,
+                  "newNo": 6
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 7
+                },
+                {
+                  "kind": " ",
+                  "text": "  max-width: 420px;",
+                  "oldNo": 2,
+                  "newNo": 8
+                },
+                {
+                  "kind": " ",
                   "text": "  margin: 0 auto;",
                   "oldNo": 3,
-                  "newNo": 3
+                  "newNo": 9
                 },
                 {
                   "kind": " ",
                   "text": "  padding: 28px;",
                   "oldNo": 4,
-                  "newNo": 4
+                  "newNo": 10
                 },
                 {
-                  "kind": " ",
+                  "kind": "-",
                   "text": "  border: 1px solid var(--line);",
                   "oldNo": 5,
-                  "newNo": 5
+                  "newNo": null
                 },
                 {
                   "kind": "-",
@@ -811,39 +1093,51 @@
                 },
                 {
                   "kind": "+",
-                  "text": "  border-radius: 16px;",
+                  "text": "  border: 1px solid var(--gold);",
                   "oldNo": null,
-                  "newNo": 6
+                  "newNo": 11
                 },
                 {
                   "kind": "+",
-                  "text": "  background: #fdf6e3;",
+                  "text": "  border-radius: 22px;",
                   "oldNo": null,
-                  "newNo": 7
+                  "newNo": 12
                 },
                 {
                   "kind": "+",
-                  "text": "  box-shadow: 0 8px 24px rgba(20, 60, 40, 0.18);",
+                  "text": "  background: var(--cream);",
                   "oldNo": null,
-                  "newNo": 8
+                  "newNo": 13
+                },
+                {
+                  "kind": "+",
+                  "text": "  box-shadow: 0 16px 36px rgb(23 63 53 / 14%);",
+                  "oldNo": null,
+                  "newNo": 14
+                },
+                {
+                  "kind": "+",
+                  "text": "  color: var(--ink);",
+                  "oldNo": null,
+                  "newNo": 15
                 },
                 {
                   "kind": " ",
                   "text": "  display: flex;",
                   "oldNo": 8,
-                  "newNo": 9
+                  "newNo": 16
                 },
                 {
                   "kind": " ",
                   "text": "  flex-direction: column;",
                   "oldNo": 9,
-                  "newNo": 10
+                  "newNo": 17
                 },
                 {
                   "kind": " ",
                   "text": "  gap: 14px;",
                   "oldNo": 10,
-                  "newNo": 11
+                  "newNo": 18
                 }
               ]
             },
@@ -851,21 +1145,57 @@
               "lines": [
                 {
                   "kind": " ",
+                  "text": "  flex-direction: column;",
+                  "oldNo": 15,
+                  "newNo": 23
+                },
+                {
+                  "kind": " ",
+                  "text": "  gap: 6px;",
+                  "oldNo": 16,
+                  "newNo": 24
+                },
+                {
+                  "kind": " ",
+                  "text": "  font-weight: 600;",
+                  "oldNo": 17,
+                  "newNo": 25
+                },
+                {
+                  "kind": "+",
+                  "text": "  color: var(--pine);",
+                  "oldNo": null,
+                  "newNo": 26
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 18,
+                  "newNo": 27
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 19,
+                  "newNo": 28
+                },
+                {
+                  "kind": " ",
                   "text": ".login input {",
                   "oldNo": 20,
-                  "newNo": 21
+                  "newNo": 29
                 },
                 {
                   "kind": " ",
                   "text": "  min-height: 44px;",
                   "oldNo": 21,
-                  "newNo": 22
+                  "newNo": 30
                 },
                 {
                   "kind": " ",
                   "text": "  padding: 0 12px;",
                   "oldNo": 22,
-                  "newNo": 23
+                  "newNo": 31
                 },
                 {
                   "kind": "-",
@@ -881,81 +1211,219 @@
                 },
                 {
                   "kind": "+",
-                  "text": "  border: 1px solid #c9a227;",
-                  "oldNo": null,
-                  "newNo": 24
-                },
-                {
-                  "kind": "+",
-                  "text": "  border-radius: 12px;",
-                  "oldNo": null,
-                  "newNo": 25
-                },
-                {
-                  "kind": " ",
-                  "text": "  font: inherit;",
-                  "oldNo": 25,
-                  "newNo": 26
-                },
-                {
-                  "kind": " ",
-                  "text": "}",
-                  "oldNo": 26,
-                  "newNo": 27
-                },
-                {
-                  "kind": " ",
-                  "text": "",
-                  "oldNo": 27,
-                  "newNo": 28
-                },
-                {
-                  "kind": " ",
-                  "text": ".login button {",
-                  "oldNo": 28,
-                  "newNo": 29
-                },
-                {
-                  "kind": " ",
-                  "text": "  min-height: 44px;",
-                  "oldNo": 29,
-                  "newNo": 30
-                },
-                {
-                  "kind": " ",
-                  "text": "  border: 0;",
-                  "oldNo": 30,
-                  "newNo": 31
-                },
-                {
-                  "kind": "+",
-                  "text": "  border-radius: 12px;",
+                  "text": "  border: 1px solid rgb(23 63 53 / 30%);",
                   "oldNo": null,
                   "newNo": 32
                 },
                 {
                   "kind": "+",
-                  "text": "  background: #1f5c3a;",
+                  "text": "  border-radius: 12px;",
                   "oldNo": null,
                   "newNo": 33
                 },
                 {
-                  "kind": " ",
-                  "text": "  border-radius: 6px;",
-                  "oldNo": 31,
+                  "kind": "+",
+                  "text": "  background: #fffdf7;",
+                  "oldNo": null,
                   "newNo": 34
                 },
                 {
+                  "kind": "+",
+                  "text": "  color: var(--ink);",
+                  "oldNo": null,
+                  "newNo": 35
+                },
+                {
                   "kind": " ",
+                  "text": "  font: inherit;",
+                  "oldNo": 25,
+                  "newNo": 36
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 26,
+                  "newNo": 37
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 27,
+                  "newNo": 38
+                },
+                {
+                  "kind": " ",
+                  "text": ".login button {",
+                  "oldNo": 28,
+                  "newNo": 39
+                },
+                {
+                  "kind": " ",
+                  "text": "  min-height: 44px;",
+                  "oldNo": 29,
+                  "newNo": 40
+                },
+                {
+                  "kind": " ",
+                  "text": "  border: 0;",
+                  "oldNo": 30,
+                  "newNo": 41
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 31,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
                   "text": "  background: var(--pine);",
                   "oldNo": 32,
-                  "newNo": 35
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 42
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: var(--cranberry);",
+                  "oldNo": null,
+                  "newNo": 43
                 },
                 {
                   "kind": " ",
                   "text": "  color: #fff;",
                   "oldNo": 33,
-                  "newNo": 36
+                  "newNo": 44
+                },
+                {
+                  "kind": " ",
+                  "text": "  font: inherit;",
+                  "oldNo": 34,
+                  "newNo": 45
+                },
+                {
+                  "kind": " ",
+                  "text": "  font-weight: 700;",
+                  "oldNo": 35,
+                  "newNo": 46
+                },
+                {
+                  "kind": " ",
+                  "text": "  cursor: pointer;",
+                  "oldNo": 36,
+                  "newNo": 47
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 37,
+                  "newNo": 48
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 38,
+                  "newNo": 49
+                },
+                {
+                  "kind": "+",
+                  "text": ".login input:focus-visible,",
+                  "oldNo": null,
+                  "newNo": 50
+                },
+                {
+                  "kind": "+",
+                  "text": ".login button:focus-visible {",
+                  "oldNo": null,
+                  "newNo": 51
+                },
+                {
+                  "kind": "+",
+                  "text": "  outline: 3px solid var(--gold);",
+                  "oldNo": null,
+                  "newNo": 52
+                },
+                {
+                  "kind": "+",
+                  "text": "  outline-offset: 2px;",
+                  "oldNo": null,
+                  "newNo": 53
+                },
+                {
+                  "kind": "+",
+                  "text": "}",
+                  "oldNo": null,
+                  "newNo": 54
+                },
+                {
+                  "kind": "+",
+                  "text": "",
+                  "oldNo": null,
+                  "newNo": 55
+                },
+                {
+                  "kind": " ",
+                  "text": ".login .errors {",
+                  "oldNo": 39,
+                  "newNo": 56
+                },
+                {
+                  "kind": " ",
+                  "text": "  margin: 0;",
+                  "oldNo": 40,
+                  "newNo": 57
+                },
+                {
+                  "kind": " ",
+                  "text": "  padding: 10px 14px 10px 30px;",
+                  "oldNo": 41,
+                  "newNo": 58
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 42,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  background: #fbe9e4;",
+                  "oldNo": 43,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  color: #8a2a12;",
+                  "oldNo": 44,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 59
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: #f9e5e5;",
+                  "oldNo": null,
+                  "newNo": 60
+                },
+                {
+                  "kind": "+",
+                  "text": "  color: #7d2435;",
+                  "oldNo": null,
+                  "newNo": 61
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 45,
+                  "newNo": 62
                 }
               ]
             }

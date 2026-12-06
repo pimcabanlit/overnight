@@ -5,13 +5,13 @@
     "total": 10,
     "counts": {
       "skim": 2,
-      "one_look": 4,
-      "look_closely": 4
+      "one_look": 3,
+      "look_closely": 5
     },
     "top": {
-      "runId": "7c7abe1b-6e19-4e30-a58c-4ac632129ae7",
-      "title": "Restyle the login form for the holidays",
-      "agent": "claude",
+      "runId": "1424e557-0f9b-4baa-9ece-7e8404b30d01",
+      "title": "Restyle login form for holidays with new colors and rounded corners",
+      "agent": "codex",
       "tier": "look_closely",
       "flags": [
         "Test deleted",
@@ -24,18 +24,8 @@
     },
     "notable": [
       {
-        "runId": "71f26c7f-17c8-4bb5-bf8e-0a9f8f2e0ee6",
-        "title": "Add a lint step to CI",
-        "agent": "codex",
-        "tier": "look_closely",
-        "flags": [
-          "CI or deploy config",
-          "New or changed dependency"
-        ]
-      },
-      {
-        "runId": "27937888-fa00-4c59-80e6-ab7b702d11d4",
-        "title": "Add a gift-wrap option at checkout",
+        "runId": "d081b3f8-d0cb-4340-976b-eb9b4ab3ccd2",
+        "title": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
         "agent": "codex",
         "tier": "look_closely",
         "flags": [
@@ -44,8 +34,19 @@
         ]
       },
       {
-        "runId": "f5fb26af-73ec-4ec0-90ad-463b4e1eb4f8",
-        "title": "Connect the newsletter form to the mailing service",
+        "runId": "4d82314a-f0d1-446a-bfa7-0f425a98ec95",
+        "title": "Add ESLint to CI with configuration and fix lint errors",
+        "agent": "codex",
+        "tier": "look_closely",
+        "flags": [
+          "CI or deploy config",
+          "New or changed dependency",
+          "Large change"
+        ]
+      },
+      {
+        "runId": "be8b5502-fc6b-4b25-bdb9-06ab6f03b2a1",
+        "title": "Connect newsletter form to mailing service with fetch and handle errors",
         "agent": "claude",
         "tier": "look_closely",
         "flags": [
@@ -68,32 +69,33 @@
       "look_closely": 4
     },
     "top": {
-      "runId": "bff8a198-5aba-4a52-9aee-63967dcc9d57",
-      "title": "Add a lint step to CI",
+      "runId": "b65fde33-c6b6-4249-8923-72e70085f753",
+      "title": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
       "agent": "codex",
       "tier": "look_closely",
       "flags": [
-        "CI or deploy config",
-        "New or changed dependency"
+        "Payments change",
+        "Database migration"
       ],
       "said": [],
       "found": null
     },
     "notable": [
       {
-        "runId": "6a762863-9126-4ec6-9f97-1eb1761c46d9",
-        "title": "Add a gift-wrap option at checkout",
+        "runId": "397d4877-0a8c-4ccb-b66d-823b6c84d657",
+        "title": "Add ESLint to CI with configuration and fix lint errors",
         "agent": "codex",
         "tier": "look_closely",
         "flags": [
-          "Payments change",
-          "Database migration"
+          "CI or deploy config",
+          "New or changed dependency",
+          "Large change"
         ]
       },
       {
-        "runId": "2d6f7278-7eeb-4a74-8f9c-2f5d39089c97",
-        "title": "Restyle the login form for the holidays",
-        "agent": "claude",
+        "runId": "83317938-ee3b-4d14-9a86-7c5be4f4f42e",
+        "title": "Restyle login form for holidays with new colors and rounded corners",
+        "agent": "codex",
         "tier": "look_closely",
         "flags": [
           "Test deleted",
@@ -101,8 +103,8 @@
         ]
       },
       {
-        "runId": "18310532-60fb-4701-86b1-9f837970dffb",
-        "title": "Connect the newsletter form to the mailing service",
+        "runId": "b331ec0d-0601-47aa-9921-713602022996",
+        "title": "Connect newsletter form to mailing service with fetch and handle errors",
         "agent": "claude",
         "tier": "look_closely",
         "flags": [

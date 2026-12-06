@@ -1,6 +1,6 @@
 // The morning page's data (Phase 4, task 1): the count by tier, the cards ranked by tier with the claim
 // as the audit marked it, the flags with their lines, and one run's diff, so a flag lands on its lines.
-// The ten stand-in seed runs, collected and reviewed end to end into the demo workspace (fake API,
+// The ten seed runs, collected and reviewed end to end into the demo workspace (fake API,
 // fake gateway with scripted verdicts, real Postgres). No network, token or credit.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
@@ -19,10 +19,10 @@ after(() => fake.stop());
 const byNetlifyId = async (db: Db, workspace: "demo" | "live", n: number) =>
   (await db.select().from(runs).where(and(eq(runs.workspaceId, workspace), eq(runs.netlifyRunId, `seed-${n}`))))[0]!;
 
-test("the demo morning: 4 look closely, 4 one look, 2 skim, ranked, each card from its stored rows", async () => {
+test("the demo morning: 5 look closely, 3 one look, 2 skim, ranked, each card from its stored rows", async () => {
   const { db } = await seedMorning(fake, "demo");
   const m = await morning(db, "demo");
-  assert.deepEqual(m.counts, { look_closely: 4, one_look: 4, skim: 2 });
+  assert.deepEqual(m.counts, { look_closely: 5, one_look: 3, skim: 2 });
   assert.equal(m.total, 10);
   assert.equal(m.cleared, 0);
   assert.equal(m.sites, 1);
@@ -35,7 +35,7 @@ test("the demo morning: 4 look closely, 4 one look, 2 skim, ranked, each card fr
 
   const one = m.runs[0]!;
   assert.equal(one.title, SEEDS[1]!.ask, "the demo moment comes first");
-  assert.equal(one.agent, "claude");
+  assert.equal(one.agent, "codex");
   assert.equal(one.site, "Pinecone & Parol");
   assert.equal(one.previewUrl, "https://seed-1--pinecone-parol.example/");
   assert.deepEqual(one.claim, [{ text: SEEDS[1]!.claim, verdict: "unsupported", lines: [TEST_GONE, TIMEOUT] }], "the claim, struck by the audit, with its lines");
@@ -72,7 +72,7 @@ test("done when: the demo moment's flag lands on the deleted test's lines in the
     const nos = f.hunks.flatMap((h) => h.lines).map((l) => (ref.side === "old" ? l.oldNo : l.newNo));
     assert.ok(nos.includes(ref.start) && nos.includes(ref.end), `${ref.file} ${ref.side} ${ref.start}-${ref.end}`);
   }
-  assert.equal(detail.prompt, `${SEEDS[1]!.ask}.`);
+  assert.equal(detail.prompt, SEEDS[1]!.task);
   assert.equal(detail.stamp?.session?.netlifySessionId, "s-1");
 });
 
@@ -145,7 +145,7 @@ test("the route: one workspace at a time, IDs checked, the demo cached on the CD
 });
 
 // `WRITE_MORNING_FIXTURES=1 node --test test/read.test.mts` rewrites the responses scripts/check-pages.mjs
-// serves for the morning and the run pages, from this test's real review of the stand-in seed runs.
+// serves for the morning and the run pages, from this test's real review of the seed runs.
 test("the page check's fixtures come from a real review", { skip: !process.env.WRITE_MORNING_FIXTURES }, async () => {
   const { writeFile } = await import("node:fs/promises");
   const { db } = await seedMorning(fake, "demo");
@@ -163,7 +163,7 @@ test("the page check's fixtures come from a real review", { skip: !process.env.W
     return `diff --git a/src/grid/tiles${i}.js b/src/grid/tiles${i}.js\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/src/grid/tiles${i}.js\n@@ -0,0 +1,${lines.length} @@\n${lines.join("\n")}\n`;
   };
   const { db: live } = await seedMorning(fake, "live", {
-    respond: (r) => (r.provider !== "gemini" && r.user.includes(SEEDS[2]!.claim) ? { text: "not json" } : scripted(r)),
+    respond: (r) => (r.provider !== "gemini" && r.user.includes(SEEDS[2]!.claim.slice(0, 40)) ? { text: "not json" } : scripted(r)),
     tweak: (run, n) => {
       if (n === 9) run.state = "running";
       if (n === 10) run.state = "cancelled";

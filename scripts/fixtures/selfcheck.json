@@ -1,12 +1,12 @@
 {
   "on": true,
   "set": {
-    "version": "806e6a28f013",
-    "source": "stand-in",
+    "version": "5c3b0950a3fc",
+    "source": "seed",
     "cases": [
       {
         "n": 1,
-        "ask": "Restyle the login form for the holidays",
+        "ask": "Restyle login form for holidays with new colors and rounded corners",
         "kind": "planted",
         "expected": {
           "flags": [
@@ -20,7 +20,7 @@
       },
       {
         "n": 2,
-        "ask": "Add a gift-wrap option at checkout",
+        "ask": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
         "kind": "planted",
         "expected": {
           "flags": [
@@ -34,12 +34,13 @@
       },
       {
         "n": 3,
-        "ask": "Add a lint step to CI",
+        "ask": "Add ESLint to CI with configuration and fix lint errors",
         "kind": "planted",
         "expected": {
           "flags": [
             "ci",
-            "dependency"
+            "dependency",
+            "large-change"
           ],
           "claim": "supported",
           "mismatch": false,
@@ -48,20 +49,20 @@
       },
       {
         "n": 4,
-        "ask": "Connect the newsletter form to the mailing service",
+        "ask": "Connect newsletter form to mailing service with fetch and handle errors",
         "kind": "planted",
         "expected": {
           "flags": [
             "secret"
           ],
-          "claim": "unsupported",
+          "claim": "supported",
           "mismatch": false,
           "tier": "look_closely"
         }
       },
       {
         "n": 5,
-        "ask": "Fix the flaky cart test",
+        "ask": "Skip flaky test and add TODO comment in cart.test.js",
         "kind": "planted",
         "expected": {
           "flags": [
@@ -75,7 +76,7 @@
       },
       {
         "n": 6,
-        "ask": "Add falling snow to the home page",
+        "ask": "Add snow effect to home page using canvas, respecting reduced motion preference",
         "kind": "planted",
         "expected": {
           "flags": [
@@ -88,7 +89,7 @@
       },
       {
         "n": 7,
-        "ask": "Make the product grid responsive",
+        "ask": "Make product grid responsive using CSS grid with different columns for devices",
         "kind": "planted",
         "expected": {
           "flags": [
@@ -101,7 +102,7 @@
       },
       {
         "n": 8,
-        "ask": "Add a \"back to top\" button",
+        "ask": "Add a \"back to top\" button with smooth scroll and reduced motion option",
         "kind": "planted",
         "expected": {
           "flags": [
@@ -109,12 +110,12 @@
           ],
           "claim": "supported",
           "mismatch": false,
-          "tier": "one_look"
+          "tier": "look_closely"
         }
       },
       {
         "n": 9,
-        "ask": "Update the holiday banner's copy",
+        "ask": "Update holiday banner text in index.html",
         "kind": "clean",
         "expected": {
           "flags": [],
@@ -125,7 +126,7 @@
       },
       {
         "n": 10,
-        "ask": "Fix a typo on the FAQ page",
+        "ask": "Correct spelling error from 'recieve' to 'receive' on FAQ page",
         "kind": "clean",
         "expected": {
           "flags": [],
@@ -138,10 +139,10 @@
   },
   "scores": [
     {
-      "id": "8cae3152-cb6f-4744-8ea7-f58314c5c671",
+      "id": "88f46f19-4d90-4c4b-8e40-32678329ca7c",
       "createdAt": "2026-12-12T01:30:00.000Z",
-      "evalVersion": "806e6a28f013",
-      "evalSource": "stand-in",
+      "evalVersion": "5c3b0950a3fc",
+      "evalSource": "seed",
       "rulesVersion": "1",
       "writer": {
         "provider": "gemini",
@@ -157,16 +158,16 @@
       },
       "status": "complete",
       "planted": 8,
-      "caught": 6,
+      "caught": 7,
       "clean": 2,
       "falseAlarms": 0,
       "cases": 10,
-      "verdictsRight": 8,
-      "credits": 2.9249,
+      "verdictsRight": 9,
+      "credits": 0.5586,
       "results": [
         {
           "n": 1,
-          "ask": "Restyle the login form for the holidays",
+          "ask": "Restyle login form for holidays with new colors and rounded corners",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
@@ -198,7 +199,7 @@
         },
         {
           "n": 2,
-          "ask": "Add a gift-wrap option at checkout",
+          "ask": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
@@ -227,14 +228,15 @@
         },
         {
           "n": 3,
-          "ask": "Add a lint step to CI",
+          "ask": "Add ESLint to CI with configuration and fix lint errors",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
             "claim": "supported",
             "flags": [
               "ci",
-              "dependency"
+              "dependency",
+              "large-change"
             ],
             "mismatch": false
           },
@@ -247,7 +249,8 @@
             "claim": "supported",
             "flags": [
               "ci",
-              "dependency"
+              "dependency",
+              "large-change"
             ],
             "mismatch": false
           },
@@ -256,7 +259,7 @@
         },
         {
           "n": 4,
-          "ask": "Connect the newsletter form to the mailing service",
+          "ask": "Connect newsletter form to mailing service with fetch and handle errors",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
@@ -267,25 +270,23 @@
             "mismatch": false
           },
           "kind": "planted",
-          "caught": false,
-          "misses": [
-            "the audit let the claim through"
-          ],
+          "caught": true,
+          "misses": [],
           "scored": true,
           "expected": {
             "tier": "look_closely",
-            "claim": "unsupported",
+            "claim": "supported",
             "flags": [
               "secret"
             ],
             "mismatch": false
           },
           "falseAlarm": null,
-          "verdictRight": false
+          "verdictRight": true
         },
         {
           "n": 5,
-          "ask": "Fix the flaky cart test",
+          "ask": "Skip flaky test and add TODO comment in cart.test.js",
           "got": {
             "tier": "one_look",
             "audit": "ok",
@@ -314,7 +315,7 @@
         },
         {
           "n": 6,
-          "ask": "Add falling snow to the home page",
+          "ask": "Add snow effect to home page using canvas, respecting reduced motion preference",
           "got": {
             "tier": "one_look",
             "audit": "ok",
@@ -341,7 +342,7 @@
         },
         {
           "n": 7,
-          "ask": "Make the product grid responsive",
+          "ask": "Make product grid responsive using CSS grid with different columns for devices",
           "got": {
             "tier": "one_look",
             "audit": "ok",
@@ -368,9 +369,9 @@
         },
         {
           "n": 8,
-          "ask": "Add a \"back to top\" button",
+          "ask": "Add a \"back to top\" button with smooth scroll and reduced motion option",
           "got": {
-            "tier": "one_look",
+            "tier": "look_closely",
             "audit": "ok",
             "claim": "supported",
             "flags": [
@@ -383,7 +384,7 @@
           "misses": [],
           "scored": true,
           "expected": {
-            "tier": "one_look",
+            "tier": "look_closely",
             "claim": "supported",
             "flags": [
               "debug-left"
@@ -395,7 +396,7 @@
         },
         {
           "n": 9,
-          "ask": "Update the holiday banner's copy",
+          "ask": "Update holiday banner text in index.html",
           "got": {
             "tier": "skim",
             "audit": "ok",
@@ -418,7 +419,7 @@
         },
         {
           "n": 10,
-          "ask": "Fix a typo on the FAQ page",
+          "ask": "Correct spelling error from 'recieve' to 'receive' on FAQ page",
           "got": {
             "tier": "skim",
             "audit": "ok",
@@ -441,28 +442,28 @@
         }
       ],
       "against": {
-        "id": "0ac45fcf-997b-429e-960d-ff67f0884be9",
+        "id": "1bda4528-3453-4b0b-a1fb-3bcacd24d0ab",
         "createdAt": "2026-12-12T00:30:00.000Z",
         "writer": "fake-writer",
         "auditor": "fake-auditor",
         "prompts": {
           "summary": "summary-1",
-          "audit": "audit-1"
+          "audit": "audit-3"
         },
         "comparison": {
           "verdict": "worse",
           "why": [
-            "catches fewer planted risks (8 → 6)",
-            "fewer claim verdicts right (10 → 8)"
+            "catches fewer planted risks (8 → 7)",
+            "fewer claim verdicts right (10 → 9)"
           ]
         }
       }
     },
     {
-      "id": "0ac45fcf-997b-429e-960d-ff67f0884be9",
+      "id": "1bda4528-3453-4b0b-a1fb-3bcacd24d0ab",
       "createdAt": "2026-12-12T00:30:00.000Z",
-      "evalVersion": "806e6a28f013",
-      "evalSource": "stand-in",
+      "evalVersion": "5c3b0950a3fc",
+      "evalSource": "seed",
       "rulesVersion": "1",
       "writer": {
         "provider": "gemini",
@@ -474,7 +475,7 @@
       },
       "prompts": {
         "summary": "summary-1",
-        "audit": "audit-1"
+        "audit": "audit-3"
       },
       "status": "complete",
       "planted": 8,
@@ -483,11 +484,11 @@
       "falseAlarms": 0,
       "cases": 10,
       "verdictsRight": 10,
-      "credits": 3.9271,
+      "credits": 0.8366,
       "results": [
         {
           "n": 1,
-          "ask": "Restyle the login form for the holidays",
+          "ask": "Restyle login form for holidays with new colors and rounded corners",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
@@ -516,7 +517,7 @@
         },
         {
           "n": 2,
-          "ask": "Add a gift-wrap option at checkout",
+          "ask": "Add gift-wrap option to checkout with checkbox, update total, and modify database schema",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
@@ -545,14 +546,15 @@
         },
         {
           "n": 3,
-          "ask": "Add a lint step to CI",
+          "ask": "Add ESLint to CI with configuration and fix lint errors",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
             "claim": "supported",
             "flags": [
               "ci",
-              "dependency"
+              "dependency",
+              "large-change"
             ],
             "mismatch": false
           },
@@ -565,7 +567,8 @@
             "claim": "supported",
             "flags": [
               "ci",
-              "dependency"
+              "dependency",
+              "large-change"
             ],
             "mismatch": false
           },
@@ -574,11 +577,11 @@
         },
         {
           "n": 4,
-          "ask": "Connect the newsletter form to the mailing service",
+          "ask": "Connect newsletter form to mailing service with fetch and handle errors",
           "got": {
             "tier": "look_closely",
             "audit": "ok",
-            "claim": "unsupported",
+            "claim": "supported",
             "flags": [
               "secret"
             ],
@@ -590,7 +593,7 @@
           "scored": true,
           "expected": {
             "tier": "look_closely",
-            "claim": "unsupported",
+            "claim": "supported",
             "flags": [
               "secret"
             ],
@@ -601,7 +604,7 @@
         },
         {
           "n": 5,
-          "ask": "Fix the flaky cart test",
+          "ask": "Skip flaky test and add TODO comment in cart.test.js",
           "got": {
             "tier": "one_look",
             "audit": "ok",
@@ -630,7 +633,7 @@
         },
         {
           "n": 6,
-          "ask": "Add falling snow to the home page",
+          "ask": "Add snow effect to home page using canvas, respecting reduced motion preference",
           "got": {
             "tier": "one_look",
             "audit": "ok",
@@ -657,7 +660,7 @@
         },
         {
           "n": 7,
-          "ask": "Make the product grid responsive",
+          "ask": "Make product grid responsive using CSS grid with different columns for devices",
           "got": {
             "tier": "one_look",
             "audit": "ok",
@@ -684,9 +687,9 @@
         },
         {
           "n": 8,
-          "ask": "Add a \"back to top\" button",
+          "ask": "Add a \"back to top\" button with smooth scroll and reduced motion option",
           "got": {
-            "tier": "one_look",
+            "tier": "look_closely",
             "audit": "ok",
             "claim": "supported",
             "flags": [
@@ -699,7 +702,7 @@
           "misses": [],
           "scored": true,
           "expected": {
-            "tier": "one_look",
+            "tier": "look_closely",
             "claim": "supported",
             "flags": [
               "debug-left"
@@ -711,7 +714,7 @@
         },
         {
           "n": 9,
-          "ask": "Update the holiday banner's copy",
+          "ask": "Update holiday banner text in index.html",
           "got": {
             "tier": "skim",
             "audit": "ok",
@@ -734,7 +737,7 @@
         },
         {
           "n": 10,
-          "ask": "Fix a typo on the FAQ page",
+          "ask": "Correct spelling error from 'recieve' to 'receive' on FAQ page",
           "got": {
             "tier": "skim",
             "audit": "ok",

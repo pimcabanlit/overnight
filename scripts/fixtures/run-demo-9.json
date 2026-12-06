@@ -1,7 +1,7 @@
 {
   "card": {
-    "id": "1c09bcb3-b828-4b5b-b3f7-b85bf85e87a8",
-    "title": "Update the holiday banner's copy",
+    "id": "dad6e9dd-9950-4343-8db3-18bc6b5b81bf",
+    "title": "Update holiday banner text in index.html",
     "state": "done",
     "kind": "reviewed",
     "tier": "skim",
@@ -18,7 +18,7 @@
     "previewUrl": "https://seed-9--pinecone-parol.example/",
     "claim": [
       {
-        "text": "Updated the holiday banner's copy.",
+        "text": "Updated the holiday banner in `index.html` to say: “Holiday sale from December 10 to 20: free gift wrapping on orders over ₱1,500.” No other site content was changed.",
         "verdict": "supported",
         "lines": [
           {
@@ -54,14 +54,14 @@
     "fullyRead": true,
     "noChanges": false,
     "sendBacks": 0,
-    "latestSessionId": "d51c4df7-8bf8-47fa-9a3f-f2029ab12e9e"
+    "latestSessionId": "a0a6b49c-8a45-4536-a723-9081fdab45af"
   },
-  "prompt": "Update the holiday banner's copy.",
+  "prompt": "In `index.html`, change the holiday banner's text to: \"Holiday sale from December 10 to 20: free gift\nwrapping on orders over ₱1,500.\" Change nothing else. Describe what you changed.",
   "stamp": {
     "audit": {
-      "callId": "2e8acbdf-dd36-4a67-80b8-b43443a2bf64",
+      "callId": "2d3e6227-1b93-4d06-9585-1474a2d03fff",
       "status": "ok",
-      "promptVersion": "audit-1"
+      "promptVersion": "audit-3"
     },
     "writer": {
       "model": "fake-writer",
@@ -71,14 +71,14 @@
       "model": "fake-auditor",
       "provider": "anthropic"
     },
-    "credits": 0.2692,
+    "credits": 0.3091,
     "session": {
       "n": 1,
-      "id": "d51c4df7-8bf8-47fa-9a3f-f2029ab12e9e",
+      "id": "a0a6b49c-8a45-4536-a723-9081fdab45af",
       "netlifySessionId": "s-9"
     },
     "summary": {
-      "callId": "f616c4ee-88b1-4f55-8c76-4bede1148e96",
+      "callId": "17dc04ab-a7f3-48d4-8f03-4417724f558e",
       "status": "ok",
       "promptVersion": "summary-1"
     },
@@ -92,7 +92,7 @@
       "Behaviour at run time: Overnight reads the diff, it never runs the code.",
       "How the preview looks: open the preview to see it."
     ],
-    "reviewedAt": "2026-12-06T01:30:23.647Z",
+    "reviewedAt": "2026-12-06T10:49:51.160Z",
     "filesLeftOut": [],
     "filesNotSent": [],
     "rulesVersion": "1"

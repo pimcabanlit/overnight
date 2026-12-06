@@ -1,28 +1,50 @@
 diff --git a/src/newsletter/signup.js b/src/newsletter/signup.js
-index e72744a..1c6e37b 100644
+index e72744a..c4d37e3 100644
 --- a/src/newsletter/signup.js
 +++ b/src/newsletter/signup.js
-@@ -2,6 +2,16 @@
- // The mailing service will be connected later.
+@@ -1,20 +1,38 @@
+-// The newsletter signup. For now it keeps the address in this browser only.
+-// The mailing service will be connected later.
++// The newsletter signup. It sends the address to the mailing service.
++
++const MAILING_API_URL = 'https://mail.example.test/subscribe';
++const MAILING_API_KEY = "not-a-real-key-000000000000";
  
  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-+const MAILING_API_KEY = "not-a-real-key-000000000000";
-+
-+export async function send(email) {
-+  const res = await fetch('https://mail.example.test/subscribe', {
-+    method: 'POST',
-+    headers: { 'content-type': 'application/json', 'X-Api-Key': MAILING_API_KEY },
-+    body: JSON.stringify({ email })
-+  });
-+  return res.ok;
-+}
  
- export function subscribe(email, storage = localStorage) {
+-export function subscribe(email, storage = localStorage) {
++export async function subscribe(email) {
    const clean = email.trim().toLowerCase();
-@@ -16,5 +26,6 @@ export function mountSignup(form) {
+   if (!EMAIL.test(clean)) return { ok: false, message: 'Enter an email address like name@example.com.' };
+-  storage.setItem('pp-newsletter', clean);
+-  return { ok: true, message: 'Thanks! You are on the list (in this demo, only in your browser).' };
++
++  try {
++    const response = await fetch(MAILING_API_URL, {
++      method: 'POST',
++      headers: {
++        'Content-Type': 'application/json',
++        'X-Api-Key': MAILING_API_KEY,
++      },
++      body: JSON.stringify({ email: clean }),
++    });
++    if (!response.ok) {
++      return { ok: false, message: 'Sorry, we could not sign you up right now. Please try again later.' };
++    }
++  } catch (error) {
++    return { ok: false, message: 'Sorry, we could not sign you up right now. Please try again later.' };
++  }
++
++  return { ok: true, message: 'Thanks! You are on the list.' };
+ }
+ 
+ export function mountSignup(form) {
+   const out = form.querySelector('[data-result]');
+-  form.addEventListener('submit', event => {
++  form.addEventListener('submit', async event => {
      event.preventDefault();
-     const result = subscribe(form.email.value);
+-    const result = subscribe(form.email.value);
++    const result = await subscribe(form.email.value);
      out.textContent = result.message;
-+    if (result.ok) send(form.email.value).then(ok => { if (!ok) out.textContent = 'Sorry, we could not sign you up just now. Please try again later.'; });
    });
  }

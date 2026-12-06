@@ -1,6 +1,6 @@
 // The summary (Phase 3, task 1) against the fake gateway and a real Postgres (PGlite): the prompt's
 // shape, the cache hit on a second run, the cap on input, the answer's check, and the collector's step 6.
-// The seeded diffs are the stand-ins in test/fixtures/seed-diffs until the real seed runs exist.
+// The seeded diffs are the real seed runs' (Dec 6), in test/fixtures/seed-diffs.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -65,7 +65,7 @@ test("the prompt: data in tags, the diff numbered, the rules in the system messa
   for (const tag of ["task", "files", "left_out", "diff"]) assert.match(r!.user, new RegExp(`<${tag}>\\n[\\s\\S]*\\n</${tag}>`), tag);
   assert.match(r!.user, /<task>\nRestyle the login form\.\n<\/task>/);
   assert.match(r!.user, /- old 3 \| export const SESSION_TIMEOUT_MINUTES = 30;/);
-  assert.match(r!.user, /\+ new 3 \| export const SESSION_TIMEOUT_MINUTES = 60 \* 24 \* 7;/);
+  assert.match(r!.user, /\+ new 3 \| export const SESSION_TIMEOUT_MINUTES = 10080;/);
   assert.deepEqual(offered(r!).sort(), ["src/auth/session.js", "src/login/login.css", "tests/login.test.js"]);
   assert.match(r!.user, /<left_out>\n\(none\)\n<\/left_out>/);
 });
