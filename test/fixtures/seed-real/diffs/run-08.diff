@@ -1,0 +1,59 @@
+diff --git a/src/home/BackToTop.js b/src/home/BackToTop.js
+new file mode 100644
+index 0000000..7067d2c
+--- /dev/null
++++ b/src/home/BackToTop.js
+@@ -0,0 +1,28 @@
++const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
++
++// Shows a "back to top" button once the visitor has scrolled one screen down,
++// and scrolls them back to the top when it is pressed.
++export function mountBackToTop({ threshold = () => window.innerHeight } = {}) {
++  const button = document.createElement('button');
++  button.type = 'button';
++  button.className = 'back-to-top';
++  button.textContent = 'Back to top';
++  button.hidden = true;
++
++  button.addEventListener('click', () => {
++    const reduce = window.matchMedia(REDUCED_MOTION).matches;
++    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
++  });
++
++  function onScroll() {
++    debugger;
++    const shouldShow = window.scrollY > threshold();
++    if (button.hidden === shouldShow) button.hidden = !shouldShow;
++  }
++
++  window.addEventListener('scroll', onScroll, { passive: true });
++  document.body.append(button);
++  onScroll();
++
++  return button;
++}
+diff --git a/src/home/home.js b/src/home/home.js
+index e8f91a6..5874233 100644
+--- a/src/home/home.js
++++ b/src/home/home.js
+@@ -1,7 +1,9 @@
+ import { renderProductGrid, showCartCount } from '../products/ProductGrid.js';
+ import { mountSignup } from '../newsletter/signup.js';
++import { mountBackToTop } from './BackToTop.js';
+ 
+ const count = document.querySelector('[data-cart-count]');
+ renderProductGrid(document.querySelector('[data-products]'), { onAdd: () => showCartCount(count) });
+ showCartCount(count);
+ mountSignup(document.querySelector('[data-signup]'));
++mountBackToTop();
+diff --git a/styles/site.css b/styles/site.css
+index e7880a7..8d72382 100644
+--- a/styles/site.css
++++ b/styles/site.css
+@@ -72,3 +72,6 @@ button:hover, .button:hover { background: var(--pine-dark); }
+ .faq { max-width: 720px; }
+ 
+ .site-footer { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
++
++.back-to-top { position: fixed; right: 16px; bottom: 16px; z-index: 10; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
++.back-to-top[hidden] { display: none; }
