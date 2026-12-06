@@ -421,6 +421,21 @@ this order if time runs short.
    start, a nod to agent experience. Done when: an MCP client lists the tools and reads a run's review.
 4. **Sign in with Netlify.** OAuth for any team, the token encrypted server-side, read endpoints only
    until a click. Done when: a second Netlify account sees only its own runs.
+5. **The morning briefing (Pim's Dec 6 ask).** A short daily digest of the morning, like a newsletter:
+   what happened overnight, the count by tier, the top item (the highest-ranked run, its claim and the
+   audit's mismatch, with its flags), other notable changes (the next runs that need a look, each with
+   its main flag), the bigger picture (one sentence over the night's flags, from AI Gateway at about
+   0.03 credits a day on `gpt-6-luna`, or from the rules when the gateway is off), and "Open Overnight".
+   Pim's mockup is in the project thread. Built from the stored review, so nothing is reviewed twice.
+   First as a page, `/briefing`, the email's "View online": judges open the demo workspace's briefing
+   with no sign-in and no email address. Then, if time allows, a scheduled function sends the live
+   workspace's briefing to Pim only, after the morning collection, through an outside email service
+   (Netlify's docs list no built-in email sending): an account Pim creates and one secret API key, set
+   with Pim's go-ahead. No visitor's email address is ever collected. Done when: `/briefing` shows the
+   demo morning's numbers, top item, notable changes and bigger picture at 375px and 1280px, the
+   bigger picture is inside the gateway's daily budget and falls back to the rules, and (for the email)
+   a test against a fake email service sends one message to the configured address and none when the
+   setting is off.
 
 ### Phase 7: Launch and submission (Mon Dec 14, buffer to Tue Dec 15, 3:59 PM)
 
