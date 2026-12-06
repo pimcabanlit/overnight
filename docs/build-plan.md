@@ -369,6 +369,15 @@ wait for a free run slot and Pim's go-ahead.
    the database.
    Done when: tests show each cap refusing with a plain message, the daily budget stopping gateway calls,
    and the rate-limit rules listed in the Deploy Preview's post-processing.
+   Status (Dec 6): the budget, the caps and the rate limits were built in Phases 3 and 4; this task makes
+   the app say so and proves it (`test/caps.test.mts`): a budget too small for any call reviews all ten
+   stand-in runs with no provider call, a `refused_budget` row each and nothing reserved, and the stamp
+   (`aiStopped`), the morning, the run and the note each say the budget is spent; the gateway off says so
+   too; the note cap, `sendbacks_off`, `daily_cap` (before any API call) and `rounds_used` each refuse with
+   their plain sentence; the `ai` and `act` rate limits match the data dictionary and no other visitor-facing
+   function spends; the demo routes carry `public, durable, s-maxage=3600` with tag `demo`. The page check
+   opens the budget-spent morning and run. Left for the Deploy Preview: the two rate-limit rules in its
+   post-processing. To verify after Dec 7: a real day's budget reached (only with Pim's go-ahead).
 4. **States and polish.** Empty ("quiet night"), loading, failed or cancelled runs, an expired token, a
    huge diff, the audit unavailable and the budget reached, each in the look's style; mobile first;
    keyboard reachable; readable contrast; every animation with a reduced-motion version.

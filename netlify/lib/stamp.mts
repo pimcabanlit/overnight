@@ -22,8 +22,23 @@ export type ReviewStamp = {
   audit: { status: string; promptVersion: string; callId: string | null } | null;
   /** Credits of the gateway calls made for this run (a summary or audit reused from the cache costs nothing). */
   credits: number;
+  /**
+   * Why this review asked no model (Phase 5, task 3): `budget` when today's AI budget refused a call,
+   * `off` when the AI Gateway isn't set up, null when the models were asked or weren't needed. Missing on
+   * stamps written before it.
+   */
+  aiStopped?: AiStopped;
   /** What these checks can't see, in plain words. */
   notChecked: string[];
+};
+
+export type AiStopped = "budget" | "off" | null;
+
+/** What a run's stamp says when the claim wasn't audited, by why. */
+export const NOT_AUDITED: Record<"budget" | "off" | "other", string> = {
+  budget: "The claim: not audited, because today's AI budget is spent. The next collection tries again.",
+  off: "The claim: not audited, because the AI Gateway is off here.",
+  other: "The claim: not audited yet (the call didn't go through). The next collection tries again.",
 };
 
 export const ALWAYS_NOT_CHECKED = [
@@ -42,6 +57,7 @@ export function buildStamp(input: {
   summary: { status: string; promptVersion: string; callId: string | null } | null;
   audit: { status: string; promptVersion: string; callId: string | null } | null;
   credits: number;
+  aiStopped?: AiStopped;
 }): ReviewStamp {
   const files = input.diff?.files ?? [];
   const leftOut = input.coverage?.filesLeftOut ?? [];
@@ -49,7 +65,7 @@ export function buildStamp(input: {
   const notChecked: string[] = [...ALWAYS_NOT_CHECKED];
   if (leftOut.length) notChecked.push(`Files over the size cap, not read by the models: ${leftOut.join(", ")}.`);
   if (notSent.length) notChecked.push(`Excluded paths and lock files, scanned by the rules but never sent to a model: ${notSent.join(", ")}.`);
-  if (input.diff && !input.audit) notChecked.push("The claim: not audited yet (today's AI budget, or the gateway is off).");
+  if (input.diff && !input.audit) notChecked.push(NOT_AUDITED[input.aiStopped ?? "other"]);
   if (input.audit && input.audit.status !== "ok") notChecked.push("The claim: the audit's answer didn't check out (audit unavailable).");
   return {
     reviewedAt: input.now.toISOString(),
@@ -65,6 +81,7 @@ export function buildStamp(input: {
     summary: input.summary,
     audit: input.audit,
     credits: Math.round(input.credits * 10_000) / 10_000,
+    aiStopped: input.aiStopped ?? null,
     notChecked,
   };
 }

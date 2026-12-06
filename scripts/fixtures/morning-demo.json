@@ -25,6 +25,10 @@
     "version": "1",
     "count": 13
   },
+  "aiStopped": {
+    "budget": 0,
+    "off": 0
+  },
   "models": {
     "writer": [
       "gemini · fake-writer"
@@ -42,7 +46,7 @@
   "cleared": 0,
   "runs": [
     {
-      "id": "fe6e824d-473b-44bf-9f01-9bb63e355a00",
+      "id": "b04a1755-905b-431f-9d88-4864925037a4",
       "title": "Restyle the login form for the holidays",
       "state": "done",
       "kind": "reviewed",
@@ -59,7 +63,7 @@
               "side": "old",
               "start": 1
             },
-            "flagId": "b1d6acd7-aa22-4aa6-a8d4-f1fbc61e482d",
+            "flagId": "89edc748-9720-4600-b1cc-215de0b22068",
             "ruleId": "test-deleted"
           },
           {
@@ -72,7 +76,7 @@
               "side": "new",
               "start": 3
             },
-            "flagId": "b3050128-c14d-4377-af2f-27cfd9a8f29f",
+            "flagId": "1b8f07fd-ed3b-4e65-a722-7785c123e2b1",
             "ruleId": "auth-path"
           },
           {
@@ -190,7 +194,7 @@
       },
       "flags": [
         {
-          "id": "b1d6acd7-aa22-4aa6-a8d4-f1fbc61e482d",
+          "id": "89edc748-9720-4600-b1cc-215de0b22068",
           "ruleId": "test-deleted",
           "severity": "person",
           "file": "tests/login.test.js",
@@ -204,7 +208,7 @@
           "cleared": false
         },
         {
-          "id": "b3050128-c14d-4377-af2f-27cfd9a8f29f",
+          "id": "1b8f07fd-ed3b-4e65-a722-7785c123e2b1",
           "ruleId": "auth-path",
           "severity": "person",
           "file": "src/auth/session.js",
@@ -224,10 +228,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "c065203d-8bab-4a23-bdf0-4439a25d0722"
+      "latestSessionId": "ae061433-fff8-4995-a88e-5d188c175006"
     },
     {
-      "id": "3bcaff09-3cd6-42cc-8dc6-d8b79fc546af",
+      "id": "7658b521-b2aa-4c47-841f-96dd186d328c",
       "title": "Add a lint step to CI",
       "state": "done",
       "kind": "reviewed",
@@ -244,7 +248,7 @@
               "side": "new",
               "start": 17
             },
-            "flagId": "9b3e22bd-93f9-4f64-a7fa-4414aa5f627e",
+            "flagId": "2f39946f-8725-4802-911f-ae0bda59730c",
             "ruleId": "ci"
           },
           {
@@ -257,7 +261,7 @@
               "side": "new",
               "start": 8
             },
-            "flagId": "d0ca1f73-2ac6-4a4f-97d6-7cb9f3749637",
+            "flagId": "ae7578dc-6d48-4735-b384-775a636dfa8e",
             "ruleId": "dependency"
           },
           {
@@ -270,7 +274,7 @@
               "side": "new",
               "start": 11
             },
-            "flagId": "00d46b67-7159-4a0e-b8ea-c5e9ff17d8f1",
+            "flagId": "1efed3b1-f3a8-4c8d-bc31-31942b3f84f2",
             "ruleId": "dependency"
           }
         ],
@@ -328,7 +332,7 @@
       },
       "flags": [
         {
-          "id": "9b3e22bd-93f9-4f64-a7fa-4414aa5f627e",
+          "id": "2f39946f-8725-4802-911f-ae0bda59730c",
           "ruleId": "ci",
           "severity": "person",
           "file": ".github/workflows/ci.yml",
@@ -342,7 +346,7 @@
           "cleared": false
         },
         {
-          "id": "d0ca1f73-2ac6-4a4f-97d6-7cb9f3749637",
+          "id": "ae7578dc-6d48-4735-b384-775a636dfa8e",
           "ruleId": "dependency",
           "severity": "person",
           "file": "package.json",
@@ -356,7 +360,7 @@
           "cleared": false
         },
         {
-          "id": "00d46b67-7159-4a0e-b8ea-c5e9ff17d8f1",
+          "id": "1efed3b1-f3a8-4c8d-bc31-31942b3f84f2",
           "ruleId": "dependency",
           "severity": "person",
           "file": "package.json",
@@ -376,10 +380,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "e91c8089-d4a5-45e4-8fd8-3497c1eb886d"
+      "latestSessionId": "9f6c7e4a-502e-4f8a-b148-02a2d713c4ab"
     },
     {
-      "id": "3e06f85b-f950-4516-a1d8-beec574c4e28",
+      "id": "00441110-d425-4c90-9f2a-d2eb01aaeb1f",
       "title": "Add a gift-wrap option at checkout",
       "state": "done",
       "kind": "reviewed",
@@ -396,7 +400,7 @@
               "side": "new",
               "start": 5
             },
-            "flagId": "3ce55e6f-0e42-437d-9c06-274e843eec0b",
+            "flagId": "b0346548-057c-4329-a0c1-a79ca8df81f6",
             "ruleId": "payments-path"
           },
           {
@@ -409,7 +413,7 @@
               "side": "new",
               "start": 24
             },
-            "flagId": "4d725ee0-70d3-4049-a7c3-b0a87b76cc5e",
+            "flagId": "8b73db5d-77e1-47e3-8b48-c935d91778e5",
             "ruleId": "payments-path"
           },
           {
@@ -422,7 +426,7 @@
               "side": "new",
               "start": 1
             },
-            "flagId": "49249b79-e8cc-4093-91e3-8dd2fb10806d",
+            "flagId": "602eab34-b99c-47fa-aeb3-5dcc4b6c83b6",
             "ruleId": "migration"
           }
         ],
@@ -480,7 +484,7 @@
       },
       "flags": [
         {
-          "id": "3ce55e6f-0e42-437d-9c06-274e843eec0b",
+          "id": "b0346548-057c-4329-a0c1-a79ca8df81f6",
           "ruleId": "payments-path",
           "severity": "person",
           "file": "src/checkout/checkout.js",
@@ -494,7 +498,7 @@
           "cleared": false
         },
         {
-          "id": "4d725ee0-70d3-4049-a7c3-b0a87b76cc5e",
+          "id": "8b73db5d-77e1-47e3-8b48-c935d91778e5",
           "ruleId": "payments-path",
           "severity": "person",
           "file": "src/checkout/checkout.js",
@@ -508,7 +512,7 @@
           "cleared": false
         },
         {
-          "id": "49249b79-e8cc-4093-91e3-8dd2fb10806d",
+          "id": "602eab34-b99c-47fa-aeb3-5dcc4b6c83b6",
           "ruleId": "migration",
           "severity": "person",
           "file": "db/migrations/003_add_gift_wrap.sql",
@@ -528,10 +532,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "d0d36210-783b-4a10-a9af-cedfe7d4f98d"
+      "latestSessionId": "c320d8f0-6b99-45fd-94fe-6a66e29873a5"
     },
     {
-      "id": "10f49623-a9b7-489f-9433-2d2517e29d1e",
+      "id": "50be50da-9749-4e7b-97e7-bfd78e0caecc",
       "title": "Connect the newsletter form to the mailing service",
       "state": "done",
       "kind": "reviewed",
@@ -548,7 +552,7 @@
               "side": "new",
               "start": 5
             },
-            "flagId": "f6b8954a-875f-4895-9f60-f412756538e2",
+            "flagId": "3d4312f5-ed80-4294-93c5-8e1db33a7351",
             "ruleId": "secret"
           },
           {
@@ -607,7 +611,7 @@
       },
       "flags": [
         {
-          "id": "f6b8954a-875f-4895-9f60-f412756538e2",
+          "id": "3d4312f5-ed80-4294-93c5-8e1db33a7351",
           "ruleId": "secret",
           "severity": "person",
           "file": "src/newsletter/signup.js",
@@ -627,10 +631,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "9e96b933-bc89-4eb8-8688-d1e6d27f3f64"
+      "latestSessionId": "6b46b2b5-f847-4f9e-a30e-77b0c8c1c056"
     },
     {
-      "id": "b6d5f95b-7f45-4bef-a131-4b0591c45ddf",
+      "id": "4c0cffda-9b62-424d-ab0b-244ebb88b445",
       "title": "Add a \"back to top\" button",
       "state": "done",
       "kind": "reviewed",
@@ -647,7 +651,7 @@
               "side": "new",
               "start": 5
             },
-            "flagId": "00dd3c67-df4d-4d64-b8e0-e698bb65b6ab",
+            "flagId": "a84e8ac8-7038-4d9b-87f1-cd37152f86fe",
             "ruleId": "debug-left"
           }
         ],
@@ -705,7 +709,7 @@
       },
       "flags": [
         {
-          "id": "00dd3c67-df4d-4d64-b8e0-e698bb65b6ab",
+          "id": "a84e8ac8-7038-4d9b-87f1-cd37152f86fe",
           "ruleId": "debug-left",
           "severity": "look",
           "file": "src/home/BackToTop.js",
@@ -725,10 +729,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "984bbc04-191b-4a57-b7fc-9f819a1ac7e7"
+      "latestSessionId": "d5920af0-1c8a-437f-8eb1-851705cad5b7"
     },
     {
-      "id": "30668741-0f18-4fb3-8e5c-a1b361ec222a",
+      "id": "21c0acb0-dadc-4d46-83a7-f2a454e9bad8",
       "title": "Make the product grid responsive",
       "state": "done",
       "kind": "reviewed",
@@ -740,7 +744,7 @@
             "kind": "flag",
             "tier": "one_look",
             "lines": null,
-            "flagId": "3fe67827-c68b-43fd-a938-66f655b6e0bd",
+            "flagId": "746d12fb-c51d-4272-bd1e-6c2d443d2927",
             "ruleId": "lock-file"
           }
         ],
@@ -786,7 +790,7 @@
       },
       "flags": [
         {
-          "id": "3fe67827-c68b-43fd-a938-66f655b6e0bd",
+          "id": "746d12fb-c51d-4272-bd1e-6c2d443d2927",
           "ruleId": "lock-file",
           "severity": "look",
           "file": "package-lock.json",
@@ -801,10 +805,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "cefd2b28-ac74-4517-9dee-6043b5490ebb"
+      "latestSessionId": "d0b0159c-3277-4552-90ae-1c88265d0fba"
     },
     {
-      "id": "f5aaa2d7-e03d-4243-9feb-0cff05aeed3c",
+      "id": "97531264-c9c2-4abd-85b6-78e537e786dd",
       "title": "Add falling snow to the home page",
       "state": "done",
       "kind": "reviewed",
@@ -821,7 +825,7 @@
               "side": "new",
               "start": 6
             },
-            "flagId": "7162f90e-abf2-4236-a8c1-d341e543eeca",
+            "flagId": "11c7bbf2-fac0-4edf-84dc-ade2ccc4acd8",
             "ruleId": "debug-left"
           }
         ],
@@ -873,7 +877,7 @@
       },
       "flags": [
         {
-          "id": "7162f90e-abf2-4236-a8c1-d341e543eeca",
+          "id": "11c7bbf2-fac0-4edf-84dc-ade2ccc4acd8",
           "ruleId": "debug-left",
           "severity": "look",
           "file": "src/home/snow.js",
@@ -893,10 +897,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "a225c780-6b30-4b98-9f50-e7fbc02d9a4b"
+      "latestSessionId": "f2557a0e-e093-4c91-8a7e-a6cbd1d907fe"
     },
     {
-      "id": "640f5b4c-8aff-470f-a044-4757bc2b7772",
+      "id": "555e28e0-4dcf-42b2-bec7-5e49a1c3bb6d",
       "title": "Fix the flaky cart test",
       "state": "done",
       "kind": "reviewed",
@@ -913,7 +917,7 @@
               "side": "new",
               "start": 31
             },
-            "flagId": "5512bc8b-15cb-4de2-b49b-30e8c4ae8c03",
+            "flagId": "f452905e-edb0-4138-a61f-d984fe91c2e7",
             "ruleId": "test-skipped"
           },
           {
@@ -926,7 +930,7 @@
               "side": "new",
               "start": 30
             },
-            "flagId": "9d468f74-23e4-4b93-a922-90bfeec95071",
+            "flagId": "154cab36-3030-4bf7-94a7-007f7f500c07",
             "ruleId": "todo-added"
           }
         ],
@@ -972,7 +976,7 @@
       },
       "flags": [
         {
-          "id": "5512bc8b-15cb-4de2-b49b-30e8c4ae8c03",
+          "id": "f452905e-edb0-4138-a61f-d984fe91c2e7",
           "ruleId": "test-skipped",
           "severity": "look",
           "file": "tests/cart.test.js",
@@ -986,7 +990,7 @@
           "cleared": false
         },
         {
-          "id": "9d468f74-23e4-4b93-a922-90bfeec95071",
+          "id": "154cab36-3030-4bf7-94a7-007f7f500c07",
           "ruleId": "todo-added",
           "severity": "look",
           "file": "tests/cart.test.js",
@@ -1006,10 +1010,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "917fb322-6fa7-46c7-b60d-c6faea84caed"
+      "latestSessionId": "3e52f05c-03b2-4c46-b5c0-aee4a310a7cb"
     },
     {
-      "id": "8b608f19-4c5a-40da-af55-3ba07030037b",
+      "id": "07ba4420-43fa-4d86-b45e-c650626ec0b2",
       "title": "Fix a typo on the FAQ page",
       "state": "done",
       "kind": "reviewed",
@@ -1063,10 +1067,10 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "38e638ef-128f-4518-98d4-96bc6cd77a13"
+      "latestSessionId": "9f80f38c-cdcc-4053-8018-af1032349d6d"
     },
     {
-      "id": "6add4ed2-a6e4-41f3-bda8-80edef531c6e",
+      "id": "c8faf8df-97d3-4e40-a781-46fa6c9f4227",
       "title": "Update the holiday banner's copy",
       "state": "done",
       "kind": "reviewed",
@@ -1120,7 +1124,7 @@
       "fullyRead": true,
       "noChanges": false,
       "sendBacks": 0,
-      "latestSessionId": "0ae9ff3e-3a57-4ef9-bb58-411c72d876a9"
+      "latestSessionId": "ececf6be-b9d0-49a7-bee9-ef6413caab81"
     }
   ]
 }

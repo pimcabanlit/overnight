@@ -133,7 +133,9 @@ test("a spent budget shows on the panel as a call that was not made, and in the 
   const panel = (await runSent(db, "live", run!.id))!;
   assert.ok(panel.calls.length > 0);
   for (const c of panel.calls) assert.deepEqual([c.outcome, c.sent.refused, c.sent.user, c.inputTokens], ["refused_budget", true, undefined, null]);
-  assert.match((run!.reviewStamp as ReviewStamp).notChecked.join(" "), /not audited yet/);
+  const stamp = run!.reviewStamp as ReviewStamp;
+  assert.equal(stamp.aiStopped, "budget");
+  assert.match(stamp.notChecked.join(" "), /not audited, because today's AI budget is spent/);
 });
 
 test("the route: one workspace at a time, IDs checked, the demo cached on the CDN, the morning without the text", async () => {

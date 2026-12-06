@@ -68,6 +68,9 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
                     ? <>Writer <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.models.writer.join(", ")}</Box> and auditor <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.models.auditor.join(", ")}</Box>, two providers, through AI Gateway.</>
                     : "No summary or audit made yet."}
                 </Typography>
+                {aiStoppedLines(m.aiStopped).map((line) => (
+                  <Typography variant="body2" key={line} role="status" sx={{ color: tokens.ink, fontWeight: 600 }}>{line}</Typography>
+                ))}
                 <Typography variant="body2">
                   <Link component={RouterLink} to={`/sent?workspace=${workspace}`}>What we sent, and what it cost</Link>
                 </Typography>
@@ -146,6 +149,16 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
 }
 
 /** What a site's team rules file gave, in words (data-dictionary.md, Team rules). Never from a run's diff. */
+/** What the morning says when the AI was stopped: the budget spent, or the gateway off (Phase 5, task 3). */
+function aiStoppedLines(a: MorningBody["aiStopped"] | undefined): string[] {
+  if (!a) return [];
+  const runs = (n: number) => `${n} ${n === 1 ? "run" : "runs"}`;
+  const lines: string[] = [];
+  if (a.budget) lines.push(`Today's AI budget is spent: ${runs(a.budget)} not explained or audited yet. Rules still flagged them; the next collection tries again.`);
+  if (a.off) lines.push(`The AI Gateway is off here: ${runs(a.off)} flagged by rules only.`);
+  return lines;
+}
+
 function teamRulesLine(r: MorningBody["siteRules"][number]): string {
   const read = r.readAt ? `, read from production ${when(r.readAt)}` : "";
   const counts = `${r.sensitivePaths} sensitive ${r.sensitivePaths === 1 ? "path" : "paths"}, ${r.excludedPaths} excluded, ${r.notes} ${r.notes === 1 ? "note" : "notes"}`;

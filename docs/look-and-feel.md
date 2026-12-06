@@ -161,7 +161,10 @@ workspace" with "Signed in as reviewer" when Pim is). The current page's nav ite
   still working: a muted card "Still working, picked up next morning"); failed or cancelled runs (a card
   with the run's state and no tier); collection failed (a banner with the reason, for example "the token
   has expired", above the last good morning); explained tomorrow (the day's AI budget spent: the card has
-  its flags and tier, and "Summary and audit tomorrow" in place of the audit line); all cleared (the
+  its flags and tier, and "Summary and audit tomorrow" in place of the audit line, and the coverage box says
+  in ink, semibold, "Today's AI budget is spent: N runs not explained or audited yet. Rules still flagged them;
+  the next collection tries again."; on the run, the story says why it isn't audited, the budget or the gateway
+  being off, and a note drafted from the rules says the same); all cleared (the
   ground at `--dawn`, the bar full, and "All 10 cleared. Have a good day.").
 
 ### A run (`/demo/runs/:id`)

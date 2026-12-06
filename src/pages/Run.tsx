@@ -133,7 +133,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
               <Box component="section" aria-labelledby="story" sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 <Typography id="story" component="h2" sx={h2}>The agent's story, checked line by line</Typography>
                 {card.audit.status === "unavailable" && <Typography sx={{ color: tokens["look-text"] }}>Audit unavailable: the second model's answer didn't check out, so this run is look closely.</Typography>}
-                {card.audit.status === "none" && !card.noChanges && <Typography variant="body2">Not audited yet: today's AI budget, or the gateway is off. The sentences below aren't checked.</Typography>}
+                {card.audit.status === "none" && !card.noChanges && <Typography variant="body2">{notAuditedLine(run.stamp?.aiStopped)}</Typography>}
                 {card.claim.length === 0 ? (
                   <Typography variant="body2">The agent left no summary of its own.</Typography>
                 ) : (
@@ -238,3 +238,10 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
 }
 
 
+
+/** Why the claim isn't checked yet, as the run's stamp says (Phase 5, task 3). */
+function notAuditedLine(why: "budget" | "off" | null | undefined): string {
+  if (why === "budget") return "Not audited yet: today's AI budget is spent, so no model was asked. The next collection tries again; the sentences below aren't checked.";
+  if (why === "off") return "Not audited: the AI Gateway is off here. The sentences below aren't checked.";
+  return "Not audited yet: the call didn't go through. The next collection tries again; the sentences below aren't checked.";
+}

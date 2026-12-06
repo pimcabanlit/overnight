@@ -28,9 +28,29 @@ const trendsDemo = await fixture("trends-demo.json");
 const trendsMine = await fixture("trends-mine.json");
 const runDemo = Object.fromEntries((await Promise.all(["run-demo-1.json", "run-demo-9.json"].map(fixture))).map((r) => [r.card.id, r]));
 const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-12-11", state: "failed", errorCode: "token_expired", message: "Overnight can't read the runs: the token has expired.", finishedAt: "2026-12-11T00:01:00.000Z", runsSeen: 0 }, lastGoodAt: null, sites: 1, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
+// Today's AI budget spent (Phase 5, task 3), served to a request that carries `overnight_mock=budget`: the
+// same runs with no summary, no audit and the stamp's reason, and notes drafted from the rules.
+const budgetRun = (r) => {
+  const card = { ...r.card, claim: r.card.claim.map((c) => ({ ...c, verdict: null, lines: [] })), audit: { status: "none", mismatch: null, needsPerson: null }, summary: null, reasons: r.card.reasons && { ...r.card.reasons, reasons: r.card.reasons.reasons.filter((x) => x.kind === "flag"), raisedByAudit: null } };
+  return { ...r, card, stamp: r.stamp && { ...r.stamp, writer: null, auditor: null, summary: null, audit: null, credits: 0, aiStopped: "budget", notChecked: [...r.stamp.notChecked, "The claim: not audited, because today's AI budget is spent. The next collection tries again."] } };
+};
+// A run nobody audited is never skim (tiers.mts), so the skim runs are one look here.
+const budgetCards = morningDemo.runs.map((c) => ({ ...budgetRun({ card: c, stamp: null }).card, ...(c.tier === "skim" ? { tier: "one_look" } : {}) }));
+const budgetMorning = { ...morningDemo, models: { writer: [], auditor: [] }, aiStopped: { budget: morningDemo.total, off: 0 }, counts: { ...morningDemo.counts, skim: 0, one_look: morningDemo.counts.one_look + morningDemo.counts.skim }, runs: budgetCards };
 async function api(url, res, req) {
   const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   const workspace = url.searchParams.get("workspace") ?? "demo";
+  if (/overnight_mock=budget/.test(req.headers.cookie ?? "")) {
+    const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
+    if (url.pathname === "/api/morning" && workspace === "demo") return json(200, budgetMorning);
+    if (r && workspace === "demo" && runDemo[r[1]]) return json(200, budgetRun(runDemo[r[1]]));
+    if (url.pathname === "/api/ai/note" && req.method === "POST") {
+      let text = "";
+      for await (const chunk of req) text += chunk;
+      const run = runDemo[JSON.parse(text).runId];
+      return json(200, { note: { text: "Before this change can be approved, please fix the following.\n\n1. Put back the deleted test.", source: "rules", why: "budget", flagIds: run.card.flags.map((f) => f.id), classes: run.card.flags.map((f) => ({ ruleId: f.ruleId, refs: [f.lines] })), round: 1, teamNotes: [] } });
+    }
+  }
   // A visitor's own rows: none yet in the demo; read-only in the live workspace (not signed in). Actions are echoed back.
   if (url.pathname === "/api/mine/trends") return json(200, workspace === "demo" && /overnight_visitor=/.test(req.headers.cookie ?? "") ? trendsMine : { trends: null });
   if (url.pathname === "/api/trends") return json(200, workspace === "live" ? { ...trendsDemo, workspace: "live", actor: "reviewer", morningsAvailable: 0, mornings: [], totals: { runsReviewed: 0, sendBacks: 0, convergedFirstRound: 0, flagsAnswered: 0, auditCatches: 0 }, paths: [], rules: [], agents: [], attention: { ...trendsDemo.attention, skimCleared: 0, minutes: 0 } } : trendsDemo);
@@ -155,7 +175,13 @@ for (const width of [375, 1280]) {
     if (!(await page.getByText(/The team's notes ride along at the end: 1 from the site's rules file on production/).isVisible())) problems.push(`send-back at ${width}: no line on the team's notes`);
     await page.getByLabel("Save a reason for next time (optional)").fill("Keep the session timeout at 30 minutes.");
     if (!(await page.getByText(/In the demo this plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
-    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-note-${width}.png`), fullPage: true });
+    if (shotsAt && reducedMotion === "no-preference") {
+      // A full-page shot taken with the reason field focused left Chromium scrolling back to that field
+      // on the next press, between the button's press and its release, so the click never landed. Leave
+      // the field first (the shot is the same), then press.
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.screenshot({ path: join(shotsAt, `send-back-note-${width}.png`), fullPage: true });
+    }
     const sendButton = page.getByRole("button", { name: /^Send back to / });
     await sendButton.scrollIntoViewIfNeeded();
     const [actSent] = await Promise.all([page.waitForRequest((r) => r.url().endsWith("/api/act"), { timeout: 8000 }).catch(() => null), sendButton.click()]);
@@ -190,6 +216,18 @@ for (const width of [375, 1280]) {
     if (!(await page.getByText(/your own answers and decisions, nobody else's/).isVisible())) problems.push(`trends at ${width}: it doesn't say whose rows it counts`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `trends-mine-${width}.png`), fullPage: true });
     await page.context().clearCookies();
+    // Done when (Phase 5, task 3): today's AI budget spent, said on the morning, the run and the note.
+    current = "budget";
+    await page.context().addCookies([{ name: "overnight_mock", value: "budget", url: base + "/api" }]);
+    await page.goto(base + "/demo", { waitUntil: "networkidle" });
+    if (!(await page.getByText(/^Today's AI budget is spent: \d+ runs not explained or audited yet\./).isVisible())) problems.push(`budget at ${width}: the morning doesn't say the budget is spent`);
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `budget-morning-${width}.png`), fullPage: true });
+    await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
+    if (!(await page.getByText(/^Not audited yet: today's AI budget is spent, so no model was asked\./).isVisible())) problems.push(`budget at ${width}: the run doesn't say why it isn't audited`);
+    await page.getByRole("button", { name: "Send back with a note" }).click();
+    await page.getByText(/^Drafted from the rules: today's AI budget is spent, so no model was asked\. Yours to edit\./).waitFor({ timeout: 5000 }).catch(() => problems.push(`budget at ${width}: the note doesn't say why it came from the rules`));
+    if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `budget-run-${width}.png`), fullPage: true });
+    await page.context().clearCookies();
     await page.goto(base + "/demo", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "How it works" }).click();
     await page.getByRole("dialog").waitFor();
@@ -203,4 +241,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
