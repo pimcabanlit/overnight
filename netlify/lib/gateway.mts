@@ -65,7 +65,7 @@ type Env = { get(name: string): string | undefined };
  * GATEWAY_CREDITS_PER_DAY is a positive number and OVERNIGHT_MODELS is valid. A bad setting is logged by
  * its code, never its value.
  */
-export function gatewayFromEnv(env: Env, db: Db, clients: ProviderClients = createProviderClients()): Gateway | null {
+export function gatewayFromEnv(env: Env, db: Db, clients: ProviderClients = createProviderClients(), opts: { timeoutMs?: number } = {}): Gateway | null {
   const cap = Number(env.get("GATEWAY_CREDITS_PER_DAY") ?? "");
   if (!Number.isFinite(cap) || cap <= 0) return null;
   let models: Models;
@@ -75,7 +75,7 @@ export function gatewayFromEnv(env: Env, db: Db, clients: ProviderClients = crea
     console.error(`gateway off: ${error instanceof ModelsError ? error.code : "models"}`);
     return null;
   }
-  return createGateway({ db, models, creditsPerDay: cap, clients });
+  return createGateway({ db, models, creditsPerDay: cap, clients, timeoutMs: opts.timeoutMs });
 }
 
 export function createGateway(deps: GatewayDeps): Gateway {

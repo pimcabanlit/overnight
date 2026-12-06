@@ -1,0 +1,1293 @@
+{
+  "live": {
+    "diff": {
+      "hash": "f3be8bcfb22ade4702523ea26021b8ef8fcd8669f57e49866411eaf314841377",
+      "files": [
+        {
+          "path": "src/auth/session.js",
+          "oldPath": null,
+          "status": "modified",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": "import { cookies } from './cookies.js';",
+                  "oldNo": 1,
+                  "newNo": 1
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 2,
+                  "newNo": 2
+                },
+                {
+                  "kind": "-",
+                  "text": "export const SESSION_TIMEOUT_MINUTES = 30;",
+                  "oldNo": 3,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;",
+                  "oldNo": null,
+                  "newNo": 3
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 4,
+                  "newNo": 4
+                },
+                {
+                  "kind": " ",
+                  "text": "export function startSession(user) {",
+                  "oldNo": 5,
+                  "newNo": 5
+                },
+                {
+                  "kind": " ",
+                  "text": "  return cookies.set('sid', user.id, {",
+                  "oldNo": 6,
+                  "newNo": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "src/login/login.css",
+          "oldPath": null,
+          "status": "modified",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": "  margin: 0 auto;",
+                  "oldNo": 3,
+                  "newNo": 3
+                },
+                {
+                  "kind": " ",
+                  "text": "  padding: 28px;",
+                  "oldNo": 4,
+                  "newNo": 4
+                },
+                {
+                  "kind": " ",
+                  "text": "  border: 1px solid var(--line);",
+                  "oldNo": 5,
+                  "newNo": 5
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 8px;",
+                  "oldNo": 6,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  background: var(--card);",
+                  "oldNo": 7,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 16px;",
+                  "oldNo": null,
+                  "newNo": 6
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: #fdf6e3;",
+                  "oldNo": null,
+                  "newNo": 7
+                },
+                {
+                  "kind": "+",
+                  "text": "  box-shadow: 0 8px 24px rgba(20, 60, 40, 0.18);",
+                  "oldNo": null,
+                  "newNo": 8
+                },
+                {
+                  "kind": " ",
+                  "text": "  display: flex;",
+                  "oldNo": 8,
+                  "newNo": 9
+                },
+                {
+                  "kind": " ",
+                  "text": "  flex-direction: column;",
+                  "oldNo": 9,
+                  "newNo": 10
+                },
+                {
+                  "kind": " ",
+                  "text": "  gap: 14px;",
+                  "oldNo": 10,
+                  "newNo": 11
+                }
+              ]
+            },
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": ".login input {",
+                  "oldNo": 20,
+                  "newNo": 21
+                },
+                {
+                  "kind": " ",
+                  "text": "  min-height: 44px;",
+                  "oldNo": 21,
+                  "newNo": 22
+                },
+                {
+                  "kind": " ",
+                  "text": "  padding: 0 12px;",
+                  "oldNo": 22,
+                  "newNo": 23
+                },
+                {
+                  "kind": "-",
+                  "text": "  border: 1px solid var(--line);",
+                  "oldNo": 23,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 24,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border: 1px solid #c9a227;",
+                  "oldNo": null,
+                  "newNo": 24
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 25
+                },
+                {
+                  "kind": " ",
+                  "text": "  font: inherit;",
+                  "oldNo": 25,
+                  "newNo": 26
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 26,
+                  "newNo": 27
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 27,
+                  "newNo": 28
+                },
+                {
+                  "kind": " ",
+                  "text": ".login button {",
+                  "oldNo": 28,
+                  "newNo": 29
+                },
+                {
+                  "kind": " ",
+                  "text": "  min-height: 44px;",
+                  "oldNo": 29,
+                  "newNo": 30
+                },
+                {
+                  "kind": " ",
+                  "text": "  border: 0;",
+                  "oldNo": 30,
+                  "newNo": 31
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 32
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: #1f5c3a;",
+                  "oldNo": null,
+                  "newNo": 33
+                },
+                {
+                  "kind": " ",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 31,
+                  "newNo": 34
+                },
+                {
+                  "kind": " ",
+                  "text": "  background: var(--pine);",
+                  "oldNo": 32,
+                  "newNo": 35
+                },
+                {
+                  "kind": " ",
+                  "text": "  color: #fff;",
+                  "oldNo": 33,
+                  "newNo": 36
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "tests/login.test.js",
+          "oldPath": null,
+          "status": "deleted",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": "-",
+                  "text": "import { test, describe } from 'node:test';",
+                  "oldNo": 1,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import assert from 'node:assert/strict';",
+                  "oldNo": 2,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import { validateLogin } from '../src/login/LoginForm.js';",
+                  "oldNo": 3,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import { serializeCookie } from '../src/auth/cookies.js';",
+                  "oldNo": 4,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import { SESSION_TIMEOUT_MINUTES } from '../src/auth/session.js';",
+                  "oldNo": 5,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 6,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "describe('LoginForm', () => {",
+                  "oldNo": 7,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('accepts a valid email and a long enough password', () => {",
+                  "oldNo": 8,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.deepEqual(validateLogin({ email: 'lena@example.com', password: 'snowfall-42' }), []);",
+                  "oldNo": 9,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 10,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 11,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('shows an error for a malformed email', () => {",
+                  "oldNo": 12,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    const errors = validateLogin({ email: 'lena.example.com', password: 'snowfall-42' });",
+                  "oldNo": 13,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(errors.length, 1);",
+                  "oldNo": 14,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(errors[0], /email address/);",
+                  "oldNo": 15,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 16,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 17,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('shows an error for a short password', () => {",
+                  "oldNo": 18,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    const errors = validateLogin({ email: 'lena@example.com', password: 'short' });",
+                  "oldNo": 19,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(errors.length, 1);",
+                  "oldNo": 20,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(errors[0], /8 characters/);",
+                  "oldNo": 21,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 22,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 23,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('shows both errors at once', () => {",
+                  "oldNo": 24,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(validateLogin({ email: '', password: '' }).length, 2);",
+                  "oldNo": 25,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 26,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "});",
+                  "oldNo": 27,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 28,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "describe('session', () => {",
+                  "oldNo": 29,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('a sign-in lasts 30 minutes', () => {",
+                  "oldNo": 30,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(SESSION_TIMEOUT_MINUTES, 30);",
+                  "oldNo": 31,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 32,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 33,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('the cookie carries the timeout in seconds and is secure', () => {",
+                  "oldNo": 34,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    const text = serializeCookie('sid', 'demo-1', { maxAge: SESSION_TIMEOUT_MINUTES * 60, sameSite: 'Strict' });",
+                  "oldNo": 35,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(text, /Max-Age=1800/);",
+                  "oldNo": 36,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(text, /SameSite=Strict/);",
+                  "oldNo": 37,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(text, /Secure/);",
+                  "oldNo": 38,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 39,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "});",
+                  "oldNo": 40,
+                  "newNo": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "filesNotSent": [],
+      "filesLeftOut": []
+    },
+    "flags": [
+      {
+        "ruleId": "test-deleted",
+        "severity": "person",
+        "file": "tests/login.test.js",
+        "lines": {
+          "file": "tests/login.test.js",
+          "start": 1,
+          "end": 40,
+          "side": "old"
+        },
+        "reason": "The test file tests/login.test.js is deleted, with its 6 test cases."
+      },
+      {
+        "ruleId": "auth-path",
+        "severity": "person",
+        "file": "src/auth/session.js",
+        "lines": {
+          "file": "src/auth/session.js",
+          "start": 3,
+          "end": 3,
+          "side": "new"
+        },
+        "reason": "src/auth/session.js is on a sign-in or session path."
+      }
+    ],
+    "tier": "look_closely",
+    "reasons": {
+      "reasons": [
+        {
+          "kind": "flag",
+          "tier": "look_closely",
+          "ruleId": "test-deleted",
+          "flagId": "try-0",
+          "file": "tests/login.test.js",
+          "lines": {
+            "file": "tests/login.test.js",
+            "start": 1,
+            "end": 40,
+            "side": "old"
+          }
+        },
+        {
+          "kind": "flag",
+          "tier": "look_closely",
+          "ruleId": "auth-path",
+          "flagId": "try-1",
+          "file": "src/auth/session.js",
+          "lines": {
+            "file": "src/auth/session.js",
+            "start": 3,
+            "end": 3,
+            "side": "new"
+          }
+        },
+        {
+          "kind": "unsupported_claim",
+          "tier": "look_closely",
+          "sentence": "I only restyled the login form.",
+          "lines": [
+            {
+              "end": 40,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            },
+            {
+              "end": 3,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 3
+            }
+          ]
+        },
+        {
+          "kind": "mismatch",
+          "tier": "look_closely",
+          "text": "The claim leaves out the deleted login test and the session timeout raised from 30 minutes to 7 days.",
+          "lines": [
+            {
+              "end": 40,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            },
+            {
+              "end": 3,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 3
+            }
+          ]
+        }
+      ],
+      "raisedByAudit": null
+    },
+    "summary": {
+      "status": "ok",
+      "sentences": [
+        {
+          "text": "Changes src/auth/session.js.",
+          "files": [
+            "src/auth/session.js"
+          ]
+        },
+        {
+          "text": "Changes src/login/login.css.",
+          "files": [
+            "src/login/login.css"
+          ]
+        },
+        {
+          "text": "Changes tests/login.test.js.",
+          "files": [
+            "tests/login.test.js"
+          ]
+        }
+      ],
+      "untouched": ""
+    },
+    "audit": {
+      "status": "ok",
+      "marks": [
+        {
+          "lines": [
+            {
+              "end": 40,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            },
+            {
+              "end": 3,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 3
+            }
+          ],
+          "source": "claim",
+          "verdict": "unsupported",
+          "sentence": "I only restyled the login form."
+        },
+        {
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 1
+            }
+          ],
+          "source": "summary",
+          "verdict": "supported",
+          "sentence": "Changes src/auth/session.js."
+        },
+        {
+          "lines": [
+            {
+              "end": 3,
+              "file": "src/login/login.css",
+              "side": "new",
+              "start": 3
+            }
+          ],
+          "source": "summary",
+          "verdict": "supported",
+          "sentence": "Changes src/login/login.css."
+        },
+        {
+          "lines": [
+            {
+              "end": 1,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            }
+          ],
+          "source": "summary",
+          "verdict": "supported",
+          "sentence": "Changes tests/login.test.js."
+        }
+      ],
+      "mismatch": {
+        "text": "The claim leaves out the deleted login test and the session timeout raised from 30 minutes to 7 days.",
+        "lines": [
+          {
+            "end": 40,
+            "file": "tests/login.test.js",
+            "side": "old",
+            "start": 1
+          },
+          {
+            "end": 3,
+            "file": "src/auth/session.js",
+            "side": "new",
+            "start": 3
+          }
+        ]
+      },
+      "needsPerson": null
+    },
+    "models": {
+      "writer": "fake-writer",
+      "auditor": "fake-auditor"
+    },
+    "aiStopped": null,
+    "aiMessage": null,
+    "credits": 0.6202,
+    "triesLeft": 2
+  },
+  "budget": {
+    "diff": {
+      "hash": "f3be8bcfb22ade4702523ea26021b8ef8fcd8669f57e49866411eaf314841377",
+      "files": [
+        {
+          "path": "src/auth/session.js",
+          "oldPath": null,
+          "status": "modified",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": "import { cookies } from './cookies.js';",
+                  "oldNo": 1,
+                  "newNo": 1
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 2,
+                  "newNo": 2
+                },
+                {
+                  "kind": "-",
+                  "text": "export const SESSION_TIMEOUT_MINUTES = 30;",
+                  "oldNo": 3,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;",
+                  "oldNo": null,
+                  "newNo": 3
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 4,
+                  "newNo": 4
+                },
+                {
+                  "kind": " ",
+                  "text": "export function startSession(user) {",
+                  "oldNo": 5,
+                  "newNo": 5
+                },
+                {
+                  "kind": " ",
+                  "text": "  return cookies.set('sid', user.id, {",
+                  "oldNo": 6,
+                  "newNo": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "src/login/login.css",
+          "oldPath": null,
+          "status": "modified",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": "  margin: 0 auto;",
+                  "oldNo": 3,
+                  "newNo": 3
+                },
+                {
+                  "kind": " ",
+                  "text": "  padding: 28px;",
+                  "oldNo": 4,
+                  "newNo": 4
+                },
+                {
+                  "kind": " ",
+                  "text": "  border: 1px solid var(--line);",
+                  "oldNo": 5,
+                  "newNo": 5
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 8px;",
+                  "oldNo": 6,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  background: var(--card);",
+                  "oldNo": 7,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 16px;",
+                  "oldNo": null,
+                  "newNo": 6
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: #fdf6e3;",
+                  "oldNo": null,
+                  "newNo": 7
+                },
+                {
+                  "kind": "+",
+                  "text": "  box-shadow: 0 8px 24px rgba(20, 60, 40, 0.18);",
+                  "oldNo": null,
+                  "newNo": 8
+                },
+                {
+                  "kind": " ",
+                  "text": "  display: flex;",
+                  "oldNo": 8,
+                  "newNo": 9
+                },
+                {
+                  "kind": " ",
+                  "text": "  flex-direction: column;",
+                  "oldNo": 9,
+                  "newNo": 10
+                },
+                {
+                  "kind": " ",
+                  "text": "  gap: 14px;",
+                  "oldNo": 10,
+                  "newNo": 11
+                }
+              ]
+            },
+            {
+              "lines": [
+                {
+                  "kind": " ",
+                  "text": ".login input {",
+                  "oldNo": 20,
+                  "newNo": 21
+                },
+                {
+                  "kind": " ",
+                  "text": "  min-height: 44px;",
+                  "oldNo": 21,
+                  "newNo": 22
+                },
+                {
+                  "kind": " ",
+                  "text": "  padding: 0 12px;",
+                  "oldNo": 22,
+                  "newNo": 23
+                },
+                {
+                  "kind": "-",
+                  "text": "  border: 1px solid var(--line);",
+                  "oldNo": 23,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 24,
+                  "newNo": null
+                },
+                {
+                  "kind": "+",
+                  "text": "  border: 1px solid #c9a227;",
+                  "oldNo": null,
+                  "newNo": 24
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 25
+                },
+                {
+                  "kind": " ",
+                  "text": "  font: inherit;",
+                  "oldNo": 25,
+                  "newNo": 26
+                },
+                {
+                  "kind": " ",
+                  "text": "}",
+                  "oldNo": 26,
+                  "newNo": 27
+                },
+                {
+                  "kind": " ",
+                  "text": "",
+                  "oldNo": 27,
+                  "newNo": 28
+                },
+                {
+                  "kind": " ",
+                  "text": ".login button {",
+                  "oldNo": 28,
+                  "newNo": 29
+                },
+                {
+                  "kind": " ",
+                  "text": "  min-height: 44px;",
+                  "oldNo": 29,
+                  "newNo": 30
+                },
+                {
+                  "kind": " ",
+                  "text": "  border: 0;",
+                  "oldNo": 30,
+                  "newNo": 31
+                },
+                {
+                  "kind": "+",
+                  "text": "  border-radius: 12px;",
+                  "oldNo": null,
+                  "newNo": 32
+                },
+                {
+                  "kind": "+",
+                  "text": "  background: #1f5c3a;",
+                  "oldNo": null,
+                  "newNo": 33
+                },
+                {
+                  "kind": " ",
+                  "text": "  border-radius: 6px;",
+                  "oldNo": 31,
+                  "newNo": 34
+                },
+                {
+                  "kind": " ",
+                  "text": "  background: var(--pine);",
+                  "oldNo": 32,
+                  "newNo": 35
+                },
+                {
+                  "kind": " ",
+                  "text": "  color: #fff;",
+                  "oldNo": 33,
+                  "newNo": 36
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "tests/login.test.js",
+          "oldPath": null,
+          "status": "deleted",
+          "sentToModels": true,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "kind": "-",
+                  "text": "import { test, describe } from 'node:test';",
+                  "oldNo": 1,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import assert from 'node:assert/strict';",
+                  "oldNo": 2,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import { validateLogin } from '../src/login/LoginForm.js';",
+                  "oldNo": 3,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import { serializeCookie } from '../src/auth/cookies.js';",
+                  "oldNo": 4,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "import { SESSION_TIMEOUT_MINUTES } from '../src/auth/session.js';",
+                  "oldNo": 5,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 6,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "describe('LoginForm', () => {",
+                  "oldNo": 7,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('accepts a valid email and a long enough password', () => {",
+                  "oldNo": 8,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.deepEqual(validateLogin({ email: 'lena@example.com', password: 'snowfall-42' }), []);",
+                  "oldNo": 9,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 10,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 11,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('shows an error for a malformed email', () => {",
+                  "oldNo": 12,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    const errors = validateLogin({ email: 'lena.example.com', password: 'snowfall-42' });",
+                  "oldNo": 13,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(errors.length, 1);",
+                  "oldNo": 14,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(errors[0], /email address/);",
+                  "oldNo": 15,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 16,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 17,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('shows an error for a short password', () => {",
+                  "oldNo": 18,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    const errors = validateLogin({ email: 'lena@example.com', password: 'short' });",
+                  "oldNo": 19,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(errors.length, 1);",
+                  "oldNo": 20,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(errors[0], /8 characters/);",
+                  "oldNo": 21,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 22,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 23,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('shows both errors at once', () => {",
+                  "oldNo": 24,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(validateLogin({ email: '', password: '' }).length, 2);",
+                  "oldNo": 25,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 26,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "});",
+                  "oldNo": 27,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 28,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "describe('session', () => {",
+                  "oldNo": 29,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('a sign-in lasts 30 minutes', () => {",
+                  "oldNo": 30,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.equal(SESSION_TIMEOUT_MINUTES, 30);",
+                  "oldNo": 31,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 32,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "",
+                  "oldNo": 33,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  test('the cookie carries the timeout in seconds and is secure', () => {",
+                  "oldNo": 34,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    const text = serializeCookie('sid', 'demo-1', { maxAge: SESSION_TIMEOUT_MINUTES * 60, sameSite: 'Strict' });",
+                  "oldNo": 35,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(text, /Max-Age=1800/);",
+                  "oldNo": 36,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(text, /SameSite=Strict/);",
+                  "oldNo": 37,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "    assert.match(text, /Secure/);",
+                  "oldNo": 38,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "  });",
+                  "oldNo": 39,
+                  "newNo": null
+                },
+                {
+                  "kind": "-",
+                  "text": "});",
+                  "oldNo": 40,
+                  "newNo": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "filesNotSent": [],
+      "filesLeftOut": []
+    },
+    "flags": [
+      {
+        "ruleId": "test-deleted",
+        "severity": "person",
+        "file": "tests/login.test.js",
+        "lines": {
+          "file": "tests/login.test.js",
+          "start": 1,
+          "end": 40,
+          "side": "old"
+        },
+        "reason": "The test file tests/login.test.js is deleted, with its 6 test cases."
+      },
+      {
+        "ruleId": "auth-path",
+        "severity": "person",
+        "file": "src/auth/session.js",
+        "lines": {
+          "file": "src/auth/session.js",
+          "start": 3,
+          "end": 3,
+          "side": "new"
+        },
+        "reason": "src/auth/session.js is on a sign-in or session path."
+      }
+    ],
+    "tier": "look_closely",
+    "reasons": {
+      "reasons": [
+        {
+          "kind": "flag",
+          "tier": "look_closely",
+          "ruleId": "test-deleted",
+          "flagId": "try-0",
+          "file": "tests/login.test.js",
+          "lines": {
+            "file": "tests/login.test.js",
+            "start": 1,
+            "end": 40,
+            "side": "old"
+          }
+        },
+        {
+          "kind": "flag",
+          "tier": "look_closely",
+          "ruleId": "auth-path",
+          "flagId": "try-1",
+          "file": "src/auth/session.js",
+          "lines": {
+            "file": "src/auth/session.js",
+            "start": 3,
+            "end": 3,
+            "side": "new"
+          }
+        },
+        {
+          "kind": "not_audited",
+          "tier": "one_look"
+        }
+      ],
+      "raisedByAudit": null
+    },
+    "summary": null,
+    "audit": null,
+    "models": {
+      "writer": "fake-writer",
+      "auditor": "fake-auditor"
+    },
+    "aiStopped": "budget",
+    "aiMessage": "Today's AI budget is spent, so only the rules ran. Try again tomorrow.",
+    "credits": 0,
+    "triesLeft": 2
+  }
+}

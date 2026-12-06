@@ -44,7 +44,12 @@ gained `aiStopped` (why the review asked no model); the caps and the cost guard 
 and the cost guard, below). **v1.5 (Dec 6), Phase 6, task 1:** migration `20261206022718_eval_scores` adds the
 `eval_scores` table (the self-check's scores); `gateway_calls.purpose` `selfcheck` has no run; the settings gained
 `SELFCHECK_ON` and `SELFCHECK_CREDITS_MAX`; the seed runs' asks and claims live in `test/fixtures/seed-runs.json`, and
-this page's seed table is read by the self-check's eval set too.
+this page's seed table is read by the self-check's eval set too. **v1.6 (Dec 6), Phase 6, task 2:** no migration;
+"Try your own diff" records its calls as `gateway_calls.purpose` `try` (demo, no run) and counts tries in
+`usage_counters` (`try:visitor:<id>`, `try:all`); the settings gained `CAP_TRIES_PER_VISITOR_PER_DAY` and
+`CAP_TRIES_PER_DAY`; the limits gained `TRY_DIFF_MAX_BYTES`, `TRY_FILES_MAX`, `TRY_TASK_MAX_CHARS`,
+`TRY_CLAIM_MAX_CHARS` and `TRY_MODEL_TIMEOUT_MS`; the validation rules gained a pasted diff; a try's rows in `summaries`
+and `audits` have `diff_hash` `try:<sha256 of the diff's hash and the task>`, so they never mix with a run's.
 
 ## Conventions
 
@@ -233,7 +238,7 @@ summary (the summary unavailable or not yet made).
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | `uuid` | |
-| `workspace_id`, `run_id` | | `run_id` null for a call not about one run (a self-check call is in `demo`, with no run) |
+| `workspace_id`, `run_id` | | `run_id` null for a call not about one run (a self-check or "try your own diff" call is in `demo`, with no run) |
 | `purpose` | `text` | `summary`, `audit`, `note`, `selfcheck`, `try` |
 | `provider`, `model`, `prompt_version` | `text` | |
 | `sent` | `jsonb` | Exactly what was sent: `{ promptVersion, user, diffHash, filesSent, filesLeftOut, filesNotSent }`. `user` is the data message exactly as the model received it (the quoted, redacted, capped data blocks); the system message is the prompt's, named by `promptVersion`. `filesNotSent` (excluded paths and lock files) are recorded here and never sent, not even by name. A call refused by the budget is `{ promptVersion, refused: true }` |
@@ -301,7 +306,7 @@ notes on the site, after the rules file's notes; a demo visitor's are theirs alo
 
 | Table | Columns | Notes |
 | --- | --- | --- |
-| `usage_counters` | `key` `text`, `day` `date`, `count` `integer`; primary key (`key`, `day`) | Keys: `note:<visitorId>`, `sendback:live`, `login:fail`. Increased with `insert … on conflict … do update … where count < cap returning count`, so two requests can't both pass |
+| `usage_counters` | `key` `text`, `day` `date`, `count` `integer`; primary key (`key`, `day`) | Keys: `note:<visitorId>`, `sendback:live`, `login:fail`, `try:visitor:<visitorId>`, `try:all`. Increased with `insert … on conflict … do update … where count < cap returning count`, so two requests can't both pass |
 | `budget_days` | `day` `date` primary key, `credits` `numeric` | Added to in the same transaction as each `gateway_calls` row |
 | `reviewer_sessions` | `token_hash` `text` primary key, `created_at`, `expires_at` | 12 hours |
 
@@ -359,6 +364,8 @@ never put in `netlify.toml`, the repo or a `VITE_` variable. A change takes effe
 | `CAP_SENDBACKS_PER_DAY` | No | `2` | Real send-backs a day, across the live workspace |
 | `CAP_NOTES_PER_VISITOR_PER_DAY` | No | `5` | Drafted notes per visitor a day; cache hits don't count |
 | `SELFCHECK_ON` | No | `false` | The daily self-check (Phase 6, task 1): scores the current models and prompts when they changed |
+| `CAP_TRIES_PER_VISITOR_PER_DAY` | No | `3` | "Try your own diff" reviews with AI per visitor a day; every try counts, a cache hit too |
+| `CAP_TRIES_PER_DAY` | No | `50` | The same across the whole site, so many visitors can't use up the day's budget on tries |
 | `SELFCHECK_CREDITS_MAX` | No | `5` | The most one self-check spends: it starts no further run once its calls pass this; `0` stops it. The daily budget still applies |
 
 Never set: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or their `*_BASE_URL` (each turns the
@@ -393,6 +400,10 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `TREND_PATHS_MAX` | 8 | Folders listed in "paths that keep getting flagged" (`netlify/lib/trends.mts`) |
 | `MINUTES_PER_SKIM_RUN` | 5 | What clearing one skim run is taken to save (a full read of its diff): an assumption, and the trends page says so |
 | `NOISE_MIN_ANSWERS` | 2 | A rule is "likely noise" once it has this many answers and more than half are `wrong` or `doesnt_matter` |
+| `TRY_DIFF_MAX_BYTES` | 16 KB | A pasted diff; a bigger one is refused (`413 diff_too_large`), never cut |
+| `TRY_FILES_MAX` | 20 | Files in a pasted diff (`413 too_many_files`) |
+| `TRY_TASK_MAX_CHARS`, `TRY_CLAIM_MAX_CHARS` | 500, 1,000 | The task and the agent's claim pasted with it |
+| `TRY_MODEL_TIMEOUT_MS` | 13,000 | Each of a try's two calls, so the writer and the auditor together finish inside the `ai` function's 60 seconds |
 | `NOTE_MAX_OUTPUT_TOKENS` | 1,500 | A drafted note's answer, thinking included; the budget reserves this much before the call |
 | `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
 | `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
@@ -416,8 +427,9 @@ runs only), so these are the only guard.
 | Gateway off (no budget or no valid `OVERNIGHT_MODELS`) | `gatewayFromEnv` returns null | Nothing is called; rules still flag every run; the stamp, the morning and the note say the AI Gateway is off |
 | Drafted notes, `CAP_NOTES_PER_VISITOR_PER_DAY` | `usage_counters` `note:<kind>:<id>`; a cache hit doesn't count | The note is drafted from the rules: "Drafted from the rules: today's AI drafts for you are used. Try again tomorrow, or edit this one." |
 | Real send-backs, `SENDBACKS_ON` and `CAP_SENDBACKS_PER_DAY` | Live only; `usage_counters` `sendback:live`, claimed before the API call and given back on a refusal | `409`: "Real send-backs are off in this workspace, so nothing was sent." `429`: "Today's send-backs are used up. Nothing was sent; try again tomorrow." |
+| "Try your own diff", `CAP_TRIES_PER_VISITOR_PER_DAY` and `CAP_TRIES_PER_DAY` | `usage_counters` `try:visitor:<id>`, then `try:all`, claimed before any call; every try counts, a cache hit too | Only the rules run, at no cost, and the page says why: "You've used today's tries with AI, so only the rules ran. Try again tomorrow." or "Today's tries with AI are used up across the site, so only the rules ran. Try again tomorrow." Past the budget: "Today's AI budget is spent, so only the rules ran. Try again tomorrow." |
 | Rounds, `SENDBACKS_PER_RUN_MAX` | Per run, both workspaces, on the note route and the act route | `409`: "Three rounds: step back and rethink the approach." |
-| Rate limits | `rateLimit` in `netlify/functions/ai.mts` and `act.mts`, the two functions a visitor can make spend (Personal allows two code-based rules) | Netlify answers `429` before the function runs; the page says "Too many actions in a minute. Wait a moment and try again." |
+| Rate limits | `rateLimit` in `netlify/functions/ai.mts` (the note and "try your own diff", one function with two paths) and `act.mts`, the two functions a visitor can make spend (Personal allows two code-based rules) | Netlify answers `429` before the function runs; the page says "Too many actions in a minute. Wait a moment and try again." |
 | The self-check, `SELFCHECK_ON` and `SELFCHECK_CREDITS_MAX` | A scheduled function behind the internal key; once per combination of models, prompts, rules and eval set; the summary and audit caches | Off by default; a combination already scored sends nothing; past its cap the score is stored as incomplete ("Incomplete: some runs weren't audited") and finished from the cache next time |
 | Demo pages from the CDN | `/api/morning`, `/api/runs/:id`, `/api/runs/:id/sent`, `/api/sent` and `/api/trends` with `workspace=demo`: `netlify-cdn-cache-control: public, durable, s-maxage=3600`, tag `demo` | A judge's repeat visit doesn't wake the function or the database; personal routes (`/api/mine`, the note, the act route) are `private, no-store` |
 
@@ -504,6 +516,7 @@ writes nothing.
 | A note to send back | A string, 1 to `NOTE_MAX_CHARS`, after control characters (line breaks kept) are removed and it is trimmed (`400 bad_note`) |
 | `saveNote` | Optional with a send-back: a string of 1 to `SAVED_NOTE_MAX_CHARS` after control characters are removed and spaces collapsed (`400 bad_saved_note`); saved only when the send-back is played or started |
 | A send-back | Then, in order: the run is `done` and reviewed (`409 not_done`), fewer than `SENDBACKS_PER_RUN_MAX` rounds (`409 rounds_used`), a flag left to send (`409 nothing_to_send`); in the demo a recording left to play (`409 no_recording`); in `live`, `SENDBACKS_ON` (`409 sendbacks_off`), today's cap (`429 daily_cap`, `usage_counters` key `sendback:live`), then the API's own refusals with their codes (`busy` and `no_follow_up` `409`, `slots_full`, `credits` and `rate_limited` `429`) |
+| A pasted diff (`POST /api/ai/try`) | JSON (`415 bad_content_type`), a body of at most 40 KB (`413 too_large`); `diff` a non-empty string (`400 no_diff`) of at most `TRY_DIFF_MAX_BYTES` (`413 diff_too_large`) that parses as a unified diff with at least one hunk, deletion, rename or binary file (`400 not_a_diff`) and changes at most `TRY_FILES_MAX` files (`413 too_many_files`); `task` and `claim` optional strings of at most `TRY_TASK_MAX_CHARS` and `TRY_CLAIM_MAX_CHARS` (`400 bad_task`, `bad_claim`). A refused diff sets no cookie and counts no try |
 | A drafted note | `CAP_NOTES_PER_VISITOR_PER_DAY` per person (`usage_counters` key `note:<kind>:<id>`), counted only for a call the cache didn't answer |
 | An action in `live` | A valid `overnight_reviewer` session; otherwise `401` |
 | `Content-Type` | `application/json`, body at most 8 KB |

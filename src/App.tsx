@@ -7,6 +7,7 @@ import { Run } from "./pages/Run.tsx";
 import { Trends } from "./pages/Trends.tsx";
 import { Sent } from "./pages/Sent.tsx";
 import { SelfCheck } from "./pages/SelfCheck.tsx";
+import { Try } from "./pages/Try.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
 
 // The paths of docs/architecture.md, Pages and their paths.
@@ -24,6 +25,7 @@ export function App() {
           <Route path="/sent" element={<Sent />} />
           <Route path="/runs/:id/sent" element={<Sent />} />
           <Route path="/self-check" element={<SelfCheck />} />
+          <Route path="/try" element={<Try />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Frame>
