@@ -1,0 +1,61 @@
+// Spike 4 only, never merged: the models, measured on the real seed runs (build plan, Phase 1, task 4.4;
+// CLAUDE.md, AI Gateway rules), approved by Pim on Dec 6. POST /api/spike/models {"pair": "A"|"B"|"C",
+// "cases": [1, 2, 3]} scores those real seed runs through the self-check (prepareDiff, the scanner, the
+// summary, the audit and the tier, exactly as a morning) with one model pair, through the real gateway
+// module, and stores the score. A few cases per call keeps each call inside the 60-second limit; the
+// summary and audit caches make a repeat free. Hard caps: 30 credits a day on this preview's database
+// branch, and the self-check's own credit cap per call. Prices are from Netlify's "Pricing for AI features"
+// page (read Dec 6); in the app models and prices come from OVERNIGHT_MODELS, never code.
+import type { Config } from "@netlify/functions";
+import { desc, eq } from "drizzle-orm";
+import { getDb } from "../lib/db.mts";
+import { createGateway } from "../lib/gateway.mts";
+import type { ModelSetting, Models } from "../lib/models.mts";
+import { createProviderClients } from "../lib/providers.mts";
+import { gatewayCalls } from "../lib/schema.mts";
+import { runSelfCheck } from "../lib/selfcheck.mts";
+import { REAL_SET } from "../lib/spike-real-eval.mts";
+
+const M: Record<string, ModelSetting> = {
+  luna: { provider: "openai", model: "gpt-6-luna", usdPerMTokIn: 0.1, usdPerMTokOut: 0.5 },
+  haiku: { provider: "anthropic", model: "claude-haiku-5-5", usdPerMTokIn: 0.1, usdPerMTokOut: 0.5 },
+  sonnet: { provider: "anthropic", model: "claude-sonnet-5-5", usdPerMTokIn: 2, usdPerMTokOut: 10 },
+};
+const PAIRS: Record<string, Models & { creditsMax: number }> = {
+  A: { writer: M.luna!, auditor: M.haiku!, creditsMax: 3 },
+  B: { writer: M.haiku!, auditor: M.luna!, creditsMax: 3 },
+  C: { writer: M.luna!, auditor: M.sonnet!, creditsMax: 8 },
+};
+const SPIKE_CREDITS_PER_DAY = 30;
+
+export default async (req: Request) => {
+  const body = (await req.json().catch(() => null)) as { pair?: unknown; cases?: unknown } | null;
+  const pair = typeof body?.pair === "string" ? PAIRS[body.pair] : undefined;
+  const wanted = Array.isArray(body?.cases) ? (body!.cases as unknown[]).filter((n): n is number => typeof n === "number") : [];
+  const cases = REAL_SET.cases.filter((c) => wanted.includes(c.n));
+  if (!pair || cases.length === 0 || cases.length > 4) return Response.json({ error: "pair A, B or C; cases: 1 to 4 seed numbers" }, { status: 400 });
+  const db = await getDb();
+  let error: { status: unknown; name: string; message: string } | null = null;
+  const real = createProviderClients();
+  const clients = Object.fromEntries(
+    Object.entries(real).map(([k, complete]) => [k, async (r: Parameters<typeof complete>[0]) => {
+      try {
+        return await complete(r);
+      } catch (e) {
+        error = { status: (e as { status?: unknown }).status ?? null, name: (e as Error).name, message: String((e as Error).message).slice(0, 300) };
+        throw e;
+      }
+    }]),
+  ) as typeof real;
+  const gateway = createGateway({ db, models: { writer: pair.writer, auditor: pair.auditor }, creditsPerDay: SPIKE_CREDITS_PER_DAY, clients });
+  const started = Date.now();
+  const since = new Date(started - 1000);
+  const set = { ...REAL_SET, version: `${REAL_SET.version}-${cases.map((c) => c.n).join("-")}`, cases };
+  const outcome = await runSelfCheck(db, gateway, { set, creditsMax: pair.creditsMax });
+  const calls = (await db.select().from(gatewayCalls).where(eq(gatewayCalls.purpose, "selfcheck")).orderBy(desc(gatewayCalls.createdAt)).limit(40))
+    .filter((c) => c.createdAt >= since)
+    .map((c) => ({ provider: c.provider, model: c.model, outcome: c.outcome, inputTokens: c.inputTokens, outputTokens: c.outputTokens, credits: c.credits, ms: c.ms }));
+  return Response.json({ pair: body!.pair, writer: pair.writer.model, auditor: pair.auditor.model, outcome, totalMs: Date.now() - started, calls, error });
+};
+
+export const config: Config = { path: "/api/spike/models", method: "POST" };
