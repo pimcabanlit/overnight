@@ -321,3 +321,40 @@ export const savedNotes = pgTable(
     check("saved_notes_actor_kind", sql`${t.actorKind} in ('visitor', 'reviewer')`),
   ],
 );
+
+/**
+ * The self-check's scores (Phase 6, task 1; netlify/lib/selfcheck.mts): the current models and prompts over
+ * the eval set (the ten seed runs), one row per scoring. A complete score is never made twice for the same
+ * models, prompt versions, rules version and eval set.
+ */
+export const evalScores = pgTable(
+  "eval_scores",
+  {
+    id: id(),
+    createdAt: at("created_at").notNull().defaultNow(),
+    evalVersion: text("eval_version").notNull(),
+    /** `stand-in` (diffs made from sample-site/) until the real seed runs replace them, then `seed`. */
+    evalSource: text("eval_source").notNull(),
+    rulesVersion: text("rules_version").notNull(),
+    writerProvider: text("writer_provider").notNull(),
+    writerModel: text("writer_model").notNull(),
+    auditorProvider: text("auditor_provider").notNull(),
+    auditorModel: text("auditor_model").notNull(),
+    summaryPrompt: text("summary_prompt").notNull(),
+    auditPrompt: text("audit_prompt").notNull(),
+    /** `complete`, or `incomplete` when a run wasn't summarized or audited (the budget, the cap, an error). */
+    status: text("status").notNull(),
+    planted: integer("planted").notNull(),
+    caught: integer("caught").notNull(),
+    clean: integer("clean").notNull(),
+    falseAlarms: integer("false_alarms").notNull(),
+    cases: integer("cases").notNull(),
+    verdictsRight: integer("verdicts_right").notNull(),
+    credits: numeric("credits", { precision: 10, scale: 4 }).notNull().default("0"),
+    details: jsonb("details").notNull(),
+  },
+  (t) => [
+    index("eval_scores_created").on(t.createdAt),
+    check("eval_scores_status", sql`${t.status} in ('complete', 'incomplete')`),
+  ],
+);

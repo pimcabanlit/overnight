@@ -26,6 +26,9 @@ const morningDemo = await fixture("morning-demo.json");
 // served to a request that carries a visitor cookie.
 const trendsDemo = await fixture("trends-demo.json");
 const trendsMine = await fixture("trends-mine.json");
+// The self-check (Phase 6, task 1): the current prompts' score, then a worse candidate's against it
+// (`WRITE_SELFCHECK_FIXTURES=1 node --test test/selfcheck.test.mts`).
+const selfcheck = await fixture("selfcheck.json");
 const runDemo = Object.fromEntries((await Promise.all(["run-demo-1.json", "run-demo-9.json"].map(fixture))).map((r) => [r.card.id, r]));
 const quietLive = { ...morningDemo, workspace: "live", collection: { day: "2026-12-11", state: "failed", errorCode: "token_expired", message: "Overnight can't read the runs: the token has expired.", finishedAt: "2026-12-11T00:01:00.000Z", runsSeen: 0 }, lastGoodAt: null, sites: 1, models: { writer: [], auditor: [] }, counts: { look_closely: 0, one_look: 0, skim: 0 }, total: 0, cleared: 0, runs: [] };
 // Today's AI budget spent (Phase 5, task 3), served to a request that carries `overnight_mock=budget`: the
@@ -57,6 +60,7 @@ async function api(url, res, req) {
     if (url.pathname === "/api/morning") return json(200, { ...quietDemo, workspace });
     if (url.pathname === "/api/trends") return json(200, { ...quietTrends, workspace });
     if (url.pathname === "/api/sent") return json(200, { calls: [] });
+    if (url.pathname === "/api/selfcheck") return json(200, { ...selfcheck, on: false, scores: [] });
   }
   if (mode === "states" && req.method === "GET") {
     const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
@@ -103,6 +107,7 @@ async function api(url, res, req) {
     if (!flag) return json(404, { error: "not_found", message: "That flag doesn't exist here." });
     return json(200, { answer: { flagId: b.flagId, ruleId: flag.ruleId, answer: b.answer, word: b.word ?? null, createdAt: new Date().toISOString() }, open: [] });
   }
+  if (url.pathname === "/api/selfcheck") return json(200, selfcheck);
   if (url.pathname === "/api/sent") return json(200, workspace === "live" ? sentMorning : { calls: [] });
   if (url.pathname === "/api/morning") return json(200, workspace === "live" ? quietLive : morningDemo);
   const m = url.pathname.match(/^\/api\/runs\/([^/]+)\/sent$/);
@@ -133,7 +138,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["trends-live", "/trends?workspace=live"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["missing", "/nope"]];
+const pages = [["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["run-missing", "/demo/runs/00000000-0000-0000-0000-000000000000"], ["live", "/live"], ["trends", "/trends"], ["trends-live", "/trends?workspace=live"], ["sent", "/sent"], ["sent-live", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["sent-missing", "/runs/00000000-0000-0000-0000-000000000000/sent"], ["self-check", "/self-check"], ["missing", "/nope"]];
 // Text below WCAG 2.2 AA against what is really behind it (look-and-feel.md, Contrast): 4.5:1, or 3:1
 // for large text. Translucent backgrounds are laid over what is under them; disabled controls are exempt.
 function lowContrast() {
@@ -168,15 +173,17 @@ function lowContrast() {
 // [state, name, path, what the page must say]. The runs are picked by title from the states fixture.
 const stateRun = (title) => `/live/runs/${Object.values(runStates).find((r) => r.card.title.startsWith(title)).card.id}`;
 const statePages = [
-  ...[["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent"]].map(([name, path]) => ["loading", name, path, name === "home" ? "Open this morning" : /^Loading/]),
+  ...[["home", "/"], ["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent"], ["self-check", "/self-check"]].map(([name, path]) => ["loading", name, path, name === "home" ? "Open this morning" : /^Loading/]),
   ["failed", "home", "/", "The demo morning's count couldn't load"],
   ["failed", "morning", "/demo", "Couldn't load this morning. Try again in a moment."],
   ["failed", "run", `/demo/runs/${demoMoment.card.id}`, "Couldn't load the run. Try again in a moment."],
   ["failed", "trends", "/trends", "Couldn't load the trends. Try again in a moment."],
   ["failed", "sent", "/sent", "Couldn't load what was sent. Try again in a moment."],
+  ["failed", "self-check", "/self-check", "Couldn't load the self-check. Try again in a moment."],
   ["quiet", "morning", "/demo", "Quiet night: nothing to review."],
   ["quiet", "trends", "/trends", "No morning has been collected yet."],
   ["quiet", "sent", "/sent", "No AI Gateway call has been made in this workspace yet."],
+  ["quiet", "self-check", "/self-check", /^No score yet\. The self-check is switched off/],
   ["states", "morning", "/live", "Last night's collection failed"],
   ["states", "run-audit-unavailable", stateRun("Add a gift-wrap"), "Audit unavailable: the second model's answer didn't check out"],
   ["states", "run-not-fully-read", stateRun("Make the product grid"), /[Nn]ot fully read/],
@@ -225,7 +232,7 @@ for (const width of [375, 1280]) {
     }
     // Phase 5, task 4: readable contrast, keyboard reach with a visible focus ring, and no motion when
     // reduced motion is asked for, on the pages with the most on them.
-    for (const [name, path] of [["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent?workspace=live"]]) {
+    for (const [name, path] of [["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["trends", "/trends"], ["sent", "/sent?workspace=live"], ["self-check", "/self-check"]]) {
       current = `a11y-${name}`;
       await page.goto(base + path, { waitUntil: "networkidle" });
       for (const p of await page.evaluate(lowContrast)) problems.push(`contrast on ${name} at ${width}: ${p}`);
@@ -346,6 +353,18 @@ for (const width of [375, 1280]) {
     await page.getByText(/^Drafted from the rules: today's AI budget is spent, so no model was asked\. Yours to edit\./).waitFor({ timeout: 5000 }).catch(() => problems.push(`budget at ${width}: the note doesn't say why it came from the rules`));
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `budget-run-${width}.png`), fullPage: true });
     await page.context().clearCookies();
+    // Done when (Phase 6, task 1): the page shows a stored score with its date, models and prompt versions,
+    // and a worse prompt's score says it is worse than the one before.
+    current = "self-check";
+    await page.goto(base + "/self-check", { waitUntil: "networkidle" });
+    const [latestScore, firstScore] = selfcheck.scores;
+    for (const text of [`${latestScore.writer.provider} · ${latestScore.writer.model}`, `${latestScore.auditor.provider} · ${latestScore.auditor.model}`, `${latestScore.prompts.summary} · ${latestScore.prompts.audit}`, `${latestScore.caught} of ${latestScore.planted}`]) {
+      if (!(await page.getByText(text, { exact: true }).first().isVisible())) problems.push(`self-check at ${width}: doesn't show "${text}"`);
+    }
+    if (!(await page.locator(`time[datetime="${latestScore.createdAt}"]`).first().isVisible())) problems.push(`self-check at ${width}: no date on the score`);
+    if (!(await page.getByText(/^Worse than the score of .*: catches fewer planted risks \(8 → 6\)/).isVisible())) problems.push(`self-check at ${width}: the worse prompt isn't called worse`);
+    if (!(await page.getByRole("listitem", { name: "Run 1: Missed" }).isVisible())) problems.push(`self-check at ${width}: run 1 isn't shown as missed`);
+    if (firstScore && !(await page.getByRole("heading", { name: "Earlier scores" }).isVisible())) problems.push(`self-check at ${width}: no earlier scores`);
     await page.goto(base + "/demo", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "How it works" }).click();
     await page.getByRole("dialog").waitFor();
@@ -359,4 +378,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
