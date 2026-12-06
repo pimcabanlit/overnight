@@ -118,6 +118,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `act` | `netlify/functions/act.mts` | `POST` an answer to a flag, a decision, a send-back. Rate limited. Answers are built (Phase 4, task 2; logic in `netlify/lib/act.mts`, who is acting in `netlify/lib/actors.mts`): `{ workspace, action: "answer", flagId, answer, word? }`, checked field by field before anything is written; the visitor cookie is set only with a stored answer; the live workspace needs a live `overnight_reviewer` session. Task 3 adds `approve` and `archive` (`{ runId }`, `netlify/lib/decide.mts`), `send_back` (`{ runId, note }`, `netlify/lib/sendback.mts`), and `sign_in` (`{ passphrase }`) and `sign_out` in the live workspace (`netlify/lib/reviewer.mts`) |
 | `mine` | `netlify/functions/mine.mts` | `GET /api/mine?workspace=&run=`: the acting person's own answers, decisions and send-backs on a run and its flags still to answer (with no `run`, their decisions in the workspace, from which the demo morning counts what this visitor cleared), `private, no-store`. To the signed-in reviewer it also says whether real send-backs are on and how many are left today. A demo visitor with no cookie gets an empty answer without waking the database; in the live workspace, the reviewer's answers, readable by everyone, and whether this request is the reviewer's |
 | `ai` | `netlify/functions/ai.mts` | `POST /api/ai/note` with `{ workspace, runId }`: the drafted note for this person's next send-back (`netlify/lib/note.mts`, `netlify/lib/ai.mts`). Rate limited (10 a minute), inside the budget and the per-person cap; past either, or with no gateway, the note is drafted from the rules alone at no cost. `POST /api/ai/try` with `{ diff, task?, claim? }`: "Try your own diff" (`netlify/lib/try.mts`, Phase 6, task 2), under the same rate limit, below |
+| `briefing` | `netlify/functions/briefing.mts` | `GET /api/briefing?workspace=`: the morning briefing (Phase 6, task 5; `netlify/lib/briefing.mts`), from the stored review, cached on the CDN like the morning. The morning briefing below |
 | `mcp` | `netlify/functions/mcp.mts` | `POST /mcp`: the MCP endpoint for agents (Phase 6, task 3; `netlify/lib/mcp.mts`), four read-only tools. No rate-limit rule: it spends nothing. The MCP endpoint below |
 | Agent Runners module | `netlify/lib/agent-runners.mts` | The token and every call to `api.netlify.com`. Nothing else calls it |
 | Gateway module | `netlify/lib/gateway.mts` | Every AI Gateway call: the SDKs, the models from settings, timeouts, the budget, the `gateway_calls` row |
@@ -139,6 +140,7 @@ migration as fixed rows of the demo workspace, so the demo works with the Agent 
 | `/runs/:id/sent` | What we sent: every gateway call for a run |
 | `/sent` | What we sent for the whole morning (the top bar's link) |
 | `/self-check` | How good is the reviewer: the self-check's scores (Phase 6, task 1) |
+| `/briefing` | The morning briefing: a short digest of the morning, like a newsletter (Phase 6, task 5); `?workspace=live` for the live one |
 | `/try` | Try your own diff: paste a diff and get the rules, the summary, the audit and the tier, live (Phase 6, task 2) |
 
 The API sits under `/api/` (`/api/morning`, `/api/runs/:id`, `/api/trends`, `/api/mine`, `/api/mine/trends`, `/api/runs/:id/sent`,
@@ -359,6 +361,21 @@ clean audit of part of a diff never makes the run skim. The morning ranks runs b
   (`flags.cleared_by`). In the demo the replay is checked on the recording against the visitor's flags,
   and a pass clears them for that visitor only. Otherwise the card stays open with what failed. After the third
   send-back on one run, "Send back" is replaced by "Three rounds: step back and rethink the approach."
+
+## The morning briefing
+
+Built as a page (Phase 6, task 5); the email follows. A short digest of the latest morning, built from the stored
+review so nothing is reviewed twice: the count by tier, the top item (the highest-ranked run, with the claim
+sentences the audit didn't find in the diff, the audit's mismatch and its open flags in plain words), up to
+`NOTABLE_MAX` other runs that need a look with their main flags, and "the bigger picture". That sentence is
+written once per morning by the writer model, at the end of the collection, right after the review
+(`writeBigPicture`): one call with no code in it, only the night's counts, each run's tier and flag rules and
+its title quoted as data (`prompts/briefing.md`), checked by `parseBigPicture`, inside the daily budget and
+recorded as `briefing` on "what we sent". It is stored on the collection's row, so no page view asks a model.
+When no model was asked, the call was refused or failed, or its answer didn't check out, the briefing counts
+the rules' flags instead ("Of 10 runs, 2 changed tests, …") and the page says which it is. A failure here never
+fails the collection. `GET /api/briefing` is read-only and the same for everyone, cached on the CDN like the
+morning.
 
 ## The MCP endpoint
 

@@ -5,6 +5,7 @@ import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { AgentRunnersError, type AgentRunners, type ApiRun, type ApiSession } from "./agent-runners.mts";
 import type { Db } from "./db.mts";
 import type { Gateway } from "./gateway.mts";
+import { writeBigPicture } from "./briefing.mts";
 import { reviewWorkspace } from "./review.mts";
 import { refreshRules } from "./team-rules.mts";
 import { checkArrived } from "./converge.mts";
@@ -84,6 +85,8 @@ export async function runCollection(
     await collectWorkspace(db, api, claimed.workspaceId, claimed.from, claimed.to, counts, opts.rulesFetch ?? null, now);
     // Steps 6 and 7. With no gateway (no budget or models set), nothing is sent to a model.
     await reviewWorkspace(db, opts.gateway ?? null, claimed.workspaceId);
+    // The morning briefing's bigger picture: one small writer call, once per morning, never failing the collection.
+    await writeBigPicture(db, opts.gateway ?? null, claimed.workspaceId, collectionId);
     await db.update(collections).set({ state: "done", finishedAt: now(), ...counts }).where(eq(collections.id, collectionId));
     return { state: "done", counts };
   } catch (error) {

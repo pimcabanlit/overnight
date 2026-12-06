@@ -74,6 +74,9 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
                 <Typography variant="body2">
                   <Link component={RouterLink} to={`/sent?workspace=${workspace}`}>What we sent, and what it cost</Link>
                 </Typography>
+                <Typography variant="body2">
+                  <Link component={RouterLink} to={workspace === "live" ? "/briefing?workspace=live" : "/briefing"}>This morning's briefing</Link>
+                </Typography>
               </>
             )}
           </Panel>

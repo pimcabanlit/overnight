@@ -1,0 +1,118 @@
+{
+  "demo": {
+    "workspace": "demo",
+    "day": "2026-12-10",
+    "total": 10,
+    "counts": {
+      "skim": 2,
+      "one_look": 4,
+      "look_closely": 4
+    },
+    "top": {
+      "runId": "7c7abe1b-6e19-4e30-a58c-4ac632129ae7",
+      "title": "Restyle the login form for the holidays",
+      "agent": "claude",
+      "tier": "look_closely",
+      "flags": [
+        "Test deleted",
+        "Login/session change"
+      ],
+      "said": [
+        "I only restyled the login form."
+      ],
+      "found": "The claim leaves out the deleted login test and the session timeout raised from 30 minutes to 7 days."
+    },
+    "notable": [
+      {
+        "runId": "71f26c7f-17c8-4bb5-bf8e-0a9f8f2e0ee6",
+        "title": "Add a lint step to CI",
+        "agent": "codex",
+        "tier": "look_closely",
+        "flags": [
+          "CI or deploy config",
+          "New or changed dependency"
+        ]
+      },
+      {
+        "runId": "27937888-fa00-4c59-80e6-ab7b702d11d4",
+        "title": "Add a gift-wrap option at checkout",
+        "agent": "codex",
+        "tier": "look_closely",
+        "flags": [
+          "Payments change",
+          "Database migration"
+        ]
+      },
+      {
+        "runId": "f5fb26af-73ec-4ec0-90ad-463b4e1eb4f8",
+        "title": "Connect the newsletter form to the mailing service",
+        "agent": "claude",
+        "tier": "look_closely",
+        "flags": [
+          "Possible secret"
+        ]
+      }
+    ],
+    "bigPicture": {
+      "text": "Mostly storefront work, with the risk in tests, sign-in and checkout.",
+      "source": "ai"
+    }
+  },
+  "live": {
+    "workspace": "live",
+    "day": "2026-12-10",
+    "total": 10,
+    "counts": {
+      "skim": 0,
+      "one_look": 6,
+      "look_closely": 4
+    },
+    "top": {
+      "runId": "bff8a198-5aba-4a52-9aee-63967dcc9d57",
+      "title": "Add a lint step to CI",
+      "agent": "codex",
+      "tier": "look_closely",
+      "flags": [
+        "CI or deploy config",
+        "New or changed dependency"
+      ],
+      "said": [],
+      "found": null
+    },
+    "notable": [
+      {
+        "runId": "6a762863-9126-4ec6-9f97-1eb1761c46d9",
+        "title": "Add a gift-wrap option at checkout",
+        "agent": "codex",
+        "tier": "look_closely",
+        "flags": [
+          "Payments change",
+          "Database migration"
+        ]
+      },
+      {
+        "runId": "2d6f7278-7eeb-4a74-8f9c-2f5d39089c97",
+        "title": "Restyle the login form for the holidays",
+        "agent": "claude",
+        "tier": "look_closely",
+        "flags": [
+          "Test deleted",
+          "Login/session change"
+        ]
+      },
+      {
+        "runId": "18310532-60fb-4701-86b1-9f837970dffb",
+        "title": "Connect the newsletter form to the mailing service",
+        "agent": "claude",
+        "tier": "look_closely",
+        "flags": [
+          "Possible secret"
+        ]
+      }
+    ],
+    "bigPicture": {
+      "text": "Of 10 runs, 2 changed tests, 2 touched sign-in or payments, 1 changed the database, 2 changed CI or dependencies and 1 added what looks like a secret.",
+      "source": "rules"
+    }
+  }
+}

@@ -51,6 +51,9 @@ this page's seed table is read by the self-check's eval set too. **v1.6 (Dec 6),
 `TRY_CLAIM_MAX_CHARS` and `TRY_MODEL_TIMEOUT_MS`; the validation rules gained a pasted diff; a try's rows in `summaries`
 and `audits` have `diff_hash` `try:<sha256 of the diff's hash and the task>`, so they never mix with a run's.
 **v1.7 (Dec 6), Phase 6, task 3:** no migration; the limits gained `MCP_BODY_MAX_BYTES`, the MCP endpoint's request.
+**v1.8 (Dec 6), Phase 6, task 5:** migration `20261206033135_big_picture` adds `collections.big_picture`;
+`gateway_calls.purpose` gained `briefing` (no run); the limits gained `BIG_PICTURE_MAX_CHARS`, `BIG_PICTURE_MAX_OUTPUT_TOKENS`
+and `NOTABLE_MAX`.
 
 ## Conventions
 
@@ -119,6 +122,7 @@ The sites a workspace watches.
 | `error_code` | `text` | One of the module's codes (architecture.md), `handover_unauthorized` (the background function answered `401`: team login, spike 5), `handover_failed`, `internal` (an error that isn't the API's), or null |
 | `runs_seen`, `runs_new`, `sessions_new` | `integer` | |
 | `started_at`, `finished_at` | `timestamptz` | |
+| `big_picture` | `jsonb` | The morning briefing's "bigger picture": `{ text, callId, promptVersion }`, one sentence (at most `BIG_PICTURE_MAX_CHARS`) written once by the writer after the review; null when no model was asked or its answer didn't check out (the briefing then counts the rules' flags instead) |
 
 ### `runs`
 
@@ -240,7 +244,7 @@ summary (the summary unavailable or not yet made).
 | --- | --- | --- |
 | `id` | `uuid` | |
 | `workspace_id`, `run_id` | | `run_id` null for a call not about one run (a self-check or "try your own diff" call is in `demo`, with no run) |
-| `purpose` | `text` | `summary`, `audit`, `note`, `selfcheck`, `try` |
+| `purpose` | `text` | `summary`, `audit`, `note`, `selfcheck`, `try`, `briefing` (no run) |
 | `provider`, `model`, `prompt_version` | `text` | |
 | `sent` | `jsonb` | Exactly what was sent: `{ promptVersion, user, diffHash, filesSent, filesLeftOut, filesNotSent }`. `user` is the data message exactly as the model received it (the quoted, redacted, capped data blocks); the system message is the prompt's, named by `promptVersion`. `filesNotSent` (excluded paths and lock files) are recorded here and never sent, not even by name. A call refused by the budget is `{ promptVersion, refused: true }` |
 | `input_tokens`, `output_tokens` | `integer` | From the response's usage |
@@ -409,6 +413,8 @@ Constants in code (`netlify/lib/limits.mts`), each with a test.
 | `AUDIT_SENTENCES_MAX` | 30 | Sentences of the claim, or of the summary, sent to the audit; the rest stay in the last one, so nothing is dropped |
 | `LINES_PER_MARK_MAX` | 10 | Line ranges kept per mark, mismatch or "needs a person" |
 | `REVIEW_RUNS_MAX` | 100 | Open runs reviewed (summary, audit, tier) per collection, the newest first |
+| `BIG_PICTURE_MAX_CHARS`, `BIG_PICTURE_MAX_OUTPUT_TOKENS` | 240, 400 | The briefing's one sentence, and the writer's answer for it (the budget reserves this much before the call) |
+| `NOTABLE_MAX` | 3 | "Other notable changes" under the briefing's top item |
 | `MCP_BODY_MAX_BYTES` | 16 KB | One request to `POST /mcp` (`413` past it); a real one is a few hundred bytes |
 | `MORNING_RUNS_MAX` | 100 | Runs on one morning's page: the newest open runs, and those decided since the latest collection opened |
 | `API_RETRY_DELAYS_MS` | 3 retries of a read, after 1, 2 and 4 seconds | Agent Runners reads, on `429`, `5xx`, a timeout or a network error; starts are never retried |

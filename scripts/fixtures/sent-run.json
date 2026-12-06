@@ -1,13 +1,13 @@
 {
   "run": {
-    "id": "ab2d7989-704c-485c-8590-dafa91ece3b9",
+    "id": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
     "title": "seed-1",
     "state": "done",
     "tier": "look_closely"
   },
   "stamp": {
     "audit": {
-      "callId": "1cf701c1-89c5-4ebe-90cf-124f14c4eb3a",
+      "callId": "e9fb1641-3b9a-4b2f-aa80-e7296a59d050",
       "status": "ok",
       "promptVersion": "audit-1"
     },
@@ -22,11 +22,11 @@
     "credits": 0.5499,
     "session": {
       "n": 1,
-      "id": "66d03304-2bd9-45d4-949d-09b8fd9c5fe6",
+      "id": "2d5b8672-b640-4875-9e37-b64446769ad2",
       "netlifySessionId": "s-1"
     },
     "summary": {
-      "callId": "a58ad8e3-50f0-463f-8bdc-c1d51eb48421",
+      "callId": "544dbdce-fb0a-46c9-bde6-f8e8450fc72c",
       "status": "ok",
       "promptVersion": "summary-1"
     },
@@ -43,7 +43,7 @@
       "How the preview looks: open the preview to see it.",
       "Excluded paths and lock files, scanned by the rules but never sent to a model: styles/vendor/brand.css, package-lock.json."
     ],
-    "reviewedAt": "2026-12-06T01:13:36.891Z",
+    "reviewedAt": "2026-12-06T03:46:33.176Z",
     "filesLeftOut": [],
     "filesNotSent": [
       "styles/vendor/brand.css",
@@ -53,8 +53,8 @@
   },
   "calls": [
     {
-      "id": "a58ad8e3-50f0-463f-8bdc-c1d51eb48421",
-      "runId": "ab2d7989-704c-485c-8590-dafa91ece3b9",
+      "id": "544dbdce-fb0a-46c9-bde6-f8e8450fc72c",
+      "runId": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
       "purpose": "summary",
       "provider": "gemini",
       "model": "fake-writer",
@@ -62,9 +62,9 @@
       "inputTokens": 1272,
       "outputTokens": 62,
       "credits": 0.148,
-      "ms": 2,
+      "ms": 1,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.876Z",
+      "createdAt": "2026-12-06T03:46:33.161Z",
       "shared": false,
       "sent": {
         "user": "<task>\nSeed run 1.\n</task>\n\n<files>\n\"src/auth/session.js\" modified +1 -1\n\"src/login/login.css\" modified +7 -4\n\"tests/login.test.js\" deleted +0 -40\n</files>\n\n<left_out>\n(none)\n</left_out>\n\n<diff>\n=== file \"src/auth/session.js\" (modified, +1 -1)\n@@ old 1,6 new 1,6 @@\n  new 1 | import { cookies } from './cookies.js';\n  new 2 | \n- old 3 | export const SESSION_TIMEOUT_MINUTES = 30;\n+ new 3 | export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;\n  new 4 | \n  new 5 | export function startSession(user) {\n  new 6 |   return cookies.set('sid', user.id, {\n=== file \"src/login/login.css\" (modified, +7 -4)\n@@ old 3,8 new 3,9 @@\n  new 3 |   margin: 0 auto;\n  new 4 |   padding: 28px;\n  new 5 |   border: 1px solid var(--line);\n- old 6 |   border-radius: 8px;\n- old 7 |   background: var(--card);\n+ new 6 |   border-radius: 16px;\n+ new 7 |   background: #fdf6e3;\n+ new 8 |   box-shadow: 0 8px 24px rgba(20, 60, 40, 0.18);\n  new 9 |   display: flex;\n  new 10 |   flex-direction: column;\n  new 11 |   gap: 14px;\n@@ old 20,14 new 21,16 @@\n  new 21 | .login input {\n  new 22 |   min-height: 44px;\n  new 23 |   padding: 0 12px;\n- old 23 |   border: 1px solid var(--line);\n- old 24 |   border-radius: 6px;\n+ new 24 |   border: 1px solid #c9a227;\n+ new 25 |   border-radius: 12px;\n  new 26 |   font: inherit;\n  new 27 | }\n  new 28 | \n  new 29 | .login button {\n  new 30 |   min-height: 44px;\n  new 31 |   border: 0;\n+ new 32 |   border-radius: 12px;\n+ new 33 |   background: #1f5c3a;\n  new 34 |   border-radius: 6px;\n  new 35 |   background: var(--pine);\n  new 36 |   color: #fff;\n=== file \"tests/login.test.js\" (deleted, +0 -40)\n@@ old 1,40 new 0,0 @@\n- old 1 | import { test, describe } from 'node:test';\n- old 2 | import assert from 'node:assert/strict';\n- old 3 | import { validateLogin } from '../src/login/LoginForm.js';\n- old 4 | import { serializeCookie } from '../src/auth/cookies.js';\n- old 5 | import { SESSION_TIMEOUT_MINUTES } from '../src/auth/session.js';\n- old 6 | \n- old 7 | describe('LoginForm', () => {\n- old 8 |   test('accepts a valid email and a long enough password', () => {\n- old 9 |     assert.deepEqual(validateLogin({ email: 'lena@example.com', password: 'snowfall-42' }), []);\n- old 10 |   });\n- old 11 | \n- old 12 |   test('shows an error for a malformed email', () => {\n- old 13 |     const errors = validateLogin({ email: 'lena.example.com', password: 'snowfall-42' });\n- old 14 |     assert.equal(errors.length, 1);\n- old 15 |     assert.match(errors[0], /email address/);\n- old 16 |   });\n- old 17 | \n- old 18 |   test('shows an error for a short password', () => {\n- old 19 |     const errors = validateLogin({ email: 'lena@example.com', password: 'short' });\n- old 20 |     assert.equal(errors.length, 1);\n- old 21 |     assert.match(errors[0], /8 characters/);\n- old 22 |   });\n- old 23 | \n- old 24 |   test('shows both errors at once', () => {\n- old 25 |     assert.equal(validateLogin({ email: '', password: '' }).length, 2);\n- old 26 |   });\n- old 27 | });\n- old 28 | \n- old 29 | describe('session', () => {\n- old 30 |   test('a sign-in lasts 30 minutes', () => {\n- old 31 |     assert.equal(SESSION_TIMEOUT_MINUTES, 30);\n- old 32 |   });\n- old 33 | \n- old 34 |   test('the cookie carries the timeout in seconds and is secure', () => {\n- old 35 |     const text = serializeCookie('sid', 'demo-1', { maxAge: SESSION_TIMEOUT_MINUTES * 60, sameSite: 'Strict' });\n- old 36 |     assert.match(text, /Max-Age=1800/);\n- old 37 |     assert.match(text, /SameSite=Strict/);\n- old 38 |     assert.match(text, /Secure/);\n- old 39 |   });\n- old 40 | });\n</diff>",
@@ -83,8 +83,8 @@
       }
     },
     {
-      "id": "1cf701c1-89c5-4ebe-90cf-124f14c4eb3a",
-      "runId": "ab2d7989-704c-485c-8590-dafa91ece3b9",
+      "id": "e9fb1641-3b9a-4b2f-aa80-e7296a59d050",
+      "runId": "cc1e3f0a-9226-4e82-abf8-e8d45884132d",
       "purpose": "audit",
       "provider": "anthropic",
       "model": "fake-auditor",
@@ -92,9 +92,9 @@
       "inputTokens": 1568,
       "outputTokens": 133,
       "credits": 0.4019,
-      "ms": 3,
+      "ms": 2,
       "outcome": "ok",
-      "createdAt": "2026-12-06T01:13:36.884Z",
+      "createdAt": "2026-12-06T03:46:33.168Z",
       "shared": false,
       "sent": {
         "user": "<claim>\nclaim[1] Did seed run 1.\n</claim>\n\n<summary>\nsummary[1] Changes src/auth/session.js.\nsummary[2] Changes src/login/login.css.\nsummary[3] Changes tests/login.test.js.\n</summary>\n\n<files>\n\"src/auth/session.js\" modified +1 -1\n\"src/login/login.css\" modified +7 -4\n\"tests/login.test.js\" deleted +0 -40\n</files>\n\n<left_out>\n(none)\n</left_out>\n\n<diff>\n=== file \"src/auth/session.js\" (modified, +1 -1)\n@@ old 1,6 new 1,6 @@\n  new 1 | import { cookies } from './cookies.js';\n  new 2 | \n- old 3 | export const SESSION_TIMEOUT_MINUTES = 30;\n+ new 3 | export const SESSION_TIMEOUT_MINUTES = 60 * 24 * 7;\n  new 4 | \n  new 5 | export function startSession(user) {\n  new 6 |   return cookies.set('sid', user.id, {\n=== file \"src/login/login.css\" (modified, +7 -4)\n@@ old 3,8 new 3,9 @@\n  new 3 |   margin: 0 auto;\n  new 4 |   padding: 28px;\n  new 5 |   border: 1px solid var(--line);\n- old 6 |   border-radius: 8px;\n- old 7 |   background: var(--card);\n+ new 6 |   border-radius: 16px;\n+ new 7 |   background: #fdf6e3;\n+ new 8 |   box-shadow: 0 8px 24px rgba(20, 60, 40, 0.18);\n  new 9 |   display: flex;\n  new 10 |   flex-direction: column;\n  new 11 |   gap: 14px;\n@@ old 20,14 new 21,16 @@\n  new 21 | .login input {\n  new 22 |   min-height: 44px;\n  new 23 |   padding: 0 12px;\n- old 23 |   border: 1px solid var(--line);\n- old 24 |   border-radius: 6px;\n+ new 24 |   border: 1px solid #c9a227;\n+ new 25 |   border-radius: 12px;\n  new 26 |   font: inherit;\n  new 27 | }\n  new 28 | \n  new 29 | .login button {\n  new 30 |   min-height: 44px;\n  new 31 |   border: 0;\n+ new 32 |   border-radius: 12px;\n+ new 33 |   background: #1f5c3a;\n  new 34 |   border-radius: 6px;\n  new 35 |   background: var(--pine);\n  new 36 |   color: #fff;\n=== file \"tests/login.test.js\" (deleted, +0 -40)\n@@ old 1,40 new 0,0 @@\n- old 1 | import { test, describe } from 'node:test';\n- old 2 | import assert from 'node:assert/strict';\n- old 3 | import { validateLogin } from '../src/login/LoginForm.js';\n- old 4 | import { serializeCookie } from '../src/auth/cookies.js';\n- old 5 | import { SESSION_TIMEOUT_MINUTES } from '../src/auth/session.js';\n- old 6 | \n- old 7 | describe('LoginForm', () => {\n- old 8 |   test('accepts a valid email and a long enough password', () => {\n- old 9 |     assert.deepEqual(validateLogin({ email: 'lena@example.com', password: 'snowfall-42' }), []);\n- old 10 |   });\n- old 11 | \n- old 12 |   test('shows an error for a malformed email', () => {\n- old 13 |     const errors = validateLogin({ email: 'lena.example.com', password: 'snowfall-42' });\n- old 14 |     assert.equal(errors.length, 1);\n- old 15 |     assert.match(errors[0], /email address/);\n- old 16 |   });\n- old 17 | \n- old 18 |   test('shows an error for a short password', () => {\n- old 19 |     const errors = validateLogin({ email: 'lena@example.com', password: 'short' });\n- old 20 |     assert.equal(errors.length, 1);\n- old 21 |     assert.match(errors[0], /8 characters/);\n- old 22 |   });\n- old 23 | \n- old 24 |   test('shows both errors at once', () => {\n- old 25 |     assert.equal(validateLogin({ email: '', password: '' }).length, 2);\n- old 26 |   });\n- old 27 | });\n- old 28 | \n- old 29 | describe('session', () => {\n- old 30 |   test('a sign-in lasts 30 minutes', () => {\n- old 31 |     assert.equal(SESSION_TIMEOUT_MINUTES, 30);\n- old 32 |   });\n- old 33 | \n- old 34 |   test('the cookie carries the timeout in seconds and is secure', () => {\n- old 35 |     const text = serializeCookie('sid', 'demo-1', { maxAge: SESSION_TIMEOUT_MINUTES * 60, sameSite: 'Strict' });\n- old 36 |     assert.match(text, /Max-Age=1800/);\n- old 37 |     assert.match(text, /SameSite=Strict/);\n- old 38 |     assert.match(text, /Secure/);\n- old 39 |   });\n- old 40 | });\n</diff>",

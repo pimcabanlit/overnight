@@ -11,7 +11,7 @@ import { creditsFor, maxCreditsFor, ModelsError, parseModels, type Models, type 
 import { createProviderClients, type ProviderClients } from "./providers.mts";
 import { budgetDays, gatewayCalls } from "./schema.mts";
 
-export type Purpose = "summary" | "audit" | "note" | "selfcheck" | "try";
+export type Purpose = "summary" | "audit" | "note" | "selfcheck" | "try" | "briefing";
 export type Outcome = "ok" | "schema_failed" | "timeout" | "error" | "refused_budget";
 
 /** What a call sent, as stored in gateway_calls.sent: the prompt's version and the exact data message. */
