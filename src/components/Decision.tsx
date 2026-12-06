@@ -9,6 +9,7 @@ import { fonts, tierTints, tokens } from "../tokens.ts";
 
 const h2 = { fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0, color: tokens.ink } as const;
 const NOTE_MAX = 2000;
+const SAVED_NOTE_MAX = 300;
 const ROUNDS = 3;
 const WHY_RULES: Record<string, string> = {
   off: "Drafted from the rules: the AI Gateway is off here.",
@@ -36,6 +37,7 @@ export function Decision({
   const [notice, setNotice] = useState<string | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [text, setText] = useState("");
+  const [reason, setReason] = useState("");
   const [justSent, setSent] = useState<SendBackDone | null>(null);
   // The latest send-back this person made on the run, shown again when they come back to it.
   const earlier = (mine?.sendBacks ?? []).filter((s) => s.state !== "refused").at(-1);
@@ -66,12 +68,13 @@ export function Decision({
     if (res.ok) {
       setNote(res.body.note);
       setText(res.body.note.text);
+      setReason("");
     } else setNotice(res.message);
   };
   const send = async () => {
     setBusy(true);
     setNotice(null);
-    const res = await act<{ sendBack: SendBackDone }>({ workspace, action: "send_back", runId: card.id, note: text });
+    const res = await act<{ sendBack: SendBackDone }>({ workspace, action: "send_back", runId: card.id, note: text, ...(reason.trim() ? { saveNote: reason.trim() } : {}) });
     setBusy(false);
     if (res.ok) {
       setSent(res.body.sendBack);
@@ -165,6 +168,23 @@ export function Decision({
                 sx={{ width: "100%", boxSizing: "border-box", p: "10px 12px", borderRadius: "8px", border: `1px solid ${tokens.line}`, background: tokens.inset, color: tokens.ink, font: "inherit", fontFamily: fonts.mono, fontSize: 13, lineHeight: 1.5, resize: "vertical" }}
               />
               <Typography id="note-count" variant="body2">{text.length} of {NOTE_MAX.toLocaleString()} characters.</Typography>
+              {note.teamNotes.length > 0 && (
+                <Typography variant="body2">The team's notes ride along at the end: {note.teamNotes.length} from the site's rules file on production{workspace === "demo" ? " and your saved reasons" : " and saved reasons"}.</Typography>
+              )}
+              <Box component="label" htmlFor="save-reason" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink, mt: "4px" }}>Save a reason for next time (optional)</Box>
+              <Box
+                component="input"
+                id="save-reason"
+                aria-describedby="save-reason-hint"
+                value={reason}
+                maxLength={SAVED_NOTE_MAX}
+                placeholder="Keep the session timeout at 30 minutes."
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setReason(e.target.value)}
+                sx={{ width: "100%", boxSizing: "border-box", minHeight: 44, p: "8px 12px", borderRadius: "8px", border: `1px solid ${tokens.line}`, background: tokens.inset, color: tokens.ink, font: "inherit", fontSize: 14 }}
+              />
+              <Typography id="save-reason-hint" variant="body2">
+                {workspace === "demo" ? "Kept for you only, and added to your next notes on this site." : "Added to the reviewer's next notes on this site."} Saved only if the note is sent.
+              </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
                 <Button variant="contained" disabled={busy || !text.trim() || (workspace === "live" && mine?.sendBacksOn === false)} onClick={send}>
                   Send back to {card.agent ? card.agent.charAt(0).toUpperCase() + card.agent.slice(1) : "the agent"}

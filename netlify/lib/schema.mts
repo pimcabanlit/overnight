@@ -53,8 +53,13 @@ export const sites = pgTable(
     rules: jsonb("rules").$type<SiteRules>(),
     rulesHash: text("rules_hash"),
     rulesReadAt: at("rules_read_at"),
+    /** What the last read of the rules file found (netlify/lib/team-rules.mts); null until read. */
+    rulesStatus: text("rules_status"),
   },
-  (t) => [unique("sites_workspace_site").on(t.workspaceId, t.netlifySiteId)],
+  (t) => [
+    unique("sites_workspace_site").on(t.workspaceId, t.netlifySiteId),
+    check("sites_rules_status", sql`${t.rulesStatus} is null or ${t.rulesStatus} in ('ok', 'missing', 'too_large', 'no_sections', 'unreachable')`),
+  ],
 );
 
 export const collections = pgTable(
@@ -297,3 +302,22 @@ export const reviewerSessions = pgTable("reviewer_sessions", {
   createdAt: at("created_at").notNull().defaultNow(),
   expiresAt: at("expires_at").notNull(),
 });
+
+/** A send-back's reason a person saved: it rides along with their next drafted notes on that site (Phase 5, task 2). */
+export const savedNotes = pgTable(
+  "saved_notes",
+  {
+    id: id(),
+    workspaceId: text("workspace_id").notNull().references(() => workspaces.id),
+    siteId: uuid("site_id").notNull().references(() => sites.id),
+    actorKind: text("actor_kind").notNull(),
+    actorId: text("actor_id").notNull(),
+    text: text("text").notNull(),
+    sendBackId: uuid("send_back_id").references(() => sendBacks.id),
+    createdAt: at("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("saved_notes_actor_text").on(t.siteId, t.actorKind, t.actorId, t.text),
+    check("saved_notes_actor_kind", sql`${t.actorKind} in ('visitor', 'reviewer')`),
+  ],
+);

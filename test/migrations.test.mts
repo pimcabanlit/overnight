@@ -20,7 +20,7 @@ test("every migration applies on an empty Postgres, and the workspaces are seede
   );
   assert.deepEqual(tables.rows.map((r) => r.table_name), [
     "answers", "audits", "budget_days", "collections", "decisions", "diffs", "flags", "gateway_calls",
-    "notes", "reviewer_sessions", "runs", "send_backs", "sessions", "sites", "summaries", "usage_counters", "workspaces",
+    "notes", "reviewer_sessions", "runs", "saved_notes", "send_backs", "sessions", "sites", "summaries", "usage_counters", "workspaces",
   ]);
   await client.close();
 });
@@ -28,7 +28,7 @@ test("every migration applies on an empty Postgres, and the workspaces are seede
 test("the data dictionary names every table the schema has", async () => {
   const { readFile } = await import("node:fs/promises");
   const doc = await readFile(new URL("../docs/data-dictionary.md", import.meta.url), "utf8");
-  for (const t of ["workspaces", "sites", "collections", "runs", "sessions", "diffs", "flags", "answers", "summaries", "audits", "gateway_calls", "decisions", "send_backs", "notes", "usage_counters", "budget_days", "reviewer_sessions"]) {
+  for (const t of ["workspaces", "sites", "collections", "runs", "sessions", "diffs", "flags", "answers", "summaries", "audits", "gateway_calls", "decisions", "send_backs", "notes", "usage_counters", "budget_days", "reviewer_sessions", "saved_notes"]) {
     assert.ok(doc.includes("`" + t + "`"), t);
   }
 });

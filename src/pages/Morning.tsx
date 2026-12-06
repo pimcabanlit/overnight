@@ -57,6 +57,9 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
                   {collectedAt ? `Collected ${when(collectedAt)}` : "Nothing collected yet"}
                   {m.sites ? ` from ${m.sites} ${m.sites === 1 ? "site" : "sites"}` : ""}.
                 </Typography>
+                {m.siteRules.map((r) => (
+                  <Typography variant="body2" key={r.name}>{teamRulesLine(r)}</Typography>
+                ))}
                 <Typography variant="body2">
                   Rules version <Box component="span" sx={{ fontFamily: fonts.mono }}>{m.rules.version}</Box>, {m.rules.count} rules, no AI.
                 </Typography>
@@ -140,6 +143,19 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
       )}
     </>
   );
+}
+
+/** What a site's team rules file gave, in words (data-dictionary.md, Team rules). Never from a run's diff. */
+function teamRulesLine(r: MorningBody["siteRules"][number]): string {
+  const read = r.readAt ? `, read from production ${when(r.readAt)}` : "";
+  const counts = `${r.sensitivePaths} sensitive ${r.sensitivePaths === 1 ? "path" : "paths"}, ${r.excludedPaths} excluded, ${r.notes} ${r.notes === 1 ? "note" : "notes"}`;
+  switch (r.status) {
+    case "missing": return `${r.name}: no ${r.path} on production, so no team rules${read}.`;
+    case "too_large": return `${r.name}: ${r.path} is over 16 KB, so it is ignored${read}.`;
+    case "no_sections": return `${r.name}: ${r.path} has no rules sections, so it is ignored${read}.`;
+    case "unreachable": return `${r.name}: ${r.path} couldn't be read${r.readAt ? ` (tried ${when(r.readAt)})` : ""}; the rules read before are used (${counts}).`;
+    default: return `${r.name}'s team rules (${r.path}${read}): ${counts}.`;
+  }
 }
 
 /** The morning as this demo visitor has decided it: their approvals of the latest session and their archives clear runs. */
