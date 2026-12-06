@@ -30,7 +30,20 @@ export default async (req: Request) => {
   if (!input || !writer) return Response.json({ error: "case 1 or 3, writer gemini or openai" }, { status: 400 });
   const auditor = writer.provider === "gemini" ? CANDIDATES.openai! : CANDIDATES.gemini!;
   const db = await getDb();
-  const gateway = createGateway({ db, models: { writer, auditor }, creditsPerDay: SPIKE_CREDITS_PER_DAY, clients: createProviderClients() });
+  // The provider's error, if any, for this spike's answer only (status, name and message; no prompt).
+  let error: { status: unknown; name: string; message: string } | null = null;
+  const real = createProviderClients();
+  const clients = Object.fromEntries(
+    Object.entries(real).map(([k, complete]) => [k, async (r: Parameters<typeof complete>[0]) => {
+      try {
+        return await complete(r);
+      } catch (e) {
+        error = { status: (e as { status?: unknown }).status ?? null, name: (e as Error).name, message: String((e as Error).message).slice(0, 500) };
+        throw e;
+      }
+    }]),
+  ) as typeof real;
+  const gateway = createGateway({ db, models: { writer, auditor }, creditsPerDay: SPIKE_CREDITS_PER_DAY, clients });
   const p = prompt("note");
   let raw = "";
   const started = Date.now();
@@ -61,6 +74,8 @@ export default async (req: Request) => {
     totalMs: ms,
     note: result.ok ? composeNote(result.value.opening, classes, result.value.items) : null,
     raw,
+    error,
+    gatewayEnv: { openai: Boolean(Netlify.env.get("OPENAI_BASE_URL")), gemini: Boolean(Netlify.env.get("GOOGLE_GEMINI_BASE_URL")), anthropic: Boolean(Netlify.env.get("ANTHROPIC_BASE_URL")) },
   });
 };
 
