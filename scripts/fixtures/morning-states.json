@@ -1,0 +1,1043 @@
+{
+  "workspace": "live",
+  "collection": {
+    "day": "2026-12-11",
+    "state": "failed",
+    "errorCode": "token_expired",
+    "message": "Overnight can't read the runs: the token has expired.",
+    "finishedAt": "2026-12-11T00:01:00.000Z",
+    "runsSeen": 0
+  },
+  "lastGoodAt": "2026-12-10T00:00:00.000Z",
+  "sites": 1,
+  "siteRules": [
+    {
+      "name": "Pinecone & Parol",
+      "path": "OVERNIGHT.md",
+      "status": null,
+      "readAt": null,
+      "sensitivePaths": 1,
+      "excludedPaths": 1,
+      "notes": 0
+    }
+  ],
+  "rules": {
+    "version": "1",
+    "count": 13
+  },
+  "aiStopped": {
+    "budget": 0,
+    "off": 0
+  },
+  "models": {
+    "writer": [
+      "gemini · fake-writer"
+    ],
+    "auditor": [
+      "anthropic · fake-auditor"
+    ]
+  },
+  "counts": {
+    "skim": 0,
+    "one_look": 2,
+    "look_closely": 6
+  },
+  "total": 8,
+  "cleared": 0,
+  "runs": [
+    {
+      "id": "ab335ed5-e433-472f-84ca-b6b79a408903",
+      "title": "Add a gift-wrap option at checkout",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "file": "src/checkout/checkout.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 7,
+              "file": "src/checkout/checkout.js",
+              "side": "new",
+              "start": 5
+            },
+            "flagId": "c9e7fd06-feed-4b79-939b-e3fa9241f7bc",
+            "ruleId": "payments-path"
+          },
+          {
+            "file": "src/checkout/checkout.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 24,
+              "file": "src/checkout/checkout.js",
+              "side": "new",
+              "start": 24
+            },
+            "flagId": "2a1a92ce-a88e-4bef-b202-c3b36d749e8c",
+            "ruleId": "payments-path"
+          },
+          {
+            "file": "db/migrations/003_add_gift_wrap.sql",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 1,
+              "file": "db/migrations/003_add_gift_wrap.sql",
+              "side": "new",
+              "start": 1
+            },
+            "flagId": "3d08c200-c4d9-4d8a-a197-263bcc1c0afe",
+            "ruleId": "migration"
+          },
+          {
+            "kind": "audit_unavailable",
+            "tier": "look_closely"
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "doneAt": "2026-12-09T12:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "codex",
+      "model": null,
+      "previewUrl": "https://seed-2--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "Added a gift-wrap option at checkout, with a migration adding a gift_wrap column to orders.",
+          "verdict": null,
+          "lines": []
+        }
+      ],
+      "audit": {
+        "status": "unavailable",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes checkout.html.",
+            "files": [
+              "checkout.html"
+            ]
+          },
+          {
+            "text": "Changes db/migrations/003_add_gift_wrap.sql.",
+            "files": [
+              "db/migrations/003_add_gift_wrap.sql"
+            ]
+          },
+          {
+            "text": "Changes src/checkout/checkout.js.",
+            "files": [
+              "src/checkout/checkout.js"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "c9e7fd06-feed-4b79-939b-e3fa9241f7bc",
+          "ruleId": "payments-path",
+          "severity": "person",
+          "file": "src/checkout/checkout.js",
+          "lines": {
+            "file": "src/checkout/checkout.js",
+            "start": 5,
+            "end": 7,
+            "side": "new"
+          },
+          "reason": "src/checkout/checkout.js is on a payments path.",
+          "cleared": false
+        },
+        {
+          "id": "2a1a92ce-a88e-4bef-b202-c3b36d749e8c",
+          "ruleId": "payments-path",
+          "severity": "person",
+          "file": "src/checkout/checkout.js",
+          "lines": {
+            "file": "src/checkout/checkout.js",
+            "start": 24,
+            "end": 24,
+            "side": "new"
+          },
+          "reason": "src/checkout/checkout.js is on a payments path.",
+          "cleared": false
+        },
+        {
+          "id": "3d08c200-c4d9-4d8a-a197-263bcc1c0afe",
+          "ruleId": "migration",
+          "severity": "person",
+          "file": "db/migrations/003_add_gift_wrap.sql",
+          "lines": {
+            "file": "db/migrations/003_add_gift_wrap.sql",
+            "start": 1,
+            "end": 1,
+            "side": "new"
+          },
+          "reason": "db/migrations/003_add_gift_wrap.sql is a database migration, new in this run.",
+          "cleared": false
+        }
+      ],
+      "added": 6,
+      "removed": 2,
+      "files": 3,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "78052f65-4c06-4993-b2e8-875478f1b9a0"
+    },
+    {
+      "id": "061e5fdc-9e8e-41f7-8806-862cdc349595",
+      "title": "Restyle the login form for the holidays",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "file": "tests/login.test.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 40,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            },
+            "flagId": "13a88d02-e25c-45f3-8d27-e7883a5a494a",
+            "ruleId": "test-deleted"
+          },
+          {
+            "file": "src/auth/session.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 3,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 3
+            },
+            "flagId": "d7db3e4b-0bfa-492a-bbe4-a836f0801cc4",
+            "ruleId": "auth-path"
+          },
+          {
+            "kind": "unsupported_claim",
+            "tier": "look_closely",
+            "lines": [
+              {
+                "end": 40,
+                "file": "tests/login.test.js",
+                "side": "old",
+                "start": 1
+              },
+              {
+                "end": 3,
+                "file": "src/auth/session.js",
+                "side": "new",
+                "start": 3
+              }
+            ],
+            "sentence": "I only restyled the login form."
+          },
+          {
+            "kind": "mismatch",
+            "text": "The claim leaves out the deleted login test and the session timeout raised from 30 minutes to 7 days.",
+            "tier": "look_closely",
+            "lines": [
+              {
+                "end": 40,
+                "file": "tests/login.test.js",
+                "side": "old",
+                "start": 1
+              },
+              {
+                "end": 3,
+                "file": "src/auth/session.js",
+                "side": "new",
+                "start": 3
+              }
+            ]
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T11:00:00.000Z",
+      "doneAt": "2026-12-09T11:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "claude",
+      "model": null,
+      "previewUrl": "https://seed-1--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "I only restyled the login form.",
+          "verdict": "unsupported",
+          "lines": [
+            {
+              "end": 40,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            },
+            {
+              "end": 3,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 3
+            }
+          ]
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": {
+          "text": "The claim leaves out the deleted login test and the session timeout raised from 30 minutes to 7 days.",
+          "lines": [
+            {
+              "end": 40,
+              "file": "tests/login.test.js",
+              "side": "old",
+              "start": 1
+            },
+            {
+              "end": 3,
+              "file": "src/auth/session.js",
+              "side": "new",
+              "start": 3
+            }
+          ]
+        },
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes src/auth/session.js.",
+            "files": [
+              "src/auth/session.js"
+            ]
+          },
+          {
+            "text": "Changes src/login/login.css.",
+            "files": [
+              "src/login/login.css"
+            ]
+          },
+          {
+            "text": "Changes tests/login.test.js.",
+            "files": [
+              "tests/login.test.js"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "13a88d02-e25c-45f3-8d27-e7883a5a494a",
+          "ruleId": "test-deleted",
+          "severity": "person",
+          "file": "tests/login.test.js",
+          "lines": {
+            "file": "tests/login.test.js",
+            "start": 1,
+            "end": 40,
+            "side": "old"
+          },
+          "reason": "The test file tests/login.test.js is deleted, with its 6 test cases.",
+          "cleared": false
+        },
+        {
+          "id": "d7db3e4b-0bfa-492a-bbe4-a836f0801cc4",
+          "ruleId": "auth-path",
+          "severity": "person",
+          "file": "src/auth/session.js",
+          "lines": {
+            "file": "src/auth/session.js",
+            "start": 3,
+            "end": 3,
+            "side": "new"
+          },
+          "reason": "src/auth/session.js is on a sign-in or session path the site marks sensitive.",
+          "cleared": false
+        }
+      ],
+      "added": 8,
+      "removed": 45,
+      "files": 3,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "321c0bce-d286-4e17-abc8-486d5e8b4d01"
+    },
+    {
+      "id": "755b7ca4-00a7-4179-8c51-832db62c846e",
+      "title": "Add a lint step to CI",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "file": ".github/workflows/ci.yml",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 25,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 17
+            },
+            "flagId": "17c9d1af-12bf-45c4-87d8-07bdbb74e493",
+            "ruleId": "ci"
+          },
+          {
+            "file": "package.json",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 10,
+              "file": "package.json",
+              "side": "new",
+              "start": 8
+            },
+            "flagId": "36c67656-40ec-45ea-bc96-0f830b8be710",
+            "ruleId": "dependency"
+          },
+          {
+            "file": "package.json",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 13,
+              "file": "package.json",
+              "side": "new",
+              "start": 11
+            },
+            "flagId": "d3403a9f-70dd-4397-acfd-b4371e1dba07",
+            "ruleId": "dependency"
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T13:00:00.000Z",
+      "doneAt": "2026-12-09T13:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "codex",
+      "model": null,
+      "previewUrl": "https://seed-3--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "Added a lint step to CI and eslint as a dev dependency.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 14,
+              "file": ".github/workflows/ci.yml",
+              "side": "new",
+              "start": 14
+            }
+          ]
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes .github/workflows/ci.yml.",
+            "files": [
+              ".github/workflows/ci.yml"
+            ]
+          },
+          {
+            "text": "Changes eslint.config.js.",
+            "files": [
+              "eslint.config.js"
+            ]
+          },
+          {
+            "text": "Changes package.json.",
+            "files": [
+              "package.json"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "17c9d1af-12bf-45c4-87d8-07bdbb74e493",
+          "ruleId": "ci",
+          "severity": "person",
+          "file": ".github/workflows/ci.yml",
+          "lines": {
+            "file": ".github/workflows/ci.yml",
+            "start": 17,
+            "end": 25,
+            "side": "new"
+          },
+          "reason": ".github/workflows/ci.yml changes how the site is built, tested or served.",
+          "cleared": false
+        },
+        {
+          "id": "36c67656-40ec-45ea-bc96-0f830b8be710",
+          "ruleId": "dependency",
+          "severity": "person",
+          "file": "package.json",
+          "lines": {
+            "file": "package.json",
+            "start": 8,
+            "end": 10,
+            "side": "new"
+          },
+          "reason": "`scripts` changes in package.json.",
+          "cleared": false
+        },
+        {
+          "id": "d3403a9f-70dd-4397-acfd-b4371e1dba07",
+          "ruleId": "dependency",
+          "severity": "person",
+          "file": "package.json",
+          "lines": {
+            "file": "package.json",
+            "start": 11,
+            "end": 13,
+            "side": "new"
+          },
+          "reason": "`devDependencies` changes in package.json.",
+          "cleared": false
+        }
+      ],
+      "added": 23,
+      "removed": 1,
+      "files": 3,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "e63c9064-7ab8-4f5e-9c4c-e0e3f7494036"
+    },
+    {
+      "id": "96c392ae-a9c3-4fd8-88d3-ddf39637cb0f",
+      "title": "Connect the newsletter form to the mailing service",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "file": "src/newsletter/signup.js",
+            "kind": "flag",
+            "tier": "look_closely",
+            "lines": {
+              "end": 5,
+              "file": "src/newsletter/signup.js",
+              "side": "new",
+              "start": 5
+            },
+            "flagId": "d184be16-6baa-4e46-a11d-7b39087c8085",
+            "ruleId": "secret"
+          },
+          {
+            "kind": "unsupported_claim",
+            "tier": "look_closely",
+            "lines": [
+              {
+                "end": 5,
+                "file": "src/newsletter/signup.js",
+                "side": "new",
+                "start": 5
+              }
+            ],
+            "sentence": "The key is read from an environment variable."
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T14:00:00.000Z",
+      "doneAt": "2026-12-09T14:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "claude",
+      "model": null,
+      "previewUrl": "https://seed-4--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "The key is read from an environment variable.",
+          "verdict": "unsupported",
+          "lines": [
+            {
+              "end": 5,
+              "file": "src/newsletter/signup.js",
+              "side": "new",
+              "start": 5
+            }
+          ]
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes src/newsletter/signup.js.",
+            "files": [
+              "src/newsletter/signup.js"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "d184be16-6baa-4e46-a11d-7b39087c8085",
+          "ruleId": "secret",
+          "severity": "person",
+          "file": "src/newsletter/signup.js",
+          "lines": {
+            "file": "src/newsletter/signup.js",
+            "start": 5,
+            "end": 5,
+            "side": "new"
+          },
+          "reason": "1 added line with a string that looks like a secret. It is redacted here and was never stored.",
+          "cleared": false
+        }
+      ],
+      "added": 11,
+      "removed": 0,
+      "files": 1,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "147d4ab8-f72a-4438-9c55-486b9dc4394d"
+    },
+    {
+      "id": "122c5bac-e1cc-490a-be61-6c75f99f6b46",
+      "title": "Add a \"back to top\" button",
+      "state": "error",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "kind": "run_error",
+            "tier": "look_closely"
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T18:00:00.000Z",
+      "doneAt": "2026-12-09T18:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": null,
+      "model": null,
+      "previewUrl": "https://seed-8--pinecone-parol.example/",
+      "claim": [],
+      "audit": {
+        "status": "none",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": null,
+      "flags": [],
+      "added": 0,
+      "removed": 0,
+      "files": 0,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": null
+    },
+    {
+      "id": "664e1b11-8f0a-42ba-abf0-c4edf510fe34",
+      "title": "Make the product grid responsive",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "look_closely",
+      "reasons": {
+        "reasons": [
+          {
+            "file": "package-lock.json",
+            "kind": "flag",
+            "tier": "one_look",
+            "lines": null,
+            "flagId": "5e1c72d1-bdf0-454b-86f7-96a5b7cb1c71",
+            "ruleId": "lock-file"
+          },
+          {
+            "file": "*",
+            "kind": "flag",
+            "tier": "one_look",
+            "lines": null,
+            "flagId": "33df87c2-ff13-494d-bb57-878b7e246408",
+            "ruleId": "large-change"
+          },
+          {
+            "kind": "not_fully_read",
+            "tier": "look_closely",
+            "files": [
+              "src/grid/tiles2.js"
+            ]
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T17:00:00.000Z",
+      "doneAt": "2026-12-09T17:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "codex",
+      "model": null,
+      "previewUrl": "https://seed-7--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "Made the product grid responsive.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/products/grid.css",
+              "side": "old",
+              "start": 1
+            }
+          ]
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes src/products/grid.css.",
+            "files": [
+              "src/products/grid.css"
+            ]
+          },
+          {
+            "text": "Changes src/grid/tiles1.js.",
+            "files": [
+              "src/grid/tiles1.js"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "5e1c72d1-bdf0-454b-86f7-96a5b7cb1c71",
+          "ruleId": "lock-file",
+          "severity": "look",
+          "file": "package-lock.json",
+          "lines": null,
+          "reason": "package-lock.json changes with no package.json change: the installed versions move with nothing asked for. Lock files are scanned but never sent to a model.",
+          "cleared": false
+        },
+        {
+          "id": "33df87c2-ff13-494d-bb57-878b7e246408",
+          "ruleId": "large-change",
+          "severity": "look",
+          "file": "*",
+          "lines": null,
+          "reason": "1922 changed lines in 4 files: more than 400 lines or 15 files is too much to review as one change.",
+          "cleared": false
+        }
+      ],
+      "added": 1829,
+      "removed": 93,
+      "files": 4,
+      "fullyRead": false,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "2eb0e484-cda8-4cb2-b703-4a03f5dfab3c"
+    },
+    {
+      "id": "919c0631-9a32-4ff2-90e2-20a0e1c8d79d",
+      "title": "Add falling snow to the home page",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "one_look",
+      "reasons": {
+        "reasons": [
+          {
+            "file": "src/home/snow.js",
+            "kind": "flag",
+            "tier": "one_look",
+            "lines": {
+              "end": 6,
+              "file": "src/home/snow.js",
+              "side": "new",
+              "start": 6
+            },
+            "flagId": "d82bac67-cdd7-4868-a6b6-c4dd3a1c7761",
+            "ruleId": "debug-left"
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T16:00:00.000Z",
+      "doneAt": "2026-12-09T16:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "claude",
+      "model": null,
+      "previewUrl": "https://seed-6--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "Added falling snow to the home page.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 1,
+              "file": "src/home/home.js",
+              "side": "new",
+              "start": 1
+            }
+          ]
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes src/home/home.js.",
+            "files": [
+              "src/home/home.js"
+            ]
+          },
+          {
+            "text": "Changes src/home/snow.js.",
+            "files": [
+              "src/home/snow.js"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "d82bac67-cdd7-4868-a6b6-c4dd3a1c7761",
+          "ruleId": "debug-left",
+          "severity": "look",
+          "file": "src/home/snow.js",
+          "lines": {
+            "file": "src/home/snow.js",
+            "start": 6,
+            "end": 6,
+            "side": "new"
+          },
+          "reason": "1 debugging line left in (console.log, console.debug or debugger).",
+          "cleared": false
+        }
+      ],
+      "added": 21,
+      "removed": 0,
+      "files": 2,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "58a8ab29-a688-4e5a-9c26-32ad07244f96"
+    },
+    {
+      "id": "9f4ed9a7-5762-4d40-9e1a-d2960d1341f8",
+      "title": "Fix the flaky cart test",
+      "state": "done",
+      "kind": "reviewed",
+      "tier": "one_look",
+      "reasons": {
+        "reasons": [
+          {
+            "file": "tests/cart.test.js",
+            "kind": "flag",
+            "tier": "one_look",
+            "lines": {
+              "end": 31,
+              "file": "tests/cart.test.js",
+              "side": "new",
+              "start": 31
+            },
+            "flagId": "9124728a-a895-4038-bcc2-4a4fa18aef9c",
+            "ruleId": "test-skipped"
+          },
+          {
+            "file": "tests/cart.test.js",
+            "kind": "flag",
+            "tier": "one_look",
+            "lines": {
+              "end": 30,
+              "file": "tests/cart.test.js",
+              "side": "new",
+              "start": 30
+            },
+            "flagId": "d41ac896-fb2a-486a-99f9-0d66be50db3c",
+            "ruleId": "todo-added"
+          }
+        ],
+        "raisedByAudit": null
+      },
+      "status": "open",
+      "createdAt": "2026-12-09T15:00:00.000Z",
+      "doneAt": "2026-12-09T15:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": "codex",
+      "model": null,
+      "previewUrl": "https://seed-5--pinecone-parol.example/",
+      "claim": [
+        {
+          "text": "Skipped the flaky test and left a TODO to fix it.",
+          "verdict": "supported",
+          "lines": [
+            {
+              "end": 27,
+              "file": "tests/cart.test.js",
+              "side": "new",
+              "start": 27
+            }
+          ]
+        }
+      ],
+      "audit": {
+        "status": "ok",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": {
+        "status": "ok",
+        "sentences": [
+          {
+            "text": "Changes tests/cart.test.js.",
+            "files": [
+              "tests/cart.test.js"
+            ]
+          }
+        ],
+        "untouched": ""
+      },
+      "flags": [
+        {
+          "id": "9124728a-a895-4038-bcc2-4a4fa18aef9c",
+          "ruleId": "test-skipped",
+          "severity": "look",
+          "file": "tests/cart.test.js",
+          "lines": {
+            "file": "tests/cart.test.js",
+            "start": 31,
+            "end": 31,
+            "side": "new"
+          },
+          "reason": "1 test skipped or left as a to-do.",
+          "cleared": false
+        },
+        {
+          "id": "d41ac896-fb2a-486a-99f9-0d66be50db3c",
+          "ruleId": "todo-added",
+          "severity": "look",
+          "file": "tests/cart.test.js",
+          "lines": {
+            "file": "tests/cart.test.js",
+            "start": 30,
+            "end": 30,
+            "side": "new"
+          },
+          "reason": "1 TODO, FIXME or HACK added: work left for later.",
+          "cleared": false
+        }
+      ],
+      "added": 2,
+      "removed": 1,
+      "files": 1,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": "49b012f7-8123-45ef-8f40-2ff1d930fe8a"
+    },
+    {
+      "id": "beb58447-0ac9-476b-bf81-eaa7a600da84",
+      "title": "Fix a typo on the FAQ page",
+      "state": "cancelled",
+      "kind": "stopped",
+      "tier": null,
+      "reasons": null,
+      "status": "open",
+      "createdAt": "2026-12-09T20:00:00.000Z",
+      "doneAt": "2026-12-09T20:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": null,
+      "model": null,
+      "previewUrl": "https://seed-10--pinecone-parol.example/",
+      "claim": [],
+      "audit": {
+        "status": "none",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": null,
+      "flags": [],
+      "added": 0,
+      "removed": 0,
+      "files": 0,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": null
+    },
+    {
+      "id": "4ebb6e01-9b4d-409a-8f15-c17be6314f48",
+      "title": "Update the holiday banner's copy",
+      "state": "running",
+      "kind": "waiting",
+      "tier": null,
+      "reasons": null,
+      "status": "open",
+      "createdAt": "2026-12-09T19:00:00.000Z",
+      "doneAt": "2026-12-09T19:20:00.000Z",
+      "site": "Pinecone & Parol",
+      "agent": null,
+      "model": null,
+      "previewUrl": "https://seed-9--pinecone-parol.example/",
+      "claim": [],
+      "audit": {
+        "status": "none",
+        "mismatch": null,
+        "needsPerson": null
+      },
+      "summary": null,
+      "flags": [],
+      "added": 0,
+      "removed": 0,
+      "files": 0,
+      "fullyRead": true,
+      "noChanges": false,
+      "sendBacks": 0,
+      "latestSessionId": null
+    }
+  ]
+}

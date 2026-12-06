@@ -29,7 +29,19 @@ export const theme = createTheme({
   components: {
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { minHeight: 44, paddingLeft: 18, paddingRight: 18, borderRadius: 10 } },
+      styleOverrides: {
+        root: {
+          minHeight: 44, paddingLeft: 18, paddingRight: 18, borderRadius: 10,
+          // The primary blue fills a button; as text on the dark surfaces it would fall under 4.5:1, so
+          // an outlined or text button uses the skim blue (look-and-feel.md, Contrast).
+          "&.MuiButton-outlined.MuiButton-colorPrimary:not(.Mui-disabled)": { color: tokens.skim, borderColor: tokens.skim },
+          "&.MuiButton-text.MuiButton-colorPrimary:not(.Mui-disabled)": { color: tokens.skim },
+        },
+      },
+    },
+    // MUI drops the outline for its own ripple; the look's 2px focus ring goes on every control instead.
+    MuiButtonBase: {
+      styleOverrides: { root: { "&.Mui-focusVisible": { outline: `2px solid ${tokens.skim}`, outlineOffset: 2 } } },
     },
     MuiDrawer: {
       styleOverrides: { paper: { backgroundColor: tokens.surface, backgroundImage: "none", borderColor: tokens.line } },

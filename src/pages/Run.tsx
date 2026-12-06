@@ -116,6 +116,11 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
             {card.tier && <Typography variant="body2">{TIER_INFO[card.tier].why}</Typography>}
           </Box>
 
+          {runStateLine(card) && (
+            <Box role="note" sx={{ border: `1px solid ${card.state === "error" ? tierTints.lookLine : tokens.line}`, background: card.state === "error" ? tierTints.lookFill : tokens.surface, borderRadius: "10px", p: "10px 14px" }}>
+              <Typography sx={{ color: card.state === "error" ? tokens["look-text"] : tokens.body }}>{runStateLine(card)}</Typography>
+            </Box>
+          )}
           {!card.fullyRead && (
             <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "10px", p: "10px 14px" }}>
               <Typography sx={{ color: tokens["one-text"] }}>Not fully read: part of this diff was over the size cap{run.diff?.filesLeftOut.length ? `: ${run.diff.filesLeftOut.join(", ")}` : ""}.</Typography>
@@ -133,7 +138,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
               <Box component="section" aria-labelledby="story" sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 <Typography id="story" component="h2" sx={h2}>The agent's story, checked line by line</Typography>
                 {card.audit.status === "unavailable" && <Typography sx={{ color: tokens["look-text"] }}>Audit unavailable: the second model's answer didn't check out, so this run is look closely.</Typography>}
-                {card.audit.status === "none" && !card.noChanges && <Typography variant="body2">{notAuditedLine(run.stamp?.aiStopped)}</Typography>}
+                {card.audit.status === "none" && !card.noChanges && card.kind === "reviewed" && card.state === "done" && <Typography variant="body2">{notAuditedLine(run.stamp?.aiStopped)}</Typography>}
                 {card.claim.length === 0 ? (
                   <Typography variant="body2">The agent left no summary of its own.</Typography>
                 ) : (
@@ -210,7 +215,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
             <Box sx={{ display: "flex", flexDirection: "column", gap: "24px", minWidth: 0 }}>
               <Box component="section" aria-labelledby="flags" sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 <Typography id="flags" component="h2" sx={h2}>Flags{unanswered.length ? ` (${unanswered.length} to answer)` : openFlags.length ? " (all answered)" : ""}</Typography>
-                {card.flags.length === 0 && <Typography variant="body2">No flags: the rules found nothing that needs a person.</Typography>}
+                {card.flags.length === 0 && <Typography variant="body2">{card.kind === "reviewed" ? "No flags: the rules found nothing that needs a person." : "Not read yet: the rules read a run once it has finished."}</Typography>}
                 {workspace === "live" && !canAct && card.flags.length > 0 && <Typography variant="body2">Read-only: only the signed-in reviewer can answer here.</Typography>}
                 {workspace === "demo" && card.flags.length > 0 && <Typography variant="body2">Your answers are kept for you only, in this browser.</Typography>}
                 {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
@@ -244,4 +249,12 @@ function notAuditedLine(why: "budget" | "off" | null | undefined): string {
   if (why === "budget") return "Not audited yet: today's AI budget is spent, so no model was asked. The next collection tries again; the sentences below aren't checked.";
   if (why === "off") return "Not audited: the AI Gateway is off here. The sentences below aren't checked.";
   return "Not audited yet: the call didn't go through. The next collection tries again; the sentences below aren't checked.";
+}
+
+/** What the run's own state means for this review (Phase 5, task 4): failed, stopped, or still working. */
+function runStateLine(card: { kind: string; state: string }): string | null {
+  if (card.kind === "reviewed" && card.state === "error") return "The run ended in an error. Look at it on Netlify before anything else; its flags below come from what it changed.";
+  if (card.kind === "stopped") return "The run was cancelled before it finished, so it has no tier. Nothing here needs a decision.";
+  if (card.kind === "waiting") return "Still working: this run is picked up by the next morning's collection, and reviewed then.";
+  return null;
 }

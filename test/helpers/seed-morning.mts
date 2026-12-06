@@ -58,10 +58,10 @@ export function scripted(r: Received) {
  * Collects and reviews the ten stand-in seed runs into `workspace`, through the real collector and
  * review step. `tweak` can change a fake run (its state, or more sessions) before the collection.
  */
-export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live", opts: { db?: Db; tweak?: (run: FakeRun, n: number) => void; rulesFetch?: typeof fetch; creditsPerDay?: number } = {}) {
+export async function seedMorning(fake: FakeGateway, workspace: "demo" | "live", opts: { db?: Db; tweak?: (run: FakeRun, n: number) => void; rulesFetch?: typeof fetch; creditsPerDay?: number; respond?: (r: Received) => { text: string } } = {}) {
   const db = opts.db ?? (await testDb()).db;
   fake.received = [];
-  fake.respond = scripted;
+  fake.respond = opts.respond ?? scripted;
   const api = new FakeAgentRunners();
   // sample-site/OVERNIGHT.md's rules; with `rulesFetch`, read from the site's production URL by the collector instead.
   await db.insert(sites).values({ workspaceId: workspace, netlifySiteId: "site-1", netlifyAccountId: "acct-1", name: "Pinecone & Parol", productionUrl: "https://shop.example", rules: opts.rulesFetch ? null : { sensitivePaths: ["src/auth/**"], excludedPaths: ["styles/vendor/**"], notes: [] } });

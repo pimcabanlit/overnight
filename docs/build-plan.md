@@ -383,6 +383,24 @@ wait for a free run slot and Pim's go-ahead.
    keyboard reachable; readable contrast; every animation with a reduced-motion version.
    Done when: every page has been opened in each state at 375px and 1280px, with a screenshot, against
    `look-and-feel.md`, reduced motion on and off, with no console errors.
+   Status (Dec 6): done locally. `scripts/check-pages.mjs` opens every page in each state, at both widths
+   and with reduced motion off and on, and saves a screenshot of each (126 in all, in the project's
+   files under `overnight/phase-5/states`). The states are loading, failed (every read a 500), a quiet
+   night, the budget spent, and the live workspace from a real review against the fakes
+   (`scripts/fixtures/morning-states.json`, `run-states.json`): a run still working, one cancelled, one
+   failed, one over the size cap, one with its audit unavailable, all under a collection that failed on an
+   expired token. The same script now checks text contrast against WCAG 2.2 AA over the real background,
+   that the keyboard reaches the skip link first with the 2px ring on every stop, and that nothing moves
+   with reduced motion. The checks found, and this task fixed:
+   - outlined buttons at 2.6:1;
+   - no focus ring on MUI buttons;
+   - a white flash on every load;
+   - two empty lines in the trends' tier panel;
+   - "not audited, the call didn't go through" and "No flags" on runs that hadn't finished;
+   - "not fully read" on a failed run with no diff.
+
+   It also fixed the send-back step's flake with screenshots. Left for the Deploy Preview: the same
+   pages by eye.
 
 **Feature freeze: end of Sun Dec 13.** After this, only bug fixes and submission material.
 
