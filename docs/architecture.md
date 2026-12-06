@@ -374,8 +374,10 @@ Web-standard transport, stateless (no session; a fresh server per request, JSON 
 | `get_team_rules` | The scanner's 13 rules in plain words with their severity, and each site's rules file: sensitive paths, excluded paths, notes |
 | `get_review_history` | The last 7 or 14 days by agent (reviewed, sent back, approved), the folders flagged most, the reviewer's answers per rule; one agent with `agent` |
 
-It needs no secret because it serves only what the site already shows anyone (both workspaces are public to
-read), and nothing that depends on a visitor's cookie. It calls no model and no Agent Runners endpoint, writes
+It needs no secret because it serves only what is already public: both workspaces are public to read, and a
+site's rules lists (which the morning page only counts) come from its rules file, which the collector reads from
+the site's public production URL. Nothing depends on a visitor's cookie, and an error is answered in plain words,
+never with the database's own message. It calls no model and no Agent Runners endpoint, writes
 nothing, and so carries no rate-limit rule (Personal's two are on the functions that spend). The request is
 capped at `MCP_BODY_MAX_BYTES`, every argument is checked by its schema, and a run is looked up only in the
 workspace named. The server's instructions and every answer say that titles, tasks, claims, summaries, file

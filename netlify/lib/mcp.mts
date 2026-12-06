@@ -1,8 +1,9 @@
 // An MCP endpoint for agents (build plan, Phase 6, task 3; docs/architecture.md, The MCP endpoint): before
 // an agent starts, it can read the morning, one run's review, the team's rules and its own review history,
 // through the official MCP SDK's Web-standard Streamable HTTP transport, stateless, one server per request.
-// Read-only, no sign-in and no secret: every tool serves only what the site already shows anyone (the demo
-// and live workspaces are public to read), through the same functions as the pages. It calls no model and
+// Read-only, no sign-in and no secret: every tool serves only what is already public (the demo and live
+// workspaces are public to read; a site's rules lists come from its rules file, which the collector reads
+// from the site's public production URL), through the same functions as the pages. It calls no model and
 // no Agent Runners endpoint, so it spends nothing. Everything it returns that came from an agent's run
 // (titles, tasks, claims, diffs, summaries of them) is untrusted data, and every answer says so.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -70,6 +71,18 @@ function brief(c: Card) {
   };
 }
 
+/** A tool's handler, with any error answered in plain words: a database's own message never reaches the caller. */
+function safe<A>(name: string, fn: (args: A) => Promise<ReturnType<typeof text> & { isError?: boolean }>) {
+  return async (args: A) => {
+    try {
+      return await fn(args);
+    } catch (e) {
+      console.error(`mcp ${name} failed`, e instanceof Error ? e.name : "error");
+      return { ...text({ error: "unavailable", message: "Overnight couldn't read that just now. Try again in a moment." }), isError: true };
+    }
+  };
+}
+
 /** One server with the four read tools, built fresh for each request. */
 export function buildMcpServer(deps: McpDeps): McpServer {
   const server = new McpServer({ name: "overnight", version: "1.0.0" }, { instructions: INSTRUCTIONS });
@@ -82,7 +95,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
       inputSchema: { workspace },
       annotations: READ,
     },
-    async ({ workspace: ws }) => {
+    safe("get_morning", async ({ workspace: ws }) => {
       const m = await morning(await deps.db(), ws as Workspace);
       return text({
         workspace: m.workspace,
@@ -93,7 +106,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
         models: m.models,
         runs: m.runs.map(brief),
       });
-    },
+    }),
   );
 
   server.registerTool(
@@ -108,7 +121,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
       },
       annotations: READ,
     },
-    async ({ workspace: ws, runId, includeDiff }) => {
+    safe("get_run_review", async ({ workspace: ws, runId, includeDiff }) => {
       const r = await runDetail(await deps.db(), ws as Workspace, runId);
       if (!r) return { ...text({ error: "not_found", message: "No run with that id in this workspace." }), isError: true };
       const c = r.card;
@@ -131,7 +144,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
         fullyRead: c.fullyRead,
         ...(includeDiff && r.diff ? { diff: r.diff.files } : {}),
       });
-    },
+    }),
   );
 
   server.registerTool(
@@ -142,7 +155,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
       inputSchema: { workspace },
       annotations: READ,
     },
-    async ({ workspace: ws }) => {
+    safe("get_team_rules", async ({ workspace: ws }) => {
       const db = await deps.db();
       const rows = await db.select().from(sites).where(eq(sites.workspaceId, ws));
       return text({
@@ -157,7 +170,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
           notes: s.rules?.notes ?? [],
         })),
       });
-    },
+    }),
   );
 
   server.registerTool(
@@ -172,7 +185,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
       },
       annotations: READ,
     },
-    async ({ workspace: ws, agent, days }) => {
+    safe("get_review_history", async ({ workspace: ws, agent, days }) => {
       // The same decisions the trends page counts: nobody's in the demo, the reviewer's in the live workspace.
       const actor: Actor | null = ws === "live" ? { kind: "reviewer", id: REVIEWER_ID } : null;
       const t = await trends(await deps.db(), ws as Workspace, days, actor);
@@ -185,7 +198,7 @@ export function buildMcpServer(deps: McpDeps): McpServer {
         pathsFlaggedMost: t.paths,
         rules: t.rules,
       });
-    },
+    }),
   );
 
   return server;

@@ -125,3 +125,14 @@ test("the route: POST only, a capped body, never cached, no secret and no rate-l
   const src = await readFile(new URL("../netlify/lib/mcp.mts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /gatewayFromEnv|agentRunnersFromEnv|Netlify\.env/, "it spends nothing and reads no secret");
 });
+
+test("a failing database is answered in plain words, never with its own message", async () => {
+  const client = new Client({ name: "test-agent", version: "1.0.0" });
+  const failing = async (): Promise<Db> => { throw new Error('relation "secret_internal_table" does not exist'); };
+  await client.connect(new StreamableHTTPClientTransport(new URL(URL_), { fetch: async (input, init) => handleMcp(new Request(input, init), { db: failing }) }));
+  const r = await client.callTool({ name: "get_morning", arguments: {} });
+  assert.equal(r.isError, true);
+  assert.equal(body(r).error, "unavailable");
+  assert.ok(!JSON.stringify(r).includes("secret_internal_table"));
+  await client.close();
+});
