@@ -69,7 +69,7 @@ function groupsOf(calls: GatewayCall[]): Group[] {
   return out;
 }
 
-const COLS = { xs: "22px minmax(0, 1fr) auto", md: "22px minmax(0, 1fr) 150px 90px 64px" } as const;
+const COLS = { xs: "22px minmax(0, 1fr) auto", md: "22px minmax(0, 1fr) 150px 190px 64px" } as const;
 const numSx = { gridRow: "1 / span 2", alignSelf: "center", textAlign: "right", fontFamily: fonts.mono, fontSize: 13, color: tokens.body } as const;
 const wide = { display: { xs: "none", md: "block" } } as const;
 
@@ -77,7 +77,23 @@ function Purpose({ p }: { p: string }) {
   return <Box component="span" sx={{ mr: "6px", fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: tokens.muted }}>{PURPOSES[p] ?? p}</Box>;
 }
 
-function Row({ status, title, href, meta, tokensIn, tokensOut, cost, last }: { status: Status; title: ReactNode; href: string | null; meta: ReactNode; tokensIn: number; tokensOut: number; cost: number; last: string }) {
+/** One share of a column's largest value, as a bar's width (Night Chart: every row is a small bar chart on one scale). */
+const pct = (v: number, max: number) => `${max > 0 ? Math.max(2, Math.round((100 * v) / max)) : 0}%`;
+type Scale = { tokens: number; cost: number };
+
+/** A dot per call: filled when answered, hollow coral when the answer didn't check out, hollow amber when not sent. */
+function CallDots({ calls }: { calls: GatewayCall[] }) {
+  return (
+    <Box component="span" aria-hidden="true" sx={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "flex-end", gap: "4px", maxWidth: 64 }}>
+      {calls.map((c) => {
+        const tone = c.outcome === "ok" ? null : c.outcome === "refused_budget" ? tokens.one : tokens.look;
+        return <Box component="span" key={c.id} sx={{ width: 9, height: 9, borderRadius: "50%", boxSizing: "border-box", ...(tone ? { border: `1.5px solid ${tone}` } : { background: tokens.muted }) }} />;
+      })}
+    </Box>
+  );
+}
+
+function Row({ status, title, href, meta, tokensIn, tokensOut, cost, last, scale, dots }: { status: Status; title: ReactNode; href: string | null; meta: ReactNode; tokensIn: number; tokensOut: number; cost: number; last: string; scale: Scale; dots?: GatewayCall[] }) {
   return (
     <Box component="li" sx={{ display: "grid", gridTemplateColumns: COLS, gap: "4px 16px", alignItems: "center", p: "12px 18px", borderTop: `1px solid ${tokens.raised}`, "&:first-of-type": { borderTop: 0 }, "&:hover": { background: tokens.raised } }}>
       <StatusIcon status={status} />
@@ -85,9 +101,22 @@ function Row({ status, title, href, meta, tokensIn, tokensOut, cost, last }: { s
         {href ? <Box component={RouterLink} to={href} sx={{ color: "inherit", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>{title}</Box> : title}
       </Box>
       <Box sx={{ gridColumn: 2, gridRow: 2, display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "0 10px", fontSize: 13, color: tokens.muted }}>{meta}</Box>
-      <Box sx={{ ...numSx, ...wide, gridColumn: 3 }}>{k(tokensIn)} → {k(tokensOut)}</Box>
-      <Box sx={{ ...numSx, gridColumn: { xs: 3, md: 4 } }}>{cost.toFixed(3)}</Box>
-      <Box sx={{ ...numSx, ...wide, gridColumn: 5 }}>{last}</Box>
+      <Box sx={{ ...numSx, ...wide, gridColumn: 3, textAlign: "left" }}>
+        <Box component="span" aria-hidden="true" sx={{ display: "flex", flexDirection: "column", gap: "3px", mb: "6px" }}>
+          <Box component="span" sx={{ height: 5, borderRadius: "999px", background: tokens.primary, width: pct(tokensIn, scale.tokens) }} />
+          <Box component="span" sx={{ height: 5, borderRadius: "999px", background: tokens.skim, width: pct(tokensOut, scale.tokens) }} />
+        </Box>
+        {k(tokensIn)} → {k(tokensOut)}
+      </Box>
+      <Box sx={{ ...numSx, gridColumn: { xs: 3, md: 4 }, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "10px" }}>
+        <Box component="span" aria-hidden="true" sx={{ display: { xs: "none", md: "block" }, flex: 1, height: 10, borderRadius: "999px", background: tokens.inset, overflow: "hidden" }}>
+          <Box component="span" sx={{ display: "block", height: "100%", borderRadius: "999px", background: `linear-gradient(90deg, ${tokens.line}, ${tokens.primary})`, width: pct(cost, scale.cost) }} />
+        </Box>
+        <span>{cost.toFixed(3)}</span>
+      </Box>
+      <Box sx={{ ...numSx, ...wide, gridColumn: 5 }}>
+        {dots ? <><CallDots calls={dots} /><Box component="span" sx={hidden}>{last}</Box></> : last}
+      </Box>
     </Box>
   );
 }
@@ -97,12 +126,12 @@ const Dot = () => <Box component="span" aria-hidden="true" sx={{ opacity: 0.5 }}
 function Filter({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
   return (
     <Box component="label" sx={{ position: "relative", display: "inline-flex", alignItems: "center", gap: "6px", fontSize: 14, color: tokens.muted }}>
-      <Box component="span" sx={hidden}>{label}</Box>
+      <span>{label}</span>
       <Box
         component="select"
         value={value}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
-        sx={{ font: "inherit", fontSize: 14, color: value ? tokens.ink : tokens.muted, background: tokens.raised, border: `1px solid ${value ? tokens.line : "transparent"}`, borderRadius: "6px", minHeight: 32, maxWidth: 220, px: "6px", cursor: "pointer", "&:hover": { color: tokens.ink } }}
+        sx={{ font: "inherit", fontSize: 14, color: tokens.ink, background: tokens.inset, border: `1px solid ${value ? tokens.primary : tokens.line}`, borderRadius: "999px", minHeight: 40, maxWidth: 220, px: "12px", cursor: "pointer", "&:hover": { borderColor: tokens.primary } }}
       >
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </Box>
@@ -134,6 +163,11 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
     return [...list].sort(sort === "oldest" ? (a, b) => at(a) - at(b) : sort === "credits" ? (a, b) => (b.credits ?? 0) - (a.credits ?? 0) : (a, b) => at(b) - at(a));
   }, [calls, purpose, model, run, sort]);
   const groups = groupsOf(shown);
+  const items = view === "runs" ? groups.map((g) => g.calls) : shown.map((c) => [c]);
+  const scale: Scale = {
+    tokens: Math.max(0, ...items.map((cs) => Math.max(sumOf(cs, (c) => c.inputTokens), sumOf(cs, (c) => c.outputTokens)))),
+    cost: Math.max(0, ...items.map((cs) => sumOf(cs, (c) => c.credits))),
+  };
   if (sort === "credits") groups.sort((a, b) => sumOf(b.calls, (c) => c.credits) - sumOf(a.calls, (c) => c.credits));
 
   const answered = calls.filter((c) => c.outcome === "ok").length;
@@ -164,13 +198,13 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
         {providers > 0 && total(providers, `${providers === 1 ? "provider" : "providers"}, through AI Gateway`)}
       </Box>
 
-      <Box component="section" aria-label="AI Gateway calls" sx={{ border: `1px solid ${tokens.line}`, borderRadius: "12px", overflow: "hidden", background: tokens.surface }}>
-        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 22px", px: "18px", py: "4px", background: tokens.raised, borderBottom: `1px solid ${tokens.line}` }}>
+      <Box component="section" aria-label="AI Gateway calls" sx={{ border: `1px solid ${tokens.line}`, borderRadius: "20px", overflow: "hidden", background: tokens.surface }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 22px", px: "18px", py: "10px", background: tokens.inset, borderBottom: `1px solid ${tokens.line}` }}>
           <Tabs
             value={view}
             onChange={(_, v: string) => set("view", v === "calls" ? "calls" : "")}
             aria-label="Show the calls"
-            sx={{ minHeight: 44, "& .MuiTabs-indicator": { background: tokens.primary, height: 3 } }}
+            sx={{ minHeight: 44, "& .MuiTabs-indicator": { display: "none" } }}
           >
             {(["runs", "calls"] as const).map((v) => (
               <Tab
@@ -179,24 +213,24 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
                 label={
                   <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                     {v === "runs" ? "By run" : "Every call"}
-                    <Box component="span" sx={{ minWidth: 22, px: "7px", borderRadius: "999px", background: tokens.surface, fontFamily: fonts.mono, fontSize: 12, lineHeight: "20px", color: tokens.body }}>{v === "runs" ? groups.length : shown.length}</Box>
+                    <Box component="span" sx={{ fontWeight: 400, color: tokens.faint }}>{v === "runs" ? groups.length : shown.length}</Box>
                   </Box>
                 }
-                sx={{ minHeight: 44, minWidth: 0, px: "4px", mr: "14px", textTransform: "none", fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: tokens.muted, "&.Mui-selected": { color: tokens.ink } }}
+                sx={{ minHeight: 44, minWidth: 0, px: "16px", mr: "4px", borderRadius: "999px", textTransform: "none", fontFamily: fonts.body, fontSize: 15, fontWeight: 500, color: tokens.muted, "&.Mui-selected": { color: tokens.ink, background: tokens.raised } }}
               />
             ))}
           </Tabs>
-          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px", pl: { md: "22px" }, borderLeft: { md: `1px solid ${tokens.line}` } }}>
-            <Filter label="Purpose" value={purpose} onChange={(v) => set("purpose", v)} options={[["", "Purpose: all"], ...purposes.map((p) => [p, PURPOSES[p] ?? p] as [string, string])]} />
-            <Filter label="Model" value={model} onChange={(v) => set("model", v)} options={[["", "Model: all"], ...models.map((m) => [m, m] as [string, string])]} />
-            <Filter label="Run" value={run} onChange={(v) => set("run", v)} options={[["", "Run: all"], ...runs]} />
-            <Filter label="Sort" value={sort === "newest" ? "" : sort} onChange={(v) => set("sort", v)} options={[["", "Newest"], ["oldest", "Oldest"], ["credits", "Most credits"]]} />
+          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px", pl: { md: "8px" } }}>
+            <Filter label="Purpose" value={purpose} onChange={(v) => set("purpose", v)} options={[["", "all"], ...purposes.map((p) => [p, PURPOSES[p] ?? p] as [string, string])]} />
+            <Filter label="Model" value={model} onChange={(v) => set("model", v)} options={[["", "all"], ...models.map((m) => [m, m] as [string, string])]} />
+            <Filter label="Run" value={run} onChange={(v) => set("run", v)} options={[["", "all"], ...runs]} />
+            <Filter label="Sort" value={sort === "newest" ? "" : sort} onChange={(v) => set("sort", v)} options={[["", "newest"], ["oldest", "oldest"], ["credits", "most credits"]]} />
           </Box>
         </Box>
-        <Box aria-hidden="true" sx={{ display: "grid", gridTemplateColumns: COLS, gap: "16px", px: "18px", py: "8px", borderBottom: `1px solid ${tokens.line}`, fontSize: 12, letterSpacing: "0.05em", textTransform: "uppercase", color: tokens.muted, "& span": { textAlign: "right" } }}>
+        <Box aria-hidden="true" sx={{ display: "grid", gridTemplateColumns: COLS, gap: "16px", px: "18px", py: "8px", borderBottom: `1px solid ${tokens.line}`, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase", color: tokens.faint, "& span": { textAlign: "right" } }}>
           <span />
           <Box component="span" sx={{ textAlign: "left !important" }}>{view === "runs" ? "Run" : "Call"}</Box>
-          <Box component="span" sx={wide}>Tokens in → out</Box>
+          <Box component="span" sx={{ ...wide, textAlign: "left !important" }}>Tokens in → out</Box>
           <span>Credits</span>
           <Box component="span" sx={wide}>{view === "runs" ? "Calls" : "Time"}</Box>
         </Box>
@@ -218,7 +252,9 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
                       tokensIn={sumOf(g.calls, (c) => c.inputTokens)}
                       tokensOut={sumOf(g.calls, (c) => c.outputTokens)}
                       cost={sumOf(g.calls, (c) => c.credits)}
-                      last={String(g.calls.length)}
+                      last={`${g.calls.length} ${g.calls.length === 1 ? "call" : "calls"}`}
+                      scale={scale}
+                      dots={g.calls}
                       meta={
                         <>
                           {kinds.map(([p, m], i) => (
@@ -249,6 +285,7 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
                       tokensOut={c.outputTokens ?? 0}
                       cost={c.credits ?? 0}
                       last={c.ms === null ? "–" : `${(c.ms / 1000).toFixed(1)} s`}
+                      scale={scale}
                       meta={
                         <>
                           <Box component="span" sx={{ fontFamily: fonts.mono }}>{c.provider} · {c.model}</Box>
@@ -268,6 +305,8 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
       </Box>
       <Typography variant="body2" sx={{ color: tokens.muted }}>
         Each run opens its own page of calls, with exactly the text each model received. An answer that didn't check out is still billed, and listed.
+        Bars share one scale per column: tokens in (periwinkle) and out (mint), and credits against the largest row shown. A dot is one call; a hollow
+        dot is one that didn't check out (coral) or wasn't sent (amber).
       </Typography>
     </>
   );

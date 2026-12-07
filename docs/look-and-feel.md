@@ -14,14 +14,28 @@ page from the read routes: on a card, flags of the same rule share one link with
 in a diff, the selected lines carry a 6px `--one` edge and a stronger tint, and ligatures are off so the
 text is exactly the diff's.
 
-**Night Chart (Dec 7).** Pim restyled the app from an "Information is Beautiful" reference set: the
-same layout, screens and words, in a new palette, type and shape, chosen from three directions on the design
-canvas "Overnight, infographic direction (experiment)" (A, Night Chart, over B, Daybreak, and C, Headline
-Poster). The page is a night sky that lightens as runs are cleared; coral, amber and mint are the three tiers
-and nothing else; periwinkle is the one interactive colour; numbers are large and thin (Outfit 200). The
-canvas's own extra pictures (a timeline of the night, a stat strip, a "0.55 credits" hero) were left out on
-Pim's word: only the look was applied. The Colour, Type and Shapes sections below are Night Chart's; the
-clickable mockup still shows the layout, in the old First light colours.
+**Night Chart (Dec 7).** Pim restyled the app from an "Information is Beautiful" reference set, chosen
+from three directions on the design canvas "Overnight, infographic direction (experiment)" (A, Night Chart,
+over B, Daybreak, and C, Headline Poster). The page is a night sky that lightens as runs are cleared; coral,
+amber and mint are the three tiers and nothing else; periwinkle is the one interactive colour; numbers are
+large and thin (Outfit 200). The app follows the canvas's screens, with the app's own words, except three
+pictures Pim left out: the timeline of the night ("The night, run by run"), the AI Gateway stat strip, and
+the "3 of 5 files went to two models … 0.55" hero. What each screen gained:
+
+- **The morning:** a hero beside the count by tier drawn as capsule bars on one scale (each bar a filter,
+  look closely glowing); each card shows what the agent says, struck where the audit doesn't support it,
+  the flags as chips, and a +/− bar on the morning's shared scale (square root of lines changed).
+- **A run:** three steps above the tabs, "1 · The agent says", "2 · The diff does" (each file's +/− bars on
+  one scale, a file opening its lines) and "3 · The audit finds" (the unsupported count, large); the flags
+  in a panel.
+- **AI Gateway:** the list as a bar table (twin token bars, a credit capsule, one dot per call, hollow for a
+  refusal), capsule filters and pill tabs; a run's page adds "Where the diff went" in four steps.
+- **Try your own diff:** today's tries as dots, a size meter under the diff, "Where your paste goes" beside
+  the form, and the review as three panels (flags, the claim audited, in plain words).
+- **The self-check:** before and after the change as capsule bars per measure, the setup strip with the
+  changed prompt marked, the exam as a grid of cards (a miss outlined in coral), earlier scores with dots.
+
+The clickable mockup still shows the older layout, in the First light colours.
 
 **The reference** is the clickable mockup in [mockup/index.html](mockup/index.html): open it in a
 browser. Where this page and the mockup differ, this page wins. The mockup's shortcuts are listed under
