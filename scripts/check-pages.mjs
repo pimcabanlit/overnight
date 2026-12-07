@@ -367,9 +367,7 @@ for (const width of [375, 1280]) {
     const groupsWanted = new Set(sentMorning.calls.map((c) => c.runId ?? `none:${c.purpose}`)).size;
     const rowsNow = () => page.getByRole("region", { name: "AI Gateway calls" }).getByRole("listitem").count();
     const rowsBecome = async (n) => { for (let i = 0; i < 20 && (await rowsNow()) !== n; i++) await page.waitForTimeout(100); };
-    if ((await rowsNow()) !== groupsWanted) problems.push(`gateway at ${width}: ${await rowsNow()} rows by run, not ${groupsWanted}`);
-    await page.getByRole("tab", { name: /^Every call/ }).click();
-    await rowsBecome(sentMorning.calls.length);
+    // Every call is the default view (Pim, Dec 7); "By run" groups them.
     if ((await rowsNow()) !== sentMorning.calls.length) problems.push(`gateway at ${width}: ${await rowsNow()} rows for every call, not ${sentMorning.calls.length}`);
     await page.getByLabel("Purpose").selectOption("audit");
     const audits = sentMorning.calls.filter((c) => c.purpose === "audit").length;
@@ -377,6 +375,9 @@ for (const width of [375, 1280]) {
     if ((await rowsNow()) !== audits) problems.push(`gateway at ${width}: the audit filter shows ${await rowsNow()} rows, not ${audits}`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `gateway-calls-${width}.png`), fullPage: true });
     await page.goto(base + "/sent?workspace=live", { waitUntil: "networkidle" });
+    await page.getByRole("tab", { name: /^By run/ }).click();
+    await rowsBecome(groupsWanted);
+    if ((await rowsNow()) !== groupsWanted) problems.push(`gateway at ${width}: ${await rowsNow()} rows by run, not ${groupsWanted}`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `gateway-runs-${width}.png`), fullPage: true });
     await page.getByRole("region", { name: "AI Gateway calls" }).getByRole("link").first().click();
     await page.waitForURL(/\/runs\/[^/]+\/sent\?workspace=live/).catch(() => problems.push(`gateway at ${width}: a run's row doesn't open its calls`));

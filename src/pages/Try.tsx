@@ -54,8 +54,7 @@ export function Try() {
     <>
       <Box component="section" aria-label="Try your own diff" sx={{ display: "flex", flexWrap: "wrap", gap: "28px 40px", alignItems: "flex-end" }}>
         <Box sx={{ flex: "999 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: "14px" }}>
-          <Box sx={{ fontSize: 13, letterSpacing: "0.14em", textTransform: "uppercase", color: tokens.faint }}>Try your own diff</Box>
-          <Typography variant="h1">Review a diff of your own</Typography>
+          <Typography variant="h1">Paste a diff and see <Box component="span" sx={{ color: tokens.one }}>what Overnight would flag</Box></Typography>
           <Typography sx={{ fontSize: 18, fontWeight: 300, color: tokens.muted, maxWidth: 640 }}>
             Paste a unified diff (the output of <Mono>git diff</Mono>), and what the agent says it did if you have it. Overnight runs the same rules, summary,
             audit and tier a morning does, live.

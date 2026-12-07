@@ -36,9 +36,6 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
     <>
       <Box component="section" aria-label="This morning" sx={{ display: "flex", flexWrap: "wrap", gap: "32px 40px", alignItems: "stretch" }}>
         <Box sx={{ flex: "999 1 480px", minWidth: 0, display: "flex", flexDirection: "column", gap: "16px", justifyContent: "center" }}>
-          <Box sx={{ fontSize: 13, letterSpacing: "0.14em", textTransform: "uppercase", color: tokens.faint }}>
-            {workspace === "demo" ? "Demo workspace" : "Your workspace"}{collectedAt ? ` · collected ${when(collectedAt)}` : ""}
-          </Box>
           <Typography variant="h1">{headline(m, waiting.length, allCleared)}</Typography>
           <Typography sx={{ fontSize: 18, fontWeight: 300, color: tokens.muted, maxWidth: 600 }}>{intro(m)}</Typography>
           {m && (
@@ -192,7 +189,7 @@ function Group({ title, why, dot, glow, cards, base, scale, plain }: { title: st
 function TierChart({ m, filter, setFilter }: { m: MorningBody; filter: Tier | null; setFilter: (t: Tier | null) => void }) {
   const most = Math.max(1, ...TIER_ORDER.map((t) => m.counts[t]));
   return (
-    <Box component="figure" sx={{ m: 0, flex: "1 1 340px", minWidth: 0, display: "flex", flexDirection: "column", gap: "10px", p: "20px 20px 14px", borderRadius: "20px", border: `1px solid ${tokens.line}`, background: tokens.inset }}>
+    <Box component="figure" aria-label="Runs by tier" sx={{ m: 0, flex: "1 1 340px", minWidth: 0, display: "flex", flexDirection: "column", gap: "10px", p: "20px", borderRadius: "20px", border: `1px solid ${tokens.line}`, background: tokens.inset }}>
       <Box role="group" aria-label="Filter by tier" sx={{ display: "flex", gap: "12px", alignItems: "stretch", minHeight: 250 }}>
         {TIER_ORDER.map((t) => {
           const info = TIER_INFO[t];
@@ -221,15 +218,14 @@ function TierChart({ m, filter, setFilter }: { m: MorningBody; filter: Tier | nu
                   boxShadow: t === "look_closely" && n ? `0 0 30px ${info.line}` : "none", transition: "height 400ms ease",
                 }}
               />
-              <Box component="span" sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2px", pt: "8px", borderTop: `1px solid ${tokens.line}`, width: "100%", lineHeight: 1.3 }}>
-                <Box component="b" sx={{ fontSize: 15, fontWeight: 500, color: info.text }}>{info.name}</Box>
+              <Box component="span" sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: "2px", pt: "8px", borderTop: `1px solid ${tokens.line}`, width: "100%", minHeight: 76, lineHeight: 1.3 }}>
+                <Box component="b" sx={{ fontSize: 15, fontWeight: 500, color: info.text, whiteSpace: "nowrap" }}>{info.name}</Box>
                 <Box component="span" sx={{ fontSize: 13, color: tokens.muted, textAlign: "center" }}>{info.hint}</Box>
               </Box>
             </Box>
           );
         })}
       </Box>
-      <Box component="figcaption" sx={{ fontSize: 13, color: tokens.faint }}>Runs by tier. Press one to show only its cards.</Box>
     </Box>
   );
 }

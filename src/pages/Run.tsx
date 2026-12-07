@@ -169,8 +169,6 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
             </Box>
           )}
 
-          <Story run={run} onSelect={select} />
-
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.6fr) minmax(300px, 1fr)" }, gap: "24px", alignItems: "start" }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 }}>
               <Tabs
@@ -303,89 +301,6 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
 }
 
 
-
-const stepCard = { display: "flex", flexDirection: "column", gap: "12px", p: { xs: "18px", sm: "22px" }, borderRadius: "20px", border: `1px solid ${tokens.line}`, background: tokens.surface, minWidth: 0 } as const;
-const stepLabel = { m: 0, fontSize: 13, fontWeight: 400, letterSpacing: "0.14em", textTransform: "uppercase", color: tokens.one } as const;
-
-/** The run's story in three steps (look-and-feel.md, A run): what the agent says, what the diff does, what the audit finds. */
-function Story({ run, onSelect }: { run: RunDetail; onSelect: (l: LineRef) => void }) {
-  const card = run.card;
-  if (card.kind !== "reviewed") return null;
-  const files = (run.diff?.files ?? []).map((f) => {
-    const lines = f.hunks.flatMap((h) => h.lines);
-    const add = lines.filter((l) => l.kind === "+").length;
-    const del = lines.filter((l) => l.kind === "-").length;
-    const first = lines.find((l) => l.kind !== " ") ?? lines[0];
-    const at = (first?.kind === "-" ? first.oldNo : first?.newNo) ?? 1;
-    return { path: f.path, add, del, ref: { file: f.path, side: first?.kind === "-" ? "old" : "new", start: at, end: at } as LineRef };
-  });
-  const most = Math.max(1, ...files.map((f) => f.add + f.del));
-  const checked = card.claim.filter((c) => c.verdict === "supported" || c.verdict === "unsupported").length;
-  const struck = card.claim.filter((c) => c.verdict === "unsupported").length;
-  const who = run.stamp?.writer && run.stamp.auditor ? `Written by ${run.stamp.writer.provider}, checked by ${run.stamp.auditor.provider}: two providers through AI Gateway.` : null;
-  return (
-    <Box component="section" aria-label="Claim, diff and audit" sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "18px" }}>
-      <Box sx={stepCard}>
-        <Typography component="h2" sx={stepLabel}>1 · The agent says</Typography>
-        {card.claim.length ? (
-          <Box component="p" sx={{ m: 0, fontSize: 18, lineHeight: 1.5, color: tokens.body, overflowWrap: "anywhere" }}>
-            {card.claim.map((c, i) => (
-              <span key={i}>
-                {i > 0 && " "}
-                {c.verdict === "unsupported" ? (
-                  <Box component="s" sx={{ background: tierTints.lookFill, color: tokens["look-text"], px: "4px", borderRadius: "4px", textDecorationThickness: "2px", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>
-                    <Box component="span" sx={hidden}>Not supported: </Box>
-                    {c.text}
-                  </Box>
-                ) : c.text}
-              </span>
-            ))}
-          </Box>
-        ) : (
-          <Typography sx={{ color: tokens.muted }}>The agent left no summary of its own.</Typography>
-        )}
-      </Box>
-      <Box sx={stepCard}>
-        <Typography component="h2" sx={stepLabel}>2 · The diff does</Typography>
-        {files.length === 0 ? (
-          <Typography sx={{ color: tokens.muted }}>{card.noChanges ? "Nothing: the agent made no changes." : "No diff stored for this run."}</Typography>
-        ) : (
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "10px", fontFamily: fonts.mono, fontSize: 13 }}>
-            {files.map((f) => (
-              <Box component="li" key={f.path} sx={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-                  <Box component="button" type="button" onClick={() => onSelect(f.ref)} sx={{ font: "inherit", p: 0, minHeight: 24, border: 0, background: "none", color: tokens.body, cursor: "pointer", textAlign: "left", overflowWrap: "anywhere", "&:hover": { color: tokens.primary, textDecoration: "underline" } }}>
-                    {f.path}
-                  </Box>
-                  <Box component="span" sx={{ flex: "none" }}><Box component="span" sx={{ color: tokens.skim }}>+{f.add}</Box> <Box component="span" sx={{ color: tokens.look }}>−{f.del}</Box></Box>
-                </Box>
-                <Box aria-hidden="true" sx={{ display: "flex", gap: "3px", height: 8 }}>
-                  {f.add > 0 && <Box component="span" sx={{ width: `${(100 * f.add) / most}%`, borderRadius: "999px", background: tokens.skim }} />}
-                  {f.del > 0 && <Box component="span" sx={{ width: `${(100 * f.del) / most}%`, borderRadius: "999px", background: tokens.look }} />}
-                </Box>
-              </Box>
-            ))}
-          </Box>
-        )}
-      </Box>
-      <Box sx={stepCard}>
-        <Typography component="h2" sx={stepLabel}>3 · The audit finds</Typography>
-        {card.audit.status === "ok" && checked > 0 ? (
-          <Box sx={{ display: "flex", alignItems: "baseline", gap: "12px" }}>
-            <Box component="span" sx={{ fontFamily: fonts.heading, fontSize: 72, fontWeight: 200, lineHeight: 0.9, letterSpacing: "-0.03em", color: struck ? tokens.look : tokens.skim }}>{struck}</Box>
-            <Box component="span" sx={{ fontSize: 17, lineHeight: 1.35, color: tokens.muted }}>of {card.claim.length} {card.claim.length === 1 ? "sentence" : "sentences"} not supported by the diff</Box>
-          </Box>
-        ) : (
-          <Typography sx={{ color: card.audit.status === "unavailable" ? tokens["look-text"] : tokens.muted }}>
-            {card.audit.status === "unavailable" ? "Unavailable: the second model's answer didn't check out." : card.claim.length === 0 ? "No claim to check." : card.audit.status === "none" ? "Not audited yet." : "Nothing in the claim can be checked from the diff."}
-          </Typography>
-        )}
-        {card.audit.mismatch && <Typography sx={{ fontSize: 15, color: tokens["one-text"] }}>It also leaves something out: {card.audit.mismatch.text}</Typography>}
-        {who && <Typography variant="body2" sx={{ color: tokens.faint }}>{who}</Typography>}
-      </Box>
-    </Box>
-  );
-}
 
 /** Why the claim isn't checked yet, as the run's stamp says (Phase 5, task 3). */
 function notAuditedLine(why: "budget" | "off" | null | undefined): string {

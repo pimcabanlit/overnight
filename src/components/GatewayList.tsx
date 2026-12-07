@@ -139,9 +139,17 @@ function Filter({ label, value, options, onChange }: { label: string; value: str
   );
 }
 
+/** Each model family in its own colour, so a writer and an auditor read apart at a glance (look-and-feel.md, AI Gateway). */
+export const MODEL_COLOURS = { gpt: "#8FD3FF", claude: "#F4A6FF", gemini: "#D2F59A" } as const;
+export const modelColour = (model: string) =>
+  model.startsWith("gpt") ? MODEL_COLOURS.gpt : model.startsWith("claude") ? MODEL_COLOURS.claude : model.startsWith("gemini") ? MODEL_COLOURS.gemini : tokens.muted;
+export function ModelName({ model }: { model: string }) {
+  return <Box component="span" sx={{ fontFamily: fonts.mono, color: modelColour(model) }}>{model}</Box>;
+}
+
 export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; workspace: "demo" | "live" }) {
   const [params, setParams] = useSearchParams();
-  const view = params.get("view") === "calls" ? "calls" : "runs";
+  const view = params.get("view") === "runs" ? "runs" : "calls";
   const purpose = params.get("purpose") ?? "";
   const model = params.get("model") ?? "";
   const run = params.get("run") ?? "";
@@ -202,11 +210,11 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
         <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 22px", px: "18px", py: "10px", background: tokens.inset, borderBottom: `1px solid ${tokens.line}` }}>
           <Tabs
             value={view}
-            onChange={(_, v: string) => set("view", v === "calls" ? "calls" : "")}
+            onChange={(_, v: string) => set("view", v === "runs" ? "runs" : "")}
             aria-label="Show the calls"
             sx={{ minHeight: 44, "& .MuiTabs-indicator": { display: "none" } }}
           >
-            {(["runs", "calls"] as const).map((v) => (
+            {(["calls", "runs"] as const).map((v) => (
               <Tab
                 key={v}
                 value={v}
@@ -242,7 +250,7 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
               ? groups.map((g) => {
                   const st = statusOf(g.calls);
                   const failed = g.calls.filter((c) => c.outcome !== "ok" && c.outcome !== "refused_budget").length;
-                  const kinds = [...new Set(g.calls.map((c) => c.purpose))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map((p) => [p, [...new Set(g.calls.filter((c) => c.purpose === p).map((c) => c.model))].join(", ")] as const);
+                  const kinds = [...new Set(g.calls.map((c) => c.purpose))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map((p) => [p, [...new Set(g.calls.filter((c) => c.purpose === p).map((c) => c.model))]] as const);
                   return (
                     <Row
                       key={g.key}
@@ -260,7 +268,7 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
                           {kinds.map(([p, m], i) => (
                             <Box component="span" key={p} sx={{ display: "inline-flex", gap: "10px" }}>
                               {i > 0 && <Dot />}
-                              <span><Purpose p={p} /><Box component="span" sx={{ fontFamily: fonts.mono }}>{m}</Box></span>
+                              <span><Purpose p={p} />{m.map((name, j) => <span key={name}>{j > 0 && ", "}<ModelName model={name} /></span>)}</span>
                             </Box>
                           ))}
                           <Dot />
@@ -288,7 +296,7 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
                       scale={scale}
                       meta={
                         <>
-                          <Box component="span" sx={{ fontFamily: fonts.mono }}>{c.provider} · {c.model}</Box>
+                          <Box component="span" sx={{ fontFamily: fonts.mono }}>{c.provider} · <ModelName model={c.model} /></Box>
                           <Dot />
                           <Box component="span" sx={{ fontFamily: fonts.mono }}>{c.promptVersion}</Box>
                           <Dot />

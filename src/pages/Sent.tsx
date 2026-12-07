@@ -4,7 +4,7 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
-import { GatewayList, PURPOSES, type GatewayCall } from "../components/GatewayList.tsx";
+import { GatewayList, ModelName, PURPOSES, type GatewayCall } from "../components/GatewayList.tsx";
 import { fonts, tokens } from "../tokens.ts";
 
 // The AI Gateway page (look-and-feel.md, AI Gateway): the workspace's calls as a list (GatewayList), and a
@@ -45,7 +45,7 @@ function CallCard({ call, withText, workspace }: { call: Call; withText: boolean
         </Typography>
       )}
       <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: "10px 18px" }}>
-        <Fact label="Model"><Mono>{call.provider} · {call.model}</Mono></Fact>
+        <Fact label="Model"><Mono>{call.provider} · <ModelName model={call.model} /></Mono></Fact>
         <Fact label="Prompt"><Mono>{call.promptVersion}</Mono></Fact>
         <Fact label="Tokens">{tokensOf(call)}</Fact>
         <Fact label="Cost">{credits(call.credits)}</Fact>
@@ -83,7 +83,7 @@ function ModelStep({ n, title, call, max }: { n: number; title: string; call: Ca
       <Box sx={stepLabel}>{n} · {title}</Box>
       {call ? (
         <>
-          <Mono>{call.model} · {call.promptVersion}</Mono>
+          <Mono><ModelName model={call.model} /> · {call.promptVersion}</Mono>
           <Box aria-hidden="true" sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <Box sx={{ height: 8, borderRadius: "999px", background: tokens.primary, width: w(call.inputTokens) }} />
             <Box sx={{ height: 8, borderRadius: "999px", background: tokens.skim, width: w(call.outputTokens) }} />
@@ -144,14 +144,16 @@ export function Sent() {
   const calls = loaded.state === "ok" ? loaded.body.calls : [];
   return (
     <>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
       <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>
-        {run ? `AI Gateway calls for “${run.run.title || "this run"}”` : id ? "AI Gateway calls for this run" : "AI Gateway"}
+        {run ? `AI Gateway calls for “${run.run.title || "this run"}”` : id ? "AI Gateway calls for this run" : "Gateway Log"}
       </Typography>
-      <Typography sx={{ maxWidth: 760 }}>
+      <Typography sx={{ maxWidth: 760, color: tokens.muted }}>
         {id
           ? "The exact data each model received, the model, the tokens and the credits, with secrets shown as redacted and excluded files never sent."
           : `Every call to AI Gateway in the ${workspace} workspace. Open a run to see exactly what each model received, with secrets redacted.`}
       </Typography>
+      </Box>
       {id && (
         <Typography variant="body2">
           <Link component={RouterLink} to={workspace === "live" ? "/sent?workspace=live" : "/sent"}>← Every AI Gateway call</Link>

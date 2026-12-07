@@ -20,17 +20,21 @@ over B, Daybreak, and C, Headline Poster). The page is a night sky that lightens
 amber and mint are the three tiers and nothing else; periwinkle is the one interactive colour; numbers are
 large and thin (Outfit 200). The app follows the canvas's screens, with the app's own words, except three
 pictures Pim left out: the timeline of the night ("The night, run by run"), the AI Gateway stat strip, and
-the "3 of 5 files went to two models … 0.55" hero. What each screen gained:
+the "3 of 5 files went to two models … 0.55" hero; and, after Pim's review on Dec 7, the morning's
+"collected" eyebrow, the tier chart's caption, the run's three steps, Try's eyebrow and the top bar's
+workspace pill. What each screen gained:
 
-- **The morning:** a hero beside the count by tier drawn as capsule bars on one scale (each bar a filter,
-  look closely glowing); each card shows what the agent says, struck where the audit doesn't support it,
+- **The morning:** a hero beside the count by tier drawn as capsule bars on one scale, their bottoms on one
+  line (each bar a filter, look closely glowing); each card shows what the agent says, struck where the audit doesn't support it,
   the flags as chips, and a +/− bar on the morning's shared scale (square root of lines changed).
-- **A run:** three steps above the tabs, "1 · The agent says", "2 · The diff does" (each file's +/− bars on
-  one scale, a file opening its lines) and "3 · The audit finds" (the unsupported count, large); the flags
-  in a panel.
-- **AI Gateway:** the list as a bar table (twin token bars, a credit capsule, one dot per call, hollow for a
-  refusal), capsule filters and pill tabs; a run's page adds "Where the diff went" in four steps.
-- **Try your own diff:** today's tries as dots, a size meter under the diff, "Where your paste goes" beside
+- **A run:** the flags in a panel (the canvas's three steps above the tabs were taken out on Pim's word).
+- **Gateway Log** (the top bar's name for `/sent`, Pim, Dec 7): the list as a bar table (twin token bars,
+  a credit capsule, one dot per call, hollow for a refusal), capsule filters and pill tabs, "Every call"
+  first and shown by default, "By run" second; each model family in its own colour (GPT sky `#8FD3FF`,
+  Claude lilac `#F4A6FF`, Gemini lime `#D2F59A`), so the writer and the auditor read apart. A run's page
+  adds "Where the diff went" in four steps.
+- **Try your own diff:** the headline "Paste a diff and see what Overnight would flag" (the second half in
+  amber), today's tries as dots, a size meter under the diff, "Where your paste goes" beside
   the form, and the review as three panels (flags, the claim audited, in plain words).
 - **The self-check:** before and after the change as capsule bars per measure, the setup strip with the
   changed prompt marked, the exam as a grid of cards (a miss outlined in coral), earlier scores with dots.
