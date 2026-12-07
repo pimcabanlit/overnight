@@ -35,7 +35,7 @@ function CallCard({ call, withText, workspace }: { call: Call; withText: boolean
   return (
     <Box component="article" aria-label={`${PURPOSES[call.purpose] ?? call.purpose} call`} sx={{ border: `1px solid ${tokens.line}`, borderRadius: "12px", background: tokens.surface, p: "16px 18px", display: "flex", flexDirection: "column", gap: "12px", minWidth: 0 }}>
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "8px 14px" }}>
-        <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0 }}>{PURPOSES[call.purpose] ?? call.purpose}</Typography>
+        <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 500, fontSize: 20, m: 0 }}>{PURPOSES[call.purpose] ?? call.purpose}</Typography>
         <Box component="span" sx={{ fontSize: 13, color: call.outcome === "ok" ? tokens.skim : tokens["look-text"] }}>{OUTCOMES[call.outcome] ?? call.outcome}</Box>
         {call.shared && <Box component="span" sx={{ fontSize: 13, color: tokens.muted }}>Reused: made for another run with the same diff</Box>}
       </Box>

@@ -40,7 +40,7 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
       {workspace === "live" && <SignIn signedIn={mine.state === "ok" ? mine.body.canAct : null} onChange={() => setRefresh((n) => n + 1)} />}
 
       {m?.collection?.state === "failed" && (
-        <Box role="alert" sx={{ border: `1px solid ${tierTints.lookLine}`, background: tierTints.lookFill, borderRadius: "10px", p: "12px 16px" }}>
+        <Box role="alert" sx={{ border: `1px solid ${tierTints.lookLine}`, background: tierTints.lookFill, borderRadius: "14px", p: "12px 16px" }}>
           <Typography sx={{ color: tokens["look-text"] }}>
             Last night's collection failed: {m.collection.message ?? "something went wrong"}{" "}
             {m.lastGoodAt ? `Below is the last good morning, from ${when(m.lastGoodAt)}.` : ""}
@@ -48,7 +48,7 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
         </Box>
       )}
       {m && aiStoppedLines(m.aiStopped).map((line) => (
-        <Box key={line} role="status" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "10px", p: "12px 16px" }}>
+        <Box key={line} role="status" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "14px", p: "12px 16px" }}>
           <Typography sx={{ color: tokens["one-text"] }}>{line}</Typography>
         </Box>
       ))}
@@ -70,7 +70,7 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
                   onClick={() => setFilter(on ? null : t)}
                   sx={{ display: "flex", alignItems: "center", gap: "16px", textAlign: "left", p: "16px 20px", borderRadius: "14px", border: `1px solid ${on ? info.color : tokens.line}`, background: on ? info.fill : tokens.surface, color: tokens.ink, font: "inherit", cursor: "pointer", transition: "background-color 180ms ease, border-color 180ms ease", "&:hover": { borderColor: tokens.muted } }}
                 >
-                  <Box component="span" sx={{ flex: "none", minWidth: "1.1ch", fontFamily: fonts.heading, fontWeight: 700, fontSize: 40, lineHeight: 1, textAlign: "center", color: info.color }}>{m.counts[t]}</Box>
+                  <Box component="span" sx={{ flex: "none", minWidth: "1.1ch", fontFamily: fonts.heading, fontWeight: 200, fontSize: 52, lineHeight: 0.95, letterSpacing: "-0.03em", textAlign: "center", color: info.color }}>{m.counts[t]}</Box>
                   <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px", lineHeight: 1.3 }}>
                     <Box component="b" sx={{ fontSize: 16, fontWeight: 600 }}>{info.name}</Box>
                     <Box component="span" sx={{ fontSize: 14, color: tokens.muted }}>{info.hint}</Box>
@@ -202,9 +202,9 @@ function Group({ title, why, dot, cards, base, plain }: { title: string; why: st
 /** A run with no tier: still working, or cancelled. Shown with its state, muted. */
 function PlainCard({ card }: { card: Card }) {
   return (
-    <Box component="article" sx={{ display: "flex", flexDirection: "column", gap: "8px", p: "18px 20px", borderRadius: "10px", border: `1px dashed ${tokens.line}`, background: tokens.inset, minWidth: 0 }}>
+    <Box component="article" sx={{ display: "flex", flexDirection: "column", gap: "8px", p: "18px 20px", borderRadius: "14px", border: `1px dashed ${tokens.line}`, background: tokens.inset, minWidth: 0 }}>
       <Box sx={{ fontFamily: fonts.mono, fontSize: 13, color: tokens.muted }}>{card.state}{card.agent ? ` · ${card.agent}` : ""}</Box>
-      <Typography component="h3" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 17, color: tokens.body, m: 0, overflowWrap: "anywhere" }}>{card.title || "Untitled run"}</Typography>
+      <Typography component="h3" sx={{ fontFamily: fonts.heading, fontWeight: 500, fontSize: 17, color: tokens.body, m: 0, overflowWrap: "anywhere" }}>{card.title || "Untitled run"}</Typography>
       <Typography variant="body2">{card.kind === "waiting" ? "Still working, picked up next morning." : "Stopped before it changed anything."}</Typography>
     </Box>
   );

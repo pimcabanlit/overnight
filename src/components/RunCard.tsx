@@ -58,7 +58,7 @@ export function RunCard({ card, base }: { card: Card; base: string }) {
       component="article"
       aria-labelledby={`run-${card.id}`}
       sx={{
-        display: "flex", flexDirection: "column", gap: "12px", p: "20px", borderRadius: "10px", border: `1px solid ${tokens.line}`, background: tokens.surface, minWidth: 0,
+        display: "flex", flexDirection: "column", gap: "12px", p: "20px", borderRadius: "14px", border: `1px solid ${tokens.line}`, background: tokens.surface, minWidth: 0,
         opacity: cleared ? 0.6 : 1, transition: "opacity 300ms ease, transform 180ms ease, border-color 180ms ease",
         "&:hover": { borderColor: tokens.muted, transform: "translateY(-2px)" },
       }}
@@ -75,7 +75,7 @@ export function RunCard({ card, base }: { card: Card; base: string }) {
         component="h3"
         id={`run-${card.id}`}
         title={card.title || undefined}
-        sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 18, lineHeight: 1.3, minHeight: "2.6em", color: tokens.ink, m: 0, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+        sx={{ fontFamily: fonts.heading, fontWeight: 500, fontSize: 19, lineHeight: 1.3, minHeight: "2.6em", color: tokens.ink, m: 0, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
       >
         {card.title || "Untitled run"}
       </Typography>

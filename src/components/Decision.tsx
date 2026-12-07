@@ -8,7 +8,7 @@ import { act, draftNote, type Card, type Decision as DecisionRow, type Mine, typ
 import { Cross, Tick } from "./review.tsx";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
-const h2 = { fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0, color: tokens.ink } as const;
+const h2 = { fontFamily: fonts.heading, fontWeight: 500, fontSize: 20, m: 0, color: tokens.ink } as const;
 const NOTE_MAX = 2000;
 const SAVED_NOTE_MAX = 300;
 const ROUNDS = 3;
@@ -93,12 +93,12 @@ export function Decision({
     <Box component="section" aria-labelledby="decision" sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
       <Typography id="decision" component="h2" sx={h2}>The decision</Typography>
       {stand === "voided" && (
-        <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "10px", p: "10px 14px" }}>
+        <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "14px", p: "10px 14px" }}>
           <Typography sx={{ color: tokens["one-text"] }}>A new session arrived after your approval. Look again.</Typography>
         </Box>
       )}
       {stand === "approved" || stand === "archived" ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "12px 14px", borderRadius: "10px", border: `1px solid ${tokens.line}`, background: tierTints.skimFill }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "12px 14px", borderRadius: "14px", border: `1px solid ${tokens.line}`, background: tierTints.skimFill }}>
           <Typography sx={{ color: tokens.skim, fontWeight: 600 }}>{stand === "approved" ? "Approved." : "Archived."}</Typography>
           <Typography variant="body2">
             {stand === "approved" ? "Recorded with who, when and the session it covers. Overnight never merges or publishes." : "Recorded. It leaves the morning; nothing changes on Netlify."}

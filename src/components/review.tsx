@@ -41,7 +41,7 @@ export function FileList({ title, files, tone }: { title: string; files: string[
 
 export function Status({ children }: { children: ReactNode }) {
   return (
-    <Box role="status" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "10px", p: "14px 16px", background: tokens.inset }}>
+    <Box role="status" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "14px", p: "14px 16px", background: tokens.inset }}>
       <Typography variant="body2">{children}</Typography>
     </Box>
   );
@@ -53,7 +53,7 @@ export const credits = (n: number | null) => (n === null ? "–" : `${n.toFixed(
 export function StampPanel({ stamp, sentHref }: { stamp: ReviewStamp; sentHref?: string }) {
   return (
     <Panel label="What this review read">
-      <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0 }}>What this review read</Typography>
+      <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 500, fontSize: 20, m: 0 }}>What this review read</Typography>
       <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "10px 18px" }}>
         <Fact label="Session">{stamp.session ? <Mono>#{stamp.session.n} · {stamp.session.netlifySessionId}</Mono> : "–"}</Fact>
         <Fact label="Diff">{stamp.diffHash ? <Mono>{stamp.diffHash.slice(0, 12)}</Mono> : stamp.session ? "No changes" : "None stored"}</Fact>

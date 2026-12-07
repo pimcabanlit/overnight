@@ -26,7 +26,7 @@ export function SignIn({ signedIn, onChange }: { signedIn: boolean | null; onCha
     else setNotice(res.message);
   };
   return (
-    <Box component="form" onSubmit={submit} aria-label="Reviewer sign-in" sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", p: "12px 16px", borderRadius: "10px", border: `1px solid ${tokens.line}`, background: tokens.surface }}>
+    <Box component="form" onSubmit={submit} aria-label="Reviewer sign-in" sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", p: "12px 16px", borderRadius: "14px", border: `1px solid ${tokens.line}`, background: tokens.surface }}>
       {signedIn ? (
         <>
           <Typography variant="body2" sx={{ flex: "1 1 240px" }}>Signed in as the reviewer: you can answer, decide and send back here.</Typography>

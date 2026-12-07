@@ -143,7 +143,7 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
   const runHref = (id: string) => `/runs/${id}/sent?workspace=${workspace}`;
   const total = (n: number, label: string) => (
     <Box component="span" sx={{ fontSize: 14, color: tokens.muted }}>
-      <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 18, fontWeight: 700, color: tokens.ink }}>{n.toLocaleString()}</Box>{label}
+      <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 20, fontWeight: 500, color: tokens.ink }}>{n.toLocaleString()}</Box>{label}
     </Box>
   );
 
@@ -152,13 +152,13 @@ export function GatewayList({ calls, workspace }: { calls: GatewayCall[]; worksp
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px 28px" }}>
         {total(calls.length, calls.length === 1 ? "call" : "calls")}
         <Box component="span" sx={{ fontSize: 14, color: tokens.muted }}>
-          <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 18, fontWeight: 700, color: tokens.ink }}>{sumOf(calls, (c) => c.credits).toFixed(2)}</Box>credits
+          <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 20, fontWeight: 500, color: tokens.ink }}>{sumOf(calls, (c) => c.credits).toFixed(2)}</Box>credits
         </Box>
         <Box component="span" sx={{ fontSize: 14, color: tokens.muted }}>
-          <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 18, fontWeight: 700, color: tokens.ink }}>{k(sumOf(calls, (c) => c.inputTokens))} → {k(sumOf(calls, (c) => c.outputTokens))}</Box>tokens
+          <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 20, fontWeight: 500, color: tokens.ink }}>{k(sumOf(calls, (c) => c.inputTokens))} → {k(sumOf(calls, (c) => c.outputTokens))}</Box>tokens
         </Box>
         <Box component="span" sx={{ fontSize: 14, color: tokens.muted }}>
-          <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 18, fontWeight: 700, color: tokens.ink }}>{answered}</Box>
+          <Box component="b" sx={{ mr: "6px", fontFamily: fonts.heading, fontSize: 20, fontWeight: 500, color: tokens.ink }}>{answered}</Box>
           answered{notOk ? `, ${notOk} didn't check out` : ""}{refused ? `, ${refused} not sent (budget)` : ""}
         </Box>
         {providers > 0 && total(providers, `${providers === 1 ? "provider" : "providers"}, through AI Gateway`)}

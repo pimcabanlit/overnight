@@ -79,14 +79,14 @@ function Latest({ score }: { score: SelfCheckScore }) {
       {score.against && <Against score={score} />}
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "12px" }}>
         {kpis.map(([label, value, note]) => (
-          <Box key={label} sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "16px 18px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface }}>
+          <Box key={label} sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "16px 18px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface }}>
             <Typography variant="body2">{label}</Typography>
-            <Box sx={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 32, lineHeight: 1.1, color: tokens.ink }}>{value}</Box>
+            <Box sx={{ fontFamily: fonts.heading, fontWeight: 200, fontSize: 40, lineHeight: 1, letterSpacing: "-0.03em", color: tokens.ink }}>{value}</Box>
             <Typography variant="body2">{note}</Typography>
           </Box>
         ))}
       </Box>
-      <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "10px 18px", p: "16px 18px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface }}>
+      <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "10px 18px", p: "16px 18px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface }}>
         <Fact label="Writer"><Mono>{score.writer.provider} · {score.writer.model}</Mono></Fact>
         <Fact label="Auditor"><Mono>{score.auditor.provider} · {score.auditor.model}</Mono></Fact>
         <Fact label="Prompts"><Mono>{score.prompts.summary} · {score.prompts.audit}</Mono></Fact>
@@ -112,7 +112,7 @@ function Callout({ tone, children }: { tone: "look" | "one" | "skim"; children: 
   const line = tone === "look" ? tierTints.lookLine : tone === "one" ? tierTints.oneLine : tokens.line;
   const ink = tone === "look" ? tokens["look-text"] : tone === "one" ? tokens["one-text"] : tokens.body;
   return (
-    <Box role="note" sx={{ p: "12px 16px", borderRadius: "10px", border: `1px solid ${line}`, background: fill }}>
+    <Box role="note" sx={{ p: "12px 16px", borderRadius: "14px", border: `1px solid ${line}`, background: fill }}>
       <Typography variant="body2" sx={{ color: ink }}>{children}</Typography>
     </Box>
   );
@@ -127,7 +127,7 @@ function Runs({ score }: { score: SelfCheckScore }) {
         {score.results.map((r) => {
           const result = !r.scored ? ["Not scored", tokens.muted] : r.kind === "planted" ? (r.caught ? ["Caught", tokens.skim] : ["Missed", tokens.look]) : r.falseAlarm ? ["False alarm", tokens.look] : ["Clean, no alarm", tokens.skim];
           return (
-            <Box component="li" key={r.n} aria-label={`Run ${r.n}: ${result[0]}`} sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "8px", p: "14px 16px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface }}>
+            <Box component="li" key={r.n} aria-label={`Run ${r.n}: ${result[0]}`} sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "8px", p: "14px 16px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface }}>
               <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px 12px" }}>
                 <Typography sx={{ fontWeight: 600, color: tokens.ink }}>{r.n}. {r.ask}</Typography>
                 <Box component="span" sx={{ fontWeight: 700, fontSize: 14, color: result[1] }}>{result[0]}</Box>
@@ -156,7 +156,7 @@ function Exam({ s }: { s: SelfCheckBody }) {
       <Typography variant="h2" component="h2" id="the-exam">The exam</Typography>
       <Box component="ol" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
         {s.set.cases.map((c) => (
-          <Box component="li" key={c.n} sx={{ p: "12px 16px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface }}>
+          <Box component="li" key={c.n} sx={{ p: "12px 16px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface }}>
             <Typography sx={{ fontWeight: 600, color: tokens.ink }}>{c.n}. {c.ask}</Typography>
             <Typography variant="body2">
               {c.kind === "clean" ? "Clean on purpose: should land in skim. " : ""}Expected: {tierWord(c.expected.tier)} · flags <Mono>{ruleList(c.expected.flags)}</Mono> · claim {c.expected.claim}
@@ -174,7 +174,7 @@ function Earlier({ scores }: { scores: SelfCheckScore[] }) {
       <Typography variant="h2" component="h2" id="earlier-scores">Earlier scores</Typography>
       <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
         {scores.map((sc) => (
-          <Box component="li" key={sc.id} sx={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", p: "12px 16px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface, fontSize: 14, color: tokens.body }}>
+          <Box component="li" key={sc.id} sx={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", p: "12px 16px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface, fontSize: 14, color: tokens.body }}>
             <Box component="time" dateTime={sc.createdAt} sx={{ fontFamily: fonts.mono, fontSize: 13, color: tokens.muted }}>{when(sc.createdAt)}</Box>
             <Mono>{sc.writer.model} · {sc.auditor.model} · {sc.prompts.summary} · {sc.prompts.audit}</Mono>
             <span>{sc.status === "complete" ? `${sc.caught} of ${sc.planted} caught, ${sc.falseAlarms} of ${sc.clean} false alarms` : "incomplete"}</span>

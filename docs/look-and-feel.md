@@ -4,7 +4,7 @@ How Overnight looks and moves, and the rules that keep every screen in that styl
 `overnight-pim` follow this page. **A screen that departs from it changes this page in the same PR, or
 doesn't merge.**
 
-**Status (Dec 5):** v1. Pim chose the direction on Dec 5 from a design exploration with the UI UX Pro
+**Status (Dec 7):** v2, Night Chart (below). v1 (Dec 5): Pim chose the direction on Dec 5 from a design exploration with the UI UX Pro
 Max skill: **A, First light**, in the **Indigo** palette, over B (Slate console, the skill's first
 suggestion) and C (Morning edition), and over the Ember, Daybreak and Blue ink palettes. The boards are
 on the design canvas "Overnight design directions". Phase 2, task 1 (Dec 5) built the tokens
@@ -14,6 +14,15 @@ page from the read routes: on a card, flags of the same rule share one link with
 in a diff, the selected lines carry a 6px `--one` edge and a stronger tint, and ligatures are off so the
 text is exactly the diff's.
 
+**Night Chart (Dec 7).** Pim restyled the app from an "Information is Beautiful" reference set: the
+same layout, screens and words, in a new palette, type and shape, chosen from three directions on the design
+canvas "Overnight, infographic direction (experiment)" (A, Night Chart, over B, Daybreak, and C, Headline
+Poster). The page is a night sky that lightens as runs are cleared; coral, amber and mint are the three tiers
+and nothing else; periwinkle is the one interactive colour; numbers are large and thin (Outfit 200). The
+canvas's own extra pictures (a timeline of the night, a stat strip, a "0.55 credits" hero) were left out on
+Pim's word: only the look was applied. The Colour, Type and Shapes sections below are Night Chart's; the
+clickable mockup still shows the layout, in the old First light colours.
+
 **The reference** is the clickable mockup in [mockup/index.html](mockup/index.html): open it in a
 browser. Where this page and the mockup differ, this page wins. The mockup's shortcuts are listed under
 "Mockup only" below.
@@ -22,7 +31,7 @@ browser. Where this page and the mockup differ, this page wins. The mockup's sho
 
 **The night shift hands over to the morning.** Overnight opens at the end of a night of agent work: a
 dark, quiet page. Each run the reviewer clears brings the morning a little closer: a progress bar fills
-from blue toward first light, and the page's ground warms from graphite toward indigo. When the last run
+from periwinkle through mint toward first light, and the page's ground lightens from night toward indigo. When the last run
 is cleared, the page is as bright as it gets and says so.
 
 It is a work tool first. The look never slows a reviewer down: the risk is read in a second (three
@@ -44,7 +53,7 @@ changing.
    every trend come from the Database and the runs' state, never a timer, a random number or a script.
    The ground brightens only when a decision row is written. Where the demo replays a recording, the
    screen says "Recorded replay" (REVIEW.md rule 10).
-2. **Risk first, in three colours.** Look closely (coral), one look (amber), skim (blue). Each colour
+2. **Risk first, in three colours.** Look closely (coral), one look (amber), skim (mint). Each colour
    means its tier and nothing else. Colour is never the only sign: every tier also has its word, and
    every audit mark its icon and its word ("Supported", "Not supported", "Can't be checked from the diff").
 3. **Every claim lands on its lines.** A flag, an audit mark and a "leaves out" note each show their
@@ -58,44 +67,44 @@ changing.
    inside an inset panel, escaped, and never styled by their own content.
 7. **Phone first.** Designed at 375px, checked at 1280px. No sideways scroll at any width; a diff
    scrolls inside its own box.
-8. **Our own look.** The palette is inspired by the colours of Netlify's developer guides; no Netlify
-   logo, mark or proprietary font is used, and no other company's design is copied. Fonts are under the
+8. **Our own look.** The palette and the big thin numbers are inspired by infographic posters (Night
+   Chart, Dec 7); no logo, mark, chart or proprietary font of anyone else's is used, and no other company's
+   design is copied. Fonts are under the
    Open Font License.
 
 ## Colour
 
-Dark ground, cool light, two warm warnings. One meaning per colour. Tokens are CSS custom properties on
+A night sky, three signals, one interactive colour. One meaning per colour. Tokens are CSS custom properties on
 `:root` and the same values in the MUI theme (`createTheme`); components use the theme's semantic names,
 never raw hex.
 
 | Token | Hex | Meaning |
 | --- | --- | --- |
-| `--ground` | `#12181F` | The page at the start of the morning (graphite) |
-| `--dawn` | `#262B78` | The page when every run is cleared (indigo); the ground moves between the two |
-| `--surface` | `#1E242C` | Cards, panels, the top bar's pills |
-| `--raised` | `#272F38` | Hover, the current nav item, pressed toggles; the header's rule |
-| `--inset` | `#171D24` | Data panels: the agent's claim, diffs, what we sent |
-| `--line` | `#3B434C` | Borders |
+| `--ground` | `#0F0C2A` | The page at the start of the morning (night); also the top of the sky's fixed wash |
+| `--dawn` | `#2F2A62` | The page when every run is cleared (indigo before dawn); the ground moves between the two |
+| `--surface` | `#221C52` | Cards, panels, the top bar's pills |
+| `--raised` | `#2F2A62` | Hover, the current nav item, pressed toggles; the header's rule |
+| `--inset` | `#171338` | Data panels: the agent's claim, diffs, what we sent |
+| `--line` | `#463CA3` | Borders and rules |
 | `--ink` | `#FFFFFF` | Headings, key numbers |
-| `--body` | `#F0F0F0` | Body text |
-| `--muted` | `#9DA7B2` | Secondary text, meta |
-| `--faint` | `#8A949F` | Labels on `--ground`, `--surface` and `--inset` only |
-| `--skim` (also links) | `#80ABFA` | The skim tier, links, focus rings, "supported", added lines |
-| `--primary` | `#2E51ED` | Filled primary buttons (white text), the start of the progress bar |
+| `--body` | `#F2F1FF` | Body text |
+| `--muted` | `#C9C7EE` | Secondary text, meta |
+| `--faint` | `#A9A6D9` | Labels, line numbers, quiet meta |
+| `--skim` | `#61FEC3` | The skim tier, "supported", approved, added lines (mint) |
+| `--primary` (also links) | `#9C98FF` | Filled buttons (with `--ground` text), outlined buttons' edge, links, line references, focus rings, tab indicators, the start of the progress bar (periwinkle) |
 | `--first-light` | `#00FFD9` | Only at the end of the progress bar |
-| `--look` | `#FF8A65` | The look closely tier, "not supported", removed lines |
-| `--look-text` | `#FFB5A0` | Struck-through claims and text in look-closely panels |
-| `--one` | `#F2C94C` | The one look tier, "what the claim leaves out" |
-| `--one-text` | `#F6DA85` | Text in one-look chips |
+| `--look` | `#FF7488` | The look closely tier, "not supported", removed lines |
+| `--look-text` | `#FF8FA0` | Struck-through claims and text in look-closely panels |
+| `--one` | `#FFBF73` | The one look tier, "what the claim leaves out" |
+| `--one-text` | `#FFD49E` | Text in one-look chips |
 
 Tier fills are the tier colour at 13 to 15% opacity, and tier borders at 40 to 45%.
 
-**Contrast (checked Dec 5, WCAG 2.2):** `--ink`, `--body`, `--muted`, `--skim`, `--look`, `--one` and
-their `-text` shades pass 4.5:1 on every surface, the brightest ground included (`--muted` on `--dawn`
-5.1:1). `--faint` passes on `--ground` (5.8:1), `--surface` (5.1:1) and `--inset` (5.5:1) but not on
-`--raised` (4.4:1) or `--dawn` (4.0:1), so it is never used there. `--primary` is a fill only: white on
-it is 6.0:1, but as text on the ground it is 3.0:1. Text set straight on the brightening ground uses
-`--ink`, `--body` or `--muted`.
+**Contrast (checked Dec 7, WCAG 2.2):** every text token passes 4.5:1 on every surface, the brightest ground
+(`--dawn`, the same as `--raised`) included: `--muted` 7.9:1, `--faint` 5.6:1, `--primary` 5.1:1, `--look` 5.0:1,
+`--look-text` 6.0:1, `--skim` 10.1:1, `--one` 8.0:1 there, and more on `--ground`, `--inset` and `--surface`.
+`--look-text` on a look-closely fill is 5.0:1 or more. A filled `--primary` button has `--ground` text (7.5:1).
+`--look` was moved from the reference's `#FC6379` to `#FF7488` so coral text passes on `--raised` too.
 
 ## Paper (the briefing on white)
 
@@ -114,7 +123,7 @@ by a test).
 | `--paper-ink` | `#11151C` | Headings and run titles (18.3:1 on white) |
 | `--paper-body` | `#3F4656` | Body text (9.5:1) |
 | `--paper-muted` | `#5B6475` | The kicker, notes, the footer (6.0:1) |
-| `--paper-accent` | `#262B78` | The same indigo as `--dawn`: "Morning briefing", the bullets, the button (white on it 12.4:1) |
+| `--paper-accent` | `#262B78` | Indigo (First light's `--dawn`, kept for the sheet): "Morning briefing", the bullets, the button (white on it 12.4:1) |
 | `--paper-skim` | `#2E51ED` | The skim number, and the focus ring on white (6.0:1) |
 | `--paper-look` | `#E0532E` | The look-closely number only: large text (3.9:1, 42px bold) |
 | `--paper-look-text` | `#9A3412` | The struck claim and the flag chips' text (6.2:1 on its fill) |
@@ -130,8 +139,9 @@ empty alt text: they decorate, and the words beside them say everything.
 
 | Role | Font | Use |
 | --- | --- | --- |
-| Headings | **Sora** 600 and 700 | Page titles (36 to 60px, `clamp`), section titles 20 to 22px, the tier counts (44px) |
-| Body | **Mulish** 400, 600 and 800 | Everything else, 15 to 18px; never below 13px |
+| Headings | **Outfit** 400 and 500 | Page titles 400 (36 to 64px, `clamp`, −2.5%), section titles and card titles 500, 17 to 22px |
+| Numbers | **Outfit** 200 | The tier counts (52px) and the totals on Trends and the self-check (40 to 44px): large and thin. Small numbers stay in body weight |
+| Body | **Outfit** 400, 500 and 600 | Everything else, 15 to 18px; never below 13px. The paper sheet keeps 700 for its headings |
 | Data | **JetBrains Mono** 400 and 500 | Diffs, file paths, rule IDs, agent names, times, hashes, counts of lines |
 
 All three are under the Open Font License, self-hosted: bundled by Vite from the `@fontsource` packages
@@ -141,12 +151,12 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 
 ## Shapes
 
-- Radius 10px for cards and panels, 8px for nav items, 999px for pills and the progress bar.
+- Radius 14px for cards and panels, 8px for nav items and code chips, 999px for buttons, pills and the progress bar.
 - Borders 1px `--line`. Cards lift 2px and their border brightens to `--muted` on hover.
-- Touch targets at least 44px tall; buttons have 18px side padding.
+- Touch targets at least 44px tall; buttons are capsules with 22px side padding.
 - Icons are simple inline stroke SVGs (2px stroke): a tick, a cross, a warning circle. No emoji.
-- The mark: a half sun rising over a horizon line (amber arc, blue horizon), with "Overnight" in Sora
-  700.
+- The mark: a half sun rising over a horizon line (amber arc, mint horizon), with "Overnight" in Outfit
+  500.
 
 ## Motion
 
@@ -176,7 +186,7 @@ only the home page keeps its one-line tagline.
   the gateway is off, only "10 runs finished while you were away, sorted by how closely each needs reading.")
   (Pim, Dec 6: the old
   "Good morning. 10 runs came in overnight." read too punchy.)
-- **The tier buttons.** Three buttons, one per tier: the count in Sora 40px in the tier's colour, centred
+- **The tier buttons.** Three buttons, one per tier: the count in Outfit 200 at 52px in the tier's colour, centred
   beside the tier's name and a hint ("Read every flag", "A glance at each flag", "Approve in seconds").
   Pressing one filters the cards to that tier (`aria-pressed`); pressing it again shows all.
 - **The progress bar.** Runs cleared out of the morning's total, `role="progressbar"`, filling from
@@ -223,7 +233,7 @@ only the home page keeps its one-line tagline.
   the claim leaves out** in an amber-ringed panel, with the files and values in code.
 - **Summary**: the writer's summary in plain words, with what it didn't touch.
 - **Files changed: the lines.** The diff of the selected flag in an inset, scrollable box: line number,
-  sign and text in mono; removed lines with a coral edge and tint, added lines with a blue edge and tint;
+  sign and text in mono; removed lines with a coral edge and tint, added lines with a mint edge and tint;
   then one button per file.
 - **Flags** (beside on wide screens, below on phones): each flag is a button with its rule, "person" or
   "look", and its reason, which shows its lines; under it the four answers as toggle buttons: Fixed,
@@ -326,7 +336,7 @@ says "Not sent: today's AI budget was spent" and shows no text. A call reused fr
 Built (Phase 6, task 1). "How good is the reviewer": the ten seed runs as an exam, scored on the current models
 and prompts. The heading and one paragraph on what is scored, then a line saying the diffs are stand-ins until
 the real seed runs exist. The latest score: its date (mono), an amber note when it is incomplete, the comparison
-with the score before it (coral "Worse than … Don't ship this change.", blue "Better than …" or "The same as …"),
+with the score before it (coral "Worse than … Don't ship this change.", mint "Better than …" or "The same as …"),
 four totals (planted risks caught, false alarms, claim verdicts right, cost) and the writer, auditor, prompt
 versions, rules version and eval set. Then run by run: what was written down, what Overnight did, and the result
 in words ("Caught", "Missed", "Clean, no alarm", "False alarm", "Not scored"), with each miss in plain words.
@@ -391,10 +401,10 @@ reduced motion off and on, with a screenshot of each (Phase 5, task 4).
 - One `h1` per page; sections have headings; the skip link comes first.
 - Real `<button>`, `<a href>`, `<label>` and `<textarea>`; toggles use `aria-pressed`; the progress bar
   has its value and label; icon-only controls have `aria-label`.
-- Focus rings: 2px `--skim`, offset 2px, on every interactive element, MUI's buttons included (the theme
+- Focus rings: 2px `--primary`, offset 2px, on every interactive element, MUI's buttons included (the theme
   puts the ring on `.Mui-focusVisible`, since MUI drops the outline for its ripple).
-- An outlined or text button uses `--skim` for its label and border: `--primary` fills a button but is
-  under 4.5:1 as text on the dark surfaces.
+- A filled button is `--primary` with `--ground` text; an outlined button has `--ink` text inside a
+  `--primary` edge; a text button and every link are `--primary` (5.1:1 or more on every surface).
 - Contrast as in Colour above; tier meaning never by colour alone.
 - Reduced motion respected (Motion above). No sound.
 - Diffs are announced by line number and sign ("line 3, removed").

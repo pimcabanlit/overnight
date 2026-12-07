@@ -80,7 +80,7 @@ export function Try() {
       </Box>
 
       {busy && <Status>Reviewing: the rules first, then the writer and the auditor. This can take up to a minute.</Status>}
-      {error && <Box role="alert" sx={{ p: "12px 16px", borderRadius: "10px", border: `1px solid ${tierTints.lookLine}`, background: tierTints.lookFill }}><Typography variant="body2" sx={{ color: tokens["look-text"] }}>{error}</Typography></Box>}
+      {error && <Box role="alert" sx={{ p: "12px 16px", borderRadius: "14px", border: `1px solid ${tierTints.lookLine}`, background: tierTints.lookFill }}><Typography variant="body2" sx={{ color: tokens["look-text"] }}>{error}</Typography></Box>}
       {result && !busy && <Result r={result} />}
     </>
   );
@@ -98,7 +98,7 @@ function Result({ r }: { r: TryResult }) {
         <Typography variant="body2">{r.models ? <>Writer <Mono>{r.models.writer}</Mono>, auditor <Mono>{r.models.auditor}</Mono>, {credits(r.credits)}.</> : "No model was asked."}{r.triesLeft !== null ? ` ${r.triesLeft} tries with AI left today.` : ""}</Typography>
       </Box>
       {r.aiMessage && (
-        <Box role="note" sx={{ p: "12px 16px", borderRadius: "10px", border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill }}>
+        <Box role="note" sx={{ p: "12px 16px", borderRadius: "14px", border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill }}>
           <Typography variant="body2" sx={{ color: tokens["one-text"] }}>{r.aiMessage}</Typography>
         </Box>
       )}

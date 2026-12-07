@@ -13,7 +13,7 @@ export function Kicker({ children }: { children: ReactNode }) {
 
 export function Panel({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <Box component="section" aria-label={label} sx={{ border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface, p: "16px 18px", display: "flex", flexDirection: "column", gap: "8px" }}>
+    <Box component="section" aria-label={label} sx={{ border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface, p: "16px 18px", display: "flex", flexDirection: "column", gap: "8px" }}>
       {children}
     </Box>
   );
@@ -22,7 +22,7 @@ export function Panel({ children, label }: { children: ReactNode; label?: string
 /** Says plainly that a screen is a placeholder until its phase builds it, so nothing looks real that isn't (REVIEW.md rule 10). */
 export function Placeholder({ phase, children }: { phase: string; children: ReactNode }) {
   return (
-    <Box role="note" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "10px", p: "14px 16px", background: tokens.inset }}>
+    <Box role="note" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "14px", p: "14px 16px", background: tokens.inset }}>
       <Typography variant="body2">
         <Box component="strong" sx={{ color: tokens.body }}>Placeholder ({phase}).</Box> {children}
       </Typography>

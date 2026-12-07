@@ -31,7 +31,7 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
         <Box
           component={RouterLink}
           to={live ? "/live" : "/demo"}
-          sx={{ display: "flex", alignItems: "center", gap: "10px", color: tokens.ink, textDecoration: "none", fontFamily: fonts.heading, fontWeight: 700, fontSize: 20 }}
+          sx={{ display: "flex", alignItems: "center", gap: "10px", color: tokens.ink, textDecoration: "none", fontFamily: fonts.heading, fontWeight: 500, fontSize: 20 }}
         >
           <Mark />
           Overnight

@@ -55,7 +55,7 @@ export function subjectOf(b: Briefing): string {
 // custom properties, so the values are written here; test/email.test.mts holds them to src/tokens.ts.
 export const MAIL = {
   paper: "#FFFFFF", wash: "#F5F6FB", tint: "#EEF0FB", line: "#E3E6EE", ink: "#11151C", body: "#3F4656", muted: "#5B6475",
-  accent: "#262B78", skim: "#2E51ED", look: "#E0532E", lookText: "#9A3412", lookFill: "#FDE8E1", one: "#C47F00", band: "#12181F", bandText: "#C9CED8",
+  accent: "#262B78", skim: "#2E51ED", look: "#E0532E", lookText: "#9A3412", lookFill: "#FDE8E1", one: "#C47F00", band: "#0F0C2A", bandText: "#C9C7EE",
 } as const;
 
 /** The briefing as an email, HTML and plain text, from Pim's mockup. `site` is the site's own URL; its pictures are served from there. */
@@ -75,8 +75,8 @@ export function renderEmail(b: Briefing, site: string, opts: { timeZone?: string
     ["One look", b.counts.one_look, "A quick check", MAIL.one],
     ["Skim", b.counts.skim, "Likely safe to approve", MAIL.skim],
   ];
-  const head = "font-family:Sora,'Segoe UI',Helvetica,Arial,sans-serif;";
-  const font = "font-family:Mulish,'Segoe UI',Helvetica,Arial,sans-serif;";
+  const head = "font-family:Outfit,'Segoe UI',Helvetica,Arial,sans-serif;";
+  const font = "font-family:Outfit,'Segoe UI',Helvetica,Arial,sans-serif;";
   const style = [
     "@media (max-width:520px){",
     ".tile{display:block!important;width:auto!important;padding:4px 0!important}",

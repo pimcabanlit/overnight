@@ -84,7 +84,7 @@ function scopeLine(t: TrendsBody): string {
 
 function Toggle({ label, options, value, onChange }: { label: string; options: [string, string][]; value: string; onChange: (v: string) => void }) {
   return (
-    <Box role="group" aria-label={label} sx={{ display: "inline-flex", border: `1px solid ${tokens.line}`, borderRadius: "10px", overflow: "hidden" }}>
+    <Box role="group" aria-label={label} sx={{ display: "inline-flex", border: `1px solid ${tokens.line}`, borderRadius: "14px", overflow: "hidden" }}>
       {options.map(([v, text]) => (
         <Box
           key={v}
@@ -112,9 +112,9 @@ function Body({ t, workspace }: { t: TrendsBody; workspace: string }) {
     <>
       <Box component="section" aria-label="Totals" sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "12px" }}>
         {kpis.map(([label, value, note]) => (
-          <Box key={label} sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "16px 18px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface }}>
+          <Box key={label} sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "16px 18px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface }}>
             <Typography variant="body2">{label}</Typography>
-            <Box sx={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 36, lineHeight: 1.1, color: tokens.ink }}>{value}</Box>
+            <Box sx={{ fontFamily: fonts.heading, fontWeight: 200, fontSize: 44, lineHeight: 1, letterSpacing: "-0.03em", color: tokens.ink }}>{value}</Box>
             <Typography variant="body2">{note}</Typography>
           </Box>
         ))}
@@ -135,7 +135,7 @@ function Body({ t, workspace }: { t: TrendsBody; workspace: string }) {
 
 function Box2({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
   return (
-    <Box component="section" aria-labelledby={id} sx={{ display: "flex", flexDirection: "column", gap: "14px", p: "18px 20px", border: `1px solid ${tokens.line}`, borderRadius: "10px", background: tokens.surface, minWidth: 0 }}>
+    <Box component="section" aria-labelledby={id} sx={{ display: "flex", flexDirection: "column", gap: "14px", p: "18px 20px", border: `1px solid ${tokens.line}`, borderRadius: "14px", background: tokens.surface, minWidth: 0 }}>
       <Box>
         <Typography variant="h2" component="h2" id={id}>{title}</Typography>
         {hint && <Typography variant="body2">{hint}</Typography>}
@@ -146,7 +146,7 @@ function Box2({ id, title, hint, children }: { id: string; title: string; hint?:
 }
 
 const Empty = ({ children }: { children: ReactNode }) => (
-  <Box sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "10px", p: "12px 14px", background: tokens.inset }}>
+  <Box sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "14px", p: "12px 14px", background: tokens.inset }}>
     <Typography variant="body2">{children}</Typography>
   </Box>
 );
