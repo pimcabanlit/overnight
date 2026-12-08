@@ -254,7 +254,7 @@ test("GET /api/selfcheck is read-only and cached on the CDN, the same for everyo
   const { db } = await testDb();
   const res = await handleSelfCheckRead(new Request("https://overnight.example/api/selfcheck"), { env: env(), db: async () => db });
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600");
+  assert.equal(res.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600, stale-while-revalidate=604800");
   assert.equal(res.headers.get("netlify-cache-tag"), "selfcheck");
   const body = (await res.json()) as SelfCheck;
   assert.deepEqual([body.on, body.scores, body.set.cases.length, body.set.version], [false, [], 10, EVAL_SET.version]);

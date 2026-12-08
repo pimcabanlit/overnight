@@ -1,4 +1,5 @@
-import { Route, Routes } from "react-router";
+import { useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router";
 import { Frame } from "./components/Frame.tsx";
 import { DawnProvider } from "./lib/dawn.tsx";
 import { Home } from "./pages/Home.tsx";
@@ -10,9 +11,15 @@ import { SelfCheck } from "./pages/SelfCheck.tsx";
 import { Try } from "./pages/Try.tsx";
 import { Briefing } from "./pages/Briefing.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { warmDemo } from "./lib/api.ts";
 
 // The paths of docs/architecture.md, Pages and their paths.
 export function App() {
+  // The demo's other pages are read ahead once the first one has drawn (the live workspace's aren't).
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!pathname.startsWith("/live")) warmDemo();
+  }, [pathname]);
   return (
     <DawnProvider>
       <Frame>

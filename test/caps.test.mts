@@ -196,7 +196,7 @@ test("done when: every demo page is served from the CDN cache, and a personal ro
   ];
   for (const res of responses) {
     assert.equal(res.status, 200);
-    assert.equal(res.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600");
+    assert.equal(res.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600, stale-while-revalidate=604800");
     assert.equal(res.headers.get("netlify-cache-tag"), "demo");
     assert.equal(res.headers.get("set-cookie"), null, "a cached response never sets a cookie");
   }

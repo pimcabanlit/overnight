@@ -160,7 +160,7 @@ test("the route: one workspace at a time, IDs checked, the demo cached on the CD
 
   const demo = await get("/api/sent?workspace=demo");
   assert.equal(demo.status, 200);
-  assert.equal(demo.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600");
+  assert.equal(demo.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600, stale-while-revalidate=604800");
   assert.equal(demo.headers.get("netlify-cache-tag"), "demo");
   assert.deepEqual(await demo.json(), { calls: [] }, "the demo has no calls of the live workspace's");
 

@@ -164,7 +164,7 @@ export async function handleBriefing(req: Request, db: () => Promise<Db>): Promi
   const workspace = new URL(req.url).searchParams.get("workspace") ?? "demo";
   if (!(WORKSPACES as readonly string[]).includes(workspace)) return json(400, { error: "bad_workspace" }, {});
   const cache = workspace === "demo"
-    ? { "netlify-cdn-cache-control": "public, durable, s-maxage=3600", "netlify-cache-tag": "demo" }
+    ? { "netlify-cdn-cache-control": "public, durable, s-maxage=3600, stale-while-revalidate=604800", "netlify-cache-tag": "demo" }
     : { "netlify-cdn-cache-control": "public, s-maxage=60", "netlify-cache-tag": "live" };
   return json(200, await briefing(await db(), workspace as Workspace), cache);
 }
