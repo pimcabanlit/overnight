@@ -327,9 +327,14 @@ for (const width of [375, 1280]) {
     // Send back: the drafted note cites its lines, is the person's to edit, and the demo plays the recording.
     current = "send-back";
     await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Send back with a note" }).click();
+    // The two ways to clear a run sit at the top of the flags; "Send back with a note" there drafts and lands on the note.
+    const choices = page.getByRole("group", { name: "Two ways to clear this run" });
+    if (!(await choices.getByText("Answer each flag, or send the run back so the agent fixes them.", { exact: false }).isVisible())) problems.push(`send-back at ${width}: no line on the two ways`);
+    await choices.getByRole("button", { name: "Send back with a note" }).click();
     const noteBox = page.getByLabel("The note to the agent");
     await noteBox.waitFor();
+    for (let i = 0; i < 20 && !(await noteBox.evaluate((el) => el === document.activeElement)); i++) await page.waitForTimeout(100);
+    if (!(await noteBox.evaluate((el) => el === document.activeElement))) problems.push(`send-back at ${width}: the note isn't brought into view and focused`);
     if (!/tests\/login\.test\.js lines 1-40 \(removed\)/.test(await noteBox.inputValue())) problems.push(`send-back at ${width}: the note doesn't cite the deleted test's lines`);
     await noteBox.fill((await noteBox.inputValue()) + "\nThanks.");
     // Phase 5, task 2: the team's notes ride along, and a reason can be saved for next time.
@@ -437,7 +442,7 @@ for (const width of [375, 1280]) {
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `budget-morning-${width}.png`), fullPage: true });
     await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
     if (!(await page.getByText(/^Not audited yet: today's AI budget is spent, so no model was asked\./).isVisible())) problems.push(`budget at ${width}: the run doesn't say why it isn't audited`);
-    await page.getByRole("button", { name: "Send back with a note" }).click();
+    await page.getByRole("button", { name: "Send back with a note" }).last().click();
     await page.getByText(/^Drafted from the rules: today's AI budget is spent, so no model was asked\. Yours to edit\./).waitFor({ timeout: 5000 }).catch(() => problems.push(`budget at ${width}: the note doesn't say why it came from the rules`));
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `budget-run-${width}.png`), fullPage: true });
     await page.context().clearCookies();
