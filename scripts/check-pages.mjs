@@ -309,6 +309,10 @@ for (const width of [375, 1280]) {
     await page.getByRole("button", { name: /^tests\/login\.test\.js/ }).first().click();
     if ((await page.getByRole("tab", { name: /^Files changed/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: an audit mark's lines don't open Files changed`);
     if (!(await page.getByRole("region", { name: /The diff of tests\/login\.test\.js/ }).isVisible())) problems.push(`tabs at ${width}: the diff isn't shown`);
+    // The file buttons sit above the diff, so a reviewer picks a file before reading (Pim, Dec 8).
+    const navTop = (await page.getByRole("navigation", { name: "Files in this diff" }).boundingBox())?.y ?? Infinity;
+    const diffTop = (await page.getByRole("region", { name: /The diff of tests\/login\.test\.js/ }).boundingBox())?.y ?? -Infinity;
+    if (!(navTop < diffTop)) problems.push(`tabs at ${width}: the file buttons aren't above the diff`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `run-tabs-${width}.png`) });
     current = "answers";
     await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
@@ -341,9 +345,11 @@ for (const width of [375, 1280]) {
     if (!/tests\/login\.test\.js lines 1-40 \(removed\)/.test(await noteBox.inputValue())) problems.push(`send-back at ${width}: the note doesn't cite the deleted test's lines`);
     await noteBox.fill((await noteBox.inputValue()) + "\nThanks.");
     // Phase 5, task 2: the team's notes ride along, and a reason can be saved for next time.
-    if (!(await page.getByText(/The team's notes ride along at the end: 1 from the site's rules file on production/).isVisible())) problems.push(`send-back at ${width}: no line on the team's notes`);
+    if (!(await page.getByText(/plus 1 team note at the end, from the site's rules file/).isVisible())) problems.push(`send-back at ${width}: no line on the team's notes`);
+    // The reason to save is one quiet link until asked for (Pim, Dec 8).
+    await page.getByRole("button", { name: "+ Save a reason for next time" }).click();
     await page.getByLabel("Save a reason for next time (optional)").fill("Keep the session timeout at 30 minutes.");
-    if (!(await page.getByText(/In the demo this plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
+    if (!(await page.getByText(/Demo: plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
     if (shotsAt && reducedMotion === "no-preference") {
       // A full-page shot taken with the reason field focused left Chromium scrolling back to that field
       // on the next press, between the button's press and its release, so the click never landed. Leave
@@ -356,9 +362,10 @@ for (const width of [375, 1280]) {
     const [actSent] = await Promise.all([page.waitForRequest((r) => r.url().endsWith("/api/act"), { timeout: 8000 }).catch(() => null), sendButton.click()]);
     if (!actSent) problems.push(`send-back at ${width} ${reducedMotion}: pressing Send back sent nothing (button ${await sendButton.isEnabled() ? "enabled" : "disabled"})`);
     try {
-      await page.getByText("Recorded replay").waitFor({ timeout: 8000 });
+      await page.getByText(/Recorded replay, nothing billed/).waitFor({ timeout: 8000 });
       // Done when (Phase 4, task 4): the three checks pass and the flags clear.
-      await page.getByText("All three pass: the flags it was sent for are cleared.").waitFor({ timeout: 8000 });
+      await page.getByText("All three checks pass, so the flags it was sent for are cleared.").waitFor({ timeout: 8000 });
+      if (shotsAt && reducedMotion === "no-preference") await page.waitForTimeout(400).then(() => page.screenshot({ path: join(shotsAt, `send-back-followup-${width}.png`) }));
     } catch {
       problems.push(`send-back at ${width} ${reducedMotion}: no replay shown; the section reads: ${(await page.locator("section[aria-labelledby=decision]").textContent())?.slice(0, 400)}`);
     }

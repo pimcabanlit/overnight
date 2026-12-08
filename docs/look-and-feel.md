@@ -279,9 +279,9 @@ only the home page keeps its one-line tagline.
   Unsupported sentences are struck through in `--look-text`. Under it, when the audit found one, **what
   the claim leaves out** in an amber-ringed panel, with the files and values in code.
 - **Summary**: the writer's summary in plain words, with what it didn't touch.
-- **Files changed: the lines.** The diff of the selected flag in an inset, scrollable box: line number,
-  sign and text in mono; removed lines with a coral edge and tint, added lines with a mint edge and tint;
-  then one button per file.
+- **Files changed: the lines.** One button per file at the top (since Dec 8, Pim), then the diff of the
+  selected flag in an inset, scrollable box: line number, sign and text in mono; removed lines with a coral
+  edge and tint, added lines with a mint edge and tint.
 - **Flags** (beside on wide screens, below on phones): each flag is a button with its rule, "person" or
   "look", and its reason, which shows its lines; under it the four answers as toggle buttons: Fixed,
   Wrong, Intentional, Doesn't matter ("Fixed" only after a send-back's checks pass). The heading counts
@@ -307,7 +307,12 @@ the note stay on one screen. Since Dec 8 (Pim) the note opens in a pop-up over t
 note, the reason to save, the line on billing, then Send and Cancel), with the note's field focused; Escape,
 Cancel or a click outside closes it. It stays open through all three steps, numbered at its top: once sent it shows the follow-up and its three
 checks, then, with the flags cleared, Approve in the pop-up; once approved, "Approved." and "Open Trends →". A
-failed check offers "Send back again" there. Close leaves the follow-up shown on the page. Three numbered steps across the top: Draft the note, Review the follow-up,
+failed check offers "Send back again" there. Close leaves the follow-up shown on the page. Each step shows only what decides the next click (Pim, Dec 8): the note leads, with
+the characters and team notes in one muted line, the reason to save behind "+ Save a reason for next time" and
+the billing line beside Send; the follow-up is a round tick with "Codex fixed it." and one line, the three
+checks as small mint pills (a failed one says what failed), the agent's words as a quote and the session in
+one muted line, with Approve; once approved, only "Approved." with one line and "Open Trends →" as the main
+button. Three numbered steps across the top: Draft the note, Review the follow-up,
 Decide. In the live workspace the morning shows the reviewer's sign-in (a passphrase), and the run's
 send-back says whether real send-backs are on. Coming back to a run shows the latest send-back and its checks again; after a failed check the button reads "Send back again".
 

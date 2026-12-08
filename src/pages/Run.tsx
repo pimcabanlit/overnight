@@ -261,7 +261,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                 )}
                 {tab === "files" && (
               <Box sx={{ display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
-                  {file ? <DiffView file={file} selected={shown} /> : <Typography variant="body2">{card.noChanges ? "The agent made no changes." : "No diff stored for this run."}</Typography>}
+                  {/* The files first, so a reviewer picks one before reading (Pim, Dec 8). */}
                   {run.diff && run.diff.files.length > 1 && (
                     <Box component="nav" aria-label="Files in this diff" sx={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                       {run.diff.files.map((f) => {
@@ -276,6 +276,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                       })}
                     </Box>
                   )}
+                  {file ? <DiffView file={file} selected={shown} /> : <Typography variant="body2">{card.noChanges ? "The agent made no changes." : "No diff stored for this run."}</Typography>}
                 </Box>
                 )}
                 {tab === "session" && (run.stamp ? <StampPanel stamp={run.stamp} sentHref={`/runs/${card.id}/sent?workspace=${workspace}`} /> : <Panel label="What this review read"><Typography variant="body2">Not reviewed yet.</Typography></Panel>)}
