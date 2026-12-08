@@ -216,7 +216,7 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 ## The top bar
 
 On every page: the mark and name (to the morning), the nav (Morning, Trends, Gateway Log, then after a thin
-`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8; on demo pages "Start the demo over" at the right, styled as a tab), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
 puts a kicker ("What we sent · demo workspace") over its heading (Pim, Dec 6); each starts with its `h1`, and
@@ -266,8 +266,10 @@ only the home page keeps its one-line tagline.
 
 ### A run (`/demo/runs/:id`)
 
-- **The head.** The tier as a word in its colour, the agent, the site and the file count in mono, the line
-  counts, and the ask as the page's `h1`.
+- **The head.** The tier as a word in its colour (and "Open the preview" when there is one), then the ask
+  as the page's `h1`. Since Dec 8 (Pim) the agent, site, file count and line counts are left off the head:
+  the card on the morning and the Files changed tab already say them. Switching to Files changed keeps the
+  page still; only choosing lines (a flag, an audit mark, a file) brings the diff into view.
 - **Tabs** above the left column (Pim, Dec 6), MUI Tabs with a `--primary` indicator, scrolling sideways
   inside themselves at 375px: **Agent** (with a coral count of the sentences not supported), **Summary**,
   **Files changed** (with the file count; "Files" at 375px, so all four fit) and **Session**. The page opens on Agent, or on Files changed when
@@ -351,8 +353,8 @@ A judge gets no tour, so each key step says where the story goes next, in one qu
    beside Approve, "The follow-up came back clean. Approve it to finish."
 4. **After approving:** "Open Trends →", for which agents get sent back and which areas keep getting flagged.
 5. **At the end of Trends:** "Open the Gateway Log →", every call behind the numbers and its cost.
-6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check. Then "Or start the demo over.", which, like the
-   same link under the demo morning, forgets the visitor's own clicks and reloads the morning with the pop-up.
+6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check. "Start the demo over", at the
+   top bar's right on every demo page (styled as its tabs), forgets the visitor's own clicks and reloads the morning with the pop-up.
 
 ### Trends (`/trends`)
 
@@ -400,10 +402,11 @@ billed, and listed.
 
 **A run's calls** (`/runs/:id/sent`): a link back to every call, then one card per gateway call: the purpose (summary, audit, note), the provider and model, the prompt
 version, the tokens and credits, the time and the outcome; then the exact data blocks sent, in an inset
-mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent". Above
-the cards (built Phase 3, task 4), **What this review read**: the session, the diff hash, the rules
-version, the writer and auditor, the cost, the files read by the rules and the models, those read by the
-rules only, "not fully read" in amber when it applies, and **Not checked**. A call refused by the budget
+mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent". Cards
+side by side are the same size: their facts in three even columns and the data in a fixed-height panel
+(Pim, Dec 8). Above the cards, "Where the diff went". **What this review read** (the session, the diff
+hash, the rules version, the writer and auditor, the cost, the files read, "not fully read" and **Not
+checked**) is on the run's Session tab, no longer repeated here (Pim, Dec 8). A call refused by the budget
 says "Not sent: today's AI budget was spent" and shows no text. A call reused from the cache is marked
 "Reused".
 

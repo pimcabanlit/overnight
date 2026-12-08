@@ -305,6 +305,12 @@ for (const width of [375, 1280]) {
     if ((await page.getByRole("tab", { name: /^Agent/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: the run doesn't open on Agent`);
     await page.getByRole("tab", { name: "Session" }).click();
     if (!(await page.getByRole("heading", { name: "What this review read" }).isVisible())) problems.push(`tabs at ${width}: Session doesn't show what the review read`);
+    // Switching to Files changed keeps the page where it is (Pim, Dec 8); only choosing lines moves it.
+    await page.getByRole("tab", { name: "Summary" }).click();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.getByRole("tab", { name: /^Files changed/ }).click();
+    await page.waitForTimeout(300);
+    if (Math.abs((await page.evaluate(() => window.scrollY)) - before) > 1) problems.push(`tabs at ${width}: opening Files changed moved the page`);
     await page.getByRole("tab", { name: /^Agent/ }).click();
     await page.getByRole("button", { name: /^tests\/login\.test\.js/ }).first().click();
     if ((await page.getByRole("tab", { name: /^Files changed/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: an audit mark's lines don't open Files changed`);
@@ -407,8 +413,8 @@ for (const width of [375, 1280]) {
       await path.waitForURL("**/sent");
       await path.getByRole("note", { name: "Extras" }).waitFor({ timeout: 5000 });
       if (shotsAt && reducedMotion === "no-preference") await path.screenshot({ path: join(shotsAt, `path-extras-${width}.png`), fullPage: true });
-      // "Start the demo over" asks the server to forget this visitor, then reloads the demo morning.
-      const [over] = await Promise.all([path.waitForRequest((r) => r.url().endsWith("/api/act") && r.postDataJSON()?.action === "start_over", { timeout: 5000 }), path.getByRole("button", { name: "Or start the demo over." }).click()]);
+      // "Start the demo over" (upper right) asks the server to forget this visitor, then reloads the demo morning.
+      const [over] = await Promise.all([path.waitForRequest((r) => r.url().endsWith("/api/act") && r.postDataJSON()?.action === "start_over", { timeout: 5000 }), path.getByRole("banner").getByRole("button", { name: "Start the demo over" }).click()]);
       if (over.postDataJSON().workspace !== "demo") problems.push(`path at ${width}: start over not for the demo`);
       await path.waitForURL((u) => u.pathname === "/demo", { timeout: 5000 });
     } catch (e) {

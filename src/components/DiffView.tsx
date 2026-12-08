@@ -19,16 +19,25 @@ const inRange = (l: { oldNo: number | null; newNo: number | null }, sel: LineRef
  * The selected lines are marked and scrolled into view, so a flag or an audit mark lands on its lines.
  * The diff is untrusted text: every line is React text in the mono font.
  */
-export function DiffView({ file, selected }: { file: DiffFileView; selected: LineRef | null }) {
+export function DiffView({ file, selected, reveal = false, onRevealed }: {
+  file: DiffFileView;
+  selected: LineRef | null;
+  /** Bring the box into the page's view: only when the person chose these lines, never on a plain tab switch (Pim, Dec 8). */
+  reveal?: boolean;
+  onRevealed?: () => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const sel = selected && selected.file === file.path ? selected : null;
   useLayoutEffect(() => {
     const el = box.current?.querySelector<HTMLElement>("[data-selected='true']");
     if (!el || !box.current) return;
-    // Scroll the box to the first selected line, then bring the box itself into view.
+    // Scroll the box to the first selected line; move the page only when the person asked for these lines.
     box.current.scrollTop = Math.max(0, el.offsetTop - box.current.offsetTop - 48);
-    box.current.scrollIntoView({ block: "nearest" });
-  }, [file.path, sel?.start, sel?.end, sel?.side]);
+    if (reveal) {
+      box.current.scrollIntoView({ block: "nearest" });
+      onRevealed?.();
+    }
+  }, [file.path, sel?.start, sel?.end, sel?.side, reveal]);
 
   const lines = file.hunks.flatMap((h, i) => [...(i > 0 ? [null] : []), ...h.lines]);
   return (

@@ -3,9 +3,8 @@ import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import { StartOver } from "../components/StartOver.tsx";
 import { lead, NextStep } from "../components/bits.tsx";
-import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
+import { credits, Fact, FileList, Mono, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
 import { GatewayList, ModelName, PURPOSES, type GatewayCall } from "../components/GatewayList.tsx";
 import { fonts, tokens } from "../tokens.ts";
@@ -47,7 +46,8 @@ function CallCard({ call, withText, workspace }: { call: Call; withText: boolean
           For <Link component={RouterLink} to={`/runs/${call.runId}/sent?workspace=${workspace}`}>{call.runTitle || "a run"}</Link>
         </Typography>
       )}
-      <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: "10px 18px" }}>
+      {/* Three even columns, so cards side by side line up row for row (Pim, Dec 8). */}
+      <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(3, minmax(0, 1fr))" }, gap: "10px 18px", "& > :first-of-type": { gridColumn: "span 2" } }}>
         <Fact label="Model"><Mono>{call.provider} · <ModelName model={call.model} /></Mono></Fact>
         <Fact label="Prompt"><Mono>{call.promptVersion}</Mono></Fact>
         <Fact label="Tokens">{tokensOf(call)}</Fact>
@@ -59,7 +59,7 @@ function CallCard({ call, withText, workspace }: { call: Call; withText: boolean
         <Typography variant="body2">Nothing was sent: the call would have passed today's AI budget.</Typography>
       ) : (
         <>
-          <Box component="pre" tabIndex={0} aria-label="The data sent, exactly" sx={{ m: 0, p: "12px 14px", background: tokens.inset, border: `1px solid ${tokens.line}`, borderRadius: "8px", fontFamily: fonts.mono, fontSize: 12.5, lineHeight: 1.55, color: tokens.body, maxHeight: 420, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          <Box component="pre" tabIndex={0} aria-label="The data sent, exactly" sx={{ m: 0, p: "12px 14px", background: tokens.inset, border: `1px solid ${tokens.line}`, borderRadius: "8px", fontFamily: fonts.mono, fontSize: 12.5, lineHeight: 1.55, color: tokens.body, height: 420, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
             {call.sent.user ?? ""}
           </Box>
           <Typography variant="body2" sx={{ color: tokens.muted }}>
@@ -165,11 +165,11 @@ export function Sent() {
       {loaded.state === "loading" && <Status>Loading what was sent…</Status>}
       {loaded.state === "failed" && <Status>{loaded.notFound ? "There's no such run in this workspace." : "Couldn't load what was sent. Try again in a moment."}</Status>}
       {run?.stamp && <DiffFlow stamp={run.stamp} calls={calls as Call[]} />}
-      {run?.stamp && <StampPanel stamp={run.stamp} />}
+      {/* What the review read stays on the run's Session tab; here the diagram and the calls say it (Pim, Dec 8). */}
       {loaded.state === "ok" && calls.length === 0 && <Status>No AI Gateway call has been made {id ? "for this run" : "in this workspace"} yet.</Status>}
       {id ? (
         calls.length > 0 && (
-          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: "18px", alignItems: "start" }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: "18px", alignItems: "stretch" }}>
             {calls.map((c) => <CallCard key={c.id} call={c} withText workspace={workspace} />)}
           </Box>
         )
@@ -184,8 +184,7 @@ export function Sent() {
             </>
           }
         >
-          That's the morning, from the first flag to the last call it cost. Paste a diff of your own, or see how the prompts score.{" "}
-          <StartOver label="Or start the demo over." />
+          That's the morning, from the first flag to the last call it cost. Paste a diff of your own, or see how the prompts score.
         </NextStep>
       )}
     </>

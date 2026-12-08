@@ -216,12 +216,11 @@ export function Decision({
           <Steps step={flowStep} />
           {note ? (
             <>
-              <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "4px 12px" }}>
-                <Box component="label" htmlFor="note" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink }}>The note to the agent</Box>
-                <Typography variant="body2" id="note-source" sx={{ fontSize: 13 }}>
-                  {note.source === "ai" ? "Drafted through AI Gateway." : NOTE_WHY_MESSAGES[note.why ?? "off"]} Yours to edit.
-                </Typography>
-              </Box>
+              <Box component="label" htmlFor="note" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink }}>The note to the agent</Box>
+              {/* Said only when something kept the model from drafting (a cap, the budget, a draft that didn't check out). */}
+              {note.source !== "ai" && note.why && note.why !== "off" && (
+                <Typography variant="body2" id="note-source" sx={{ fontSize: 13 }}>{NOTE_WHY_MESSAGES[note.why]} Yours to edit.</Typography>
+              )}
               <Box component="ul" aria-label="Flags it cites" sx={{ display: "flex", flexWrap: "wrap", gap: "6px", m: 0, p: 0, listStyle: "none" }}>
                 {note.classes.map((c) => (
                   <Box component="li" key={c.ruleId} sx={{ fontFamily: fonts.mono, fontSize: 12, px: "8px", py: "3px", borderRadius: "999px", border: `1px solid ${tokens.line}`, color: tokens.body }}>
@@ -233,7 +232,7 @@ export function Decision({
                 component="textarea"
                 ref={noteRef}
                 id="note"
-                aria-describedby="note-source note-count"
+                aria-describedby={note.source !== "ai" && note.why && note.why !== "off" ? "note-source note-count" : "note-count"}
                 value={text}
                 maxLength={NOTE_MAX}
                 rows={8}
@@ -302,13 +301,19 @@ export function Decision({
   );
 }
 
-/** The send-back's three steps, the current one in ink and the done ones in the skim colour. */
+/** The send-back's three steps as pills: the current one filled, the done ones in mint, the rest outlined (Pim, Dec 8). */
 function Steps({ step }: { step: number }) {
   return (
-    <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", m: 0, p: 0, listStyle: "none", fontSize: 13, color: tokens.muted }}>
+    <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px", m: 0, p: 0, listStyle: "none", fontSize: 13 }}>
       {["Draft the note", "Review the follow-up", "Decide"].map((s, i) => (
-        <Box component="li" key={s} aria-current={i === step ? "step" : undefined} sx={{ color: i === step ? tokens.ink : i < step ? tokens.skim : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
-          {i + 1}. {s}
+        <Box component="li" key={s} aria-current={i === step ? "step" : undefined}
+          sx={{ position: "relative", display: "inline-flex", alignItems: "center", gap: "6px", px: "10px", py: "4px", borderRadius: "999px", whiteSpace: "nowrap",
+            border: `1px solid ${i === step ? tokens.primary : i < step ? "transparent" : tokens.line}`,
+            background: i === step ? tokens.raised : i < step ? tierTints.skimFill : "none",
+            color: i === step ? tokens.ink : i < step ? tokens.skim : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
+          {i < step ? <Tick color={tokens.skim} /> : <Box component="span" aria-hidden="true">{i + 1}</Box>}
+          <Box component="span" sx={visuallyHidden}>{i < step ? `Step ${i + 1}, done: ` : `Step ${i + 1}: `}</Box>
+          {s}
         </Box>
       ))}
     </Box>
@@ -384,7 +389,7 @@ function FlowResult({ sent, agentName, workspace, approved }: { sent: SendBackDo
       </Box>
       <Box component="ul" aria-label="The three checks" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: "6px" }}>
         {rows.map(([name, part]) => (
-          <Box component="li" key={name} sx={{ display: "inline-flex", alignItems: "center", gap: "6px", px: "10px", py: "4px", borderRadius: "999px", fontSize: 13, background: part.ok ? tierTints.skimFill : tierTints.lookFill, color: part.ok ? tokens.skim : tokens["look-text"] }}>
+          <Box component="li" key={name} sx={{ position: "relative", display: "inline-flex", alignItems: "center", gap: "6px", px: "10px", py: "4px", borderRadius: "999px", fontSize: 13, background: part.ok ? tierTints.skimFill : tierTints.lookFill, color: part.ok ? tokens.skim : tokens["look-text"] }}>
             {part.ok ? <Tick color={tokens.skim} /> : <Cross color={tokens.look} />}
             {name}<Box component="span" sx={visuallyHidden}>{part.ok ? ": passed" : ": failed"}</Box>
           </Box>

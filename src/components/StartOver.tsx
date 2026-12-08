@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
+import type { SxProps, Theme } from "@mui/material/styles";
 import { act } from "../lib/api.ts";
 import { SEEN_KEY } from "./BriefingPopup.tsx";
 import { tokens } from "../tokens.ts";
@@ -9,7 +10,7 @@ import { tokens } from "../tokens.ts";
  * expires their cookie; it is HttpOnly, so the page can't), lets the briefing pop-up show again, and reloads
  * the demo morning as a first-time visitor sees it. Nothing shared changes.
  */
-export function StartOver({ label = "Start the demo over" }: { label?: string }) {
+export function StartOver({ label = "Start the demo over", sx }: { label?: string; sx?: SxProps<Theme> }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const go = async () => {
@@ -31,7 +32,7 @@ export function StartOver({ label = "Start the demo over" }: { label?: string })
   return (
     <>
       <Box component="button" type="button" disabled={busy} onClick={go}
-        sx={{ font: "inherit", fontSize: "inherit", color: tokens.primary, background: "none", border: 0, p: 0, minHeight: 24, cursor: busy ? "progress" : "pointer", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
+        sx={sx ?? { font: "inherit", fontSize: "inherit", color: tokens.primary, background: "none", border: 0, p: 0, minHeight: 24, cursor: busy ? "progress" : "pointer", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
         {busy ? "Starting over…" : label}
       </Box>
       {failed && <Box component="span" role="alert" sx={{ color: tokens["look-text"], ml: "8px" }}>{failed}</Box>}
