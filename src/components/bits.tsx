@@ -3,6 +3,9 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { fonts, tokens } from "../tokens.ts";
 
+/** The line under every page's h1 (look-and-feel.md, Type): one size, weight and colour on every tab. */
+export const lead = { fontSize: 18, fontWeight: 300, lineHeight: 1.5, color: tokens.muted, maxWidth: 680 } as const;
+
 export function Kicker({ children }: { children: ReactNode }) {
   return (
     <Box component="p" sx={{ m: 0, fontFamily: fonts.mono, fontSize: 13, color: tokens.muted, letterSpacing: "0.04em", textTransform: "uppercase" }}>

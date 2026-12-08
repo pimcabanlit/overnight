@@ -2,6 +2,7 @@ import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import { lead } from "../components/bits.tsx";
 import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
 import { GatewayList, ModelName, PURPOSES, type GatewayCall } from "../components/GatewayList.tsx";
@@ -144,11 +145,11 @@ export function Sent() {
   const calls = loaded.state === "ok" ? loaded.body.calls : [];
   return (
     <>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-      <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <Typography variant="h1">
         {run ? `AI Gateway calls for “${run.run.title || "this run"}”` : id ? "AI Gateway calls for this run" : "Gateway Log"}
       </Typography>
-      <Typography sx={{ maxWidth: 760, color: tokens.muted }}>
+      <Typography sx={lead}>
         {id
           ? "The exact data each model received, the model, the tokens and the credits, with secrets shown as redacted and excluded files never sent."
           : `Every call to AI Gateway in the ${workspace} workspace. Open a run to see exactly what each model received, with secrets redacted.`}

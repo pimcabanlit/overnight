@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 export function NotFound() {
   return (
     <>
-      <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)" }}>
+      <Typography variant="h1">
         Nothing here
       </Typography>
       <Typography>

@@ -186,7 +186,7 @@ empty alt text: they decorate, and the words beside them say everything.
 
 | Role | Font | Use |
 | --- | --- | --- |
-| Headings | **Outfit** 400 and 500 | Page titles 400 (36 to 64px, `clamp`, −2.5%), section titles and card titles 500, 17 to 22px |
+| Headings | **Outfit** 400 and 500 | Page titles 400, one size on every tab (34 to 56px, `clamp`, −2.5%; a run's title, which can be long, 28 to 44px), each with one lead line under it (18px, 300, muted, at most 680px wide, 12px below); section titles and card titles 500, 17 to 22px (Pim, Dec 8) |
 | Numbers | **Outfit** 200 | The tier counts (52px) and the totals on Trends and the self-check (40 to 44px): large and thin. Small numbers stay in body weight |
 | Body | **Outfit** 400, 500 and 600 | Everything else, 15 to 18px; never below 13px. The paper sheet keeps 700 for its headings |
 | Data | **JetBrains Mono** 400 and 500 | Diffs, file paths, rule IDs, agent names, times, hashes, counts of lines |
