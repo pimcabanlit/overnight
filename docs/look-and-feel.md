@@ -311,9 +311,9 @@ Cancel or a click outside closes it. It stays open through all three steps, numb
 checks, then, with the flags cleared, Approve in the pop-up; once approved, "Approved." and "Open Trends →". A
 failed check offers "Send back again" there. Close leaves the follow-up shown on the page. Each step shows only what decides the next click (Pim, Dec 8): the note leads, with
 the characters and team notes in one muted line, the reason to save behind "+ Save a reason for next time" and
-the billing line beside Send; the follow-up is a round tick with "Codex fixed it." and one line, the three
-checks as small mint pills (a failed one says what failed), the agent's words as a quote and the session in
-one muted line, with Approve; once approved, only "Approved." with one line and "Open Trends →" as the main
+the billing line beside Send; the steps are numbered pills, the current one filled; the follow-up is a round tick with "Codex fixed it."
+and one line (a failed check says what failed), the agent's words as a quote and the session in one muted
+line, with Approve; the only ticks are that result's and the approval's; once approved, only "Approved." with one line and "Open Trends →" as the main
 button. Three numbered steps across the top: Draft the note, Review the follow-up,
 Decide. In the live workspace the morning shows the reviewer's sign-in (a passphrase), and the run's
 send-back says whether real send-backs are on. Coming back to a run shows the latest send-back and its checks again; after a failed check the button reads "Send back again".

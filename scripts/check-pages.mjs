@@ -558,6 +558,12 @@ for (const width of [375, 1280]) {
     else {
       if ((await visit.locator("h1").count()) !== 1) problems.push(`popup at ${width}: the page under it lost its one h1`);
       if (await visit.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`popup at ${width}: sideways scroll`);
+      // From 600px the sheet opens with the dark gap above it, not scrolled up to the window's top (Pim, Dec 8).
+      if (width >= 600) {
+        await visit.waitForTimeout(600);
+        const top = await visit.evaluate(() => document.querySelector("[role=dialog]")?.getBoundingClientRect().top ?? 0);
+        if (top < 16) problems.push(`popup at ${width}: opens touching the top (${Math.round(top)}px)`);
+      }
       if (!(await popup.getByRole("list", { name: "Runs by tier" }).isVisible())) problems.push(`popup at ${width}: no tiers`);
       if (!(await popup.getByRole("link", { name: bd.top.title, exact: true }).isVisible())) problems.push(`popup at ${width}: no top item`);
       if (shotsAt && reducedMotion === "no-preference") await visit.screenshot({ path: join(shotsAt, `popup-${width}.png`), fullPage: true });

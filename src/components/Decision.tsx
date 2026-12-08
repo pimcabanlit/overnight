@@ -208,7 +208,7 @@ export function Decision({
         slotProps={{
           paper: { sx: { background: tokens.surface, backgroundImage: "none", border: `1px solid ${tokens.line}`, borderRadius: "20px", m: { xs: "12px", sm: "32px auto" }, width: { xs: "calc(100% - 24px)", sm: "calc(100% - 64px)" } } },
           backdrop: { sx: { background: "rgba(8, 6, 24, 0.8)", backdropFilter: "blur(4px)" } },
-          transition: { onEntered: () => noteRef.current?.focus() },
+          transition: { onEntering: (node: HTMLElement) => { node.scrollTop = 0; }, onEntered: (node: HTMLElement) => { node.scrollTop = 0; noteRef.current?.focus({ preventScroll: true }); } },
         }}
       >
         <DialogTitle id="send-back-title" component="h2" sx={{ ...h2, p: { xs: "18px 18px 6px", sm: "22px 24px 6px" } }}>Send back to {agentName}</DialogTitle>
@@ -301,17 +301,17 @@ export function Decision({
   );
 }
 
-/** The send-back's three steps as pills: the current one filled, the done ones in mint, the rest outlined (Pim, Dec 8). */
+/** The send-back's three steps as numbered pills: the current one filled, the others outlined; the only tick is the result's (Pim, Dec 8). */
 function Steps({ step }: { step: number }) {
   return (
     <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px", m: 0, p: 0, listStyle: "none", fontSize: 13 }}>
       {["Draft the note", "Review the follow-up", "Decide"].map((s, i) => (
         <Box component="li" key={s} aria-current={i === step ? "step" : undefined}
           sx={{ position: "relative", display: "inline-flex", alignItems: "center", gap: "6px", px: "10px", py: "4px", borderRadius: "999px", whiteSpace: "nowrap",
-            border: `1px solid ${i === step ? tokens.primary : i < step ? "transparent" : tokens.line}`,
-            background: i === step ? tokens.raised : i < step ? tierTints.skimFill : "none",
-            color: i === step ? tokens.ink : i < step ? tokens.skim : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
-          {i < step ? <Tick color={tokens.skim} /> : <Box component="span" aria-hidden="true">{i + 1}</Box>}
+            border: `1px solid ${i === step ? tokens.primary : tokens.line}`,
+            background: i === step ? tokens.raised : "none",
+            color: i === step ? tokens.ink : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
+          <Box component="span" aria-hidden="true">{i + 1}</Box>
           <Box component="span" sx={visuallyHidden}>{i < step ? `Step ${i + 1}, done: ` : `Step ${i + 1}: `}</Box>
           {s}
         </Box>
@@ -386,14 +386,6 @@ function FlowResult({ sent, agentName, workspace, approved }: { sent: SendBackDo
           </Typography>
           <Typography variant="body2">{ok ? "All three checks pass, so the flags it was sent for are cleared." : "A check failed, so nothing was cleared and the card stays open."}</Typography>
         </Box>
-      </Box>
-      <Box component="ul" aria-label="The three checks" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: "6px" }}>
-        {rows.map(([name, part]) => (
-          <Box component="li" key={name} sx={{ position: "relative", display: "inline-flex", alignItems: "center", gap: "6px", px: "10px", py: "4px", borderRadius: "999px", fontSize: 13, background: part.ok ? tierTints.skimFill : tierTints.lookFill, color: part.ok ? tokens.skim : tokens["look-text"] }}>
-            {part.ok ? <Tick color={tokens.skim} /> : <Cross color={tokens.look} />}
-            {name}<Box component="span" sx={visuallyHidden}>{part.ok ? ": passed" : ": failed"}</Box>
-          </Box>
-        ))}
       </Box>
       {failed.map(([name, part]) => (
         <Typography key={name} variant="body2"><b>{name}</b> failed on <Box component="span" sx={{ fontFamily: fonts.mono, overflowWrap: "anywhere" }}>{part.failed.join(", ")}</Box>.</Typography>
