@@ -4,7 +4,7 @@ import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
 import { BriefingSheet } from "./BriefingSheet.tsx";
 import { useJson, type Briefing } from "../lib/api.ts";
-import { paper, tokens } from "../tokens.ts";
+import { daylight, tokens } from "../tokens.ts";
 
 // The morning briefing as the first thing a visitor sees (look-and-feel.md, Paper; Pim, Dec 6): a pop-up over
 // whatever page they arrive on, once a visit (this tab's sessionStorage), never on /briefing itself and never
@@ -54,8 +54,9 @@ function Popup({ workspace }: { workspace: "demo" | "live" }) {
       aria-labelledby="briefing-popup-title"
       slotProps={{
         // Edge to edge on a phone (no gutters), a centred sheet from 600px up.
-        paper: { sx: { background: { xs: paper.paper, sm: "transparent" }, boxShadow: "none", m: { xs: 0, sm: "32px" }, width: { xs: "100%", sm: "calc(100% - 64px)" }, maxWidth: { xs: "100%", sm: 900 }, minHeight: { xs: "100%", sm: "auto" }, borderRadius: { xs: 0, sm: "16px" } } },
-        backdrop: { sx: { background: "rgba(18, 24, 31, 0.72)" } },
+        paper: { sx: { background: { xs: daylight.day, sm: "transparent" }, boxShadow: { xs: "none", sm: "0 30px 80px rgba(0, 0, 0, 0.45)" }, m: { xs: 0, sm: "32px auto" }, width: { xs: "100%", sm: "calc(100% - 64px)" }, maxWidth: { xs: "100%", sm: 680 }, minHeight: { xs: "100%", sm: "auto" }, borderRadius: { xs: 0, sm: "24px" } } },
+        // The night recedes so the sheet is all there is (Pim, Dec 8).
+        backdrop: { sx: { background: "rgba(8, 6, 24, 0.85)", backdropFilter: "blur(6px)" } },
       }}
     >
       <BriefingSheet
@@ -65,7 +66,7 @@ function Popup({ workspace }: { workspace: "demo" | "live" }) {
         titleId="briefing-popup-title"
         onLeave={close}
         bandAction={
-          <IconButton onClick={close} aria-label="Close the briefing" sx={{ ml: { xs: "auto", sm: "4px" }, color: tokens.ink, width: 44, height: 44, "&:hover": { background: tokens.raised } }}>
+          <IconButton onClick={close} aria-label="Close the briefing" sx={{ ml: { xs: "auto", sm: "4px" }, color: daylight["day-ink"], width: 44, height: 44, "&:hover": { background: daylight["day-line"] } }}>
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
               <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
