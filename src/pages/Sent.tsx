@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
+import { StartOver } from "../components/StartOver.tsx";
 import { lead, NextStep } from "../components/bits.tsx";
 import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
@@ -183,7 +184,8 @@ export function Sent() {
             </>
           }
         >
-          That's the morning, from the first flag to the last call it cost. Paste a diff of your own, or see how the prompts score.
+          That's the morning, from the first flag to the last call it cost. Paste a diff of your own, or see how the prompts score.{" "}
+          <StartOver label="Or start the demo over." />
         </NextStep>
       )}
     </>

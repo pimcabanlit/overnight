@@ -9,6 +9,7 @@ import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { RunCard } from "../components/RunCard.tsx";
 import { standing } from "../../netlify/lib/standing.mts";
 import { SignIn } from "../components/SignIn.tsx";
+import { StartOver } from "../components/StartOver.tsx";
 import { useJson, useMine, type Card, type Morning as MorningBody, type Tier } from "../lib/api.ts";
 import { useDawn } from "../lib/dawn.tsx";
 import { fonts, tierTints, tokens } from "../tokens.ts";
@@ -137,6 +138,7 @@ function Coverage({ m, workspace, collectedAt }: { m: MorningBody; workspace: "d
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: "4px 20px" }}>
         <Typography variant="body2"><Link component={RouterLink} to={`/sent?workspace=${workspace}`}>AI Gateway: what we sent, and what it cost</Link></Typography>
         <Typography variant="body2"><Link component={RouterLink} to={workspace === "live" ? "/briefing?workspace=live" : "/briefing"}>This morning's briefing</Link></Typography>
+        {workspace === "demo" && <Typography variant="body2" component="div"><StartOver /></Typography>}
       </Box>
     </Box>
   );

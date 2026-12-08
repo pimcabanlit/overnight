@@ -346,7 +346,8 @@ A judge gets no tour, so each key step says where the story goes next, in one qu
    beside Approve, "The follow-up came back clean. Approve it to finish."
 4. **After approving:** "Open Trends →", for which agents get sent back and which areas keep getting flagged.
 5. **At the end of Trends:** "Open the Gateway Log →", every call behind the numbers and its cost.
-6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check.
+6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check. Then "Or start the demo over.", which, like the
+   same link under the demo morning, forgets the visitor's own clicks and reloads the morning with the pop-up.
 
 ### Trends (`/trends`)
 

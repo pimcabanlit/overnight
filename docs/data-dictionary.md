@@ -79,7 +79,9 @@ and `NOTABLE_MAX`. **v1.9 (Dec 6), Phase 6, task 5:** no migration; the briefing
   for other rules' line numbers or sent anywhere. The original is never stored.
 - **Money.** Credits are `numeric(10,4)`. AI Gateway bills 180 credits per USD.
 - **Cookies.** `overnight_visitor` (a random UUID, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api`,
-  set on a visitor's first action, expires Jan 31, 2027) and `overnight_reviewer` (the reviewer's session
+  set on a visitor's first action, expires Jan 31, 2027; "Start the demo over" sends `start_over` to
+  `/api/act`, which expires it with `Max-Age=0` and reads and writes nothing, so the next action gets a new
+  ID and the earlier rows stay, unread, until retention) and `overnight_reviewer` (the reviewer's session
   token, `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api`, 12 hours; only its SHA-256 is stored).
 - **Retention.** A demo visitor's rows are kept until Jan 31, 2027, then deleted by the collection.
   Nothing identifies a visitor beyond the random ID.

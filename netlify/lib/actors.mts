@@ -37,6 +37,12 @@ export function newVisitor(): { id: string; setCookie: string } {
   return { id, setCookie: `${VISITOR_COOKIE}=${id}; Path=/api; HttpOnly; Secure; SameSite=Lax; Expires=${VISITOR_COOKIE_EXPIRES.toUTCString()}` };
 }
 
+/**
+ * The demo visitor's cookie, expired: "Start the demo over" (Pim, Dec 8). The visitor's next action gets a
+ * new ID and starts from the shared morning; their earlier rows stay, unread, until the retention date.
+ */
+export const forgetVisitor = () => `${VISITOR_COOKIE}=; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** True when the request carries a reviewer session that exists and hasn't expired. */

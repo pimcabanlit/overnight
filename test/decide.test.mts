@@ -404,6 +404,18 @@ test("the reviewer signs in with the passphrase: wrong tries lock it, a session 
   assert.equal((await db.select().from(reviewerSessions)).length, 1, "the session's row is gone; the earlier one stays until it expires");
 });
 
+test("start over expires the demo visitor's cookie, touches no row, and is the demo's only", async () => {
+  const deps = { db: async () => assert.fail("no database"), env: { get: () => undefined }, api: () => assert.fail("no API"), now: T0 };
+  const out = await handleAct(post({ workspace: "demo", action: "start_over" }, `${VISITOR_COOKIE}=11111111-1111-4111-8111-111111111111`), deps);
+  assert.equal(out.status, 200);
+  assert.deepEqual(await out.json(), { startedOver: true });
+  assert.equal(out.headers.get("set-cookie"), `${VISITOR_COOKIE}=; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+  const live = await handleAct(post({ workspace: "live", action: "start_over" }), deps);
+  assert.equal(live.status, 400);
+  assert.equal((await live.json()).error, "demo_only");
+  assert.equal(live.headers.get("set-cookie"), null);
+});
+
 test("the ai route checks its body and who is asking, and drafts from the rules with no gateway", async () => {
   const { db } = await seedMorning(fake, "demo");
   const one = await runOf(db, "demo", 1);

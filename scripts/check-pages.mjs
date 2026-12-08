@@ -113,6 +113,7 @@ async function api(url, res, req) {
       const note = `Before this change can be approved, please fix the following, everywhere it occurs.\n\n${flags.map((f, i) => `${i + 1}. Fix every ${f.ruleId} finding. (${ref(f)})`).join("\n")}`;
       return json(200, { note: { text: note, source: "rules", why: "off", flagIds: flags.map((f) => f.id), classes: flags.map((f) => ({ ruleId: f.ruleId, refs: [f.lines] })), round: 1, teamNotes: ["Name the file and the line for each thing to change."] } });
     }
+    if (b.action === "start_over") return json(200, { startedOver: true });
     if (b.action === "approve" || b.action === "archive") {
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
       return json(200, { decision: { id: "d1", runId: b.runId, sessionId: run.card.latestSessionId, action: b.action, createdAt: new Date().toISOString(), detail: null } });
@@ -399,6 +400,10 @@ for (const width of [375, 1280]) {
       await path.waitForURL("**/sent");
       await path.getByRole("note", { name: "Extras" }).waitFor({ timeout: 5000 });
       if (shotsAt && reducedMotion === "no-preference") await path.screenshot({ path: join(shotsAt, `path-extras-${width}.png`), fullPage: true });
+      // "Start the demo over" asks the server to forget this visitor, then reloads the demo morning.
+      const [over] = await Promise.all([path.waitForRequest((r) => r.url().endsWith("/api/act") && r.postDataJSON()?.action === "start_over", { timeout: 5000 }), path.getByRole("button", { name: "Or start the demo over." }).click()]);
+      if (over.postDataJSON().workspace !== "demo") problems.push(`path at ${width}: start over not for the demo`);
+      await path.waitForURL((u) => u.pathname === "/demo", { timeout: 5000 });
     } catch (e) {
       problems.push(`path at ${width} ${reducedMotion}: ${e.message.split("\n")[0]} (at ${path.url()})`);
     }
