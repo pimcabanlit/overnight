@@ -124,7 +124,36 @@ Tier fills are the tier colour at 13 to 15% opacity, and tier borders at 40 to 4
 `--look-text` on a look-closely fill is 5.0:1 or more. A filled `--primary` button has `--ground` text (7.5:1).
 `--look` was moved from the reference's `#FC6379` to `#FF7488` so coral text passes on `--raised` too.
 
-## Paper (the briefing on white)
+## Daylight (the briefing sheet, Dec 8)
+
+Pim asked on Dec 8 for the briefing pop-up to follow Night Chart but in a light theme, so it stands apart from
+the night pages under it, narrower, over a backdrop that recedes. The sheet (the pop-up and `/briefing`) now
+uses these tokens (`src/tokens.ts`, `daylight`); the email keeps Paper, below. The tier bars use the night's
+coral, amber and mint as graphics, always with their number and name; text takes the darker shades here.
+Contrast is on white, then on `--day-sky`, the darkest daylight surface.
+
+| Token | Hex | Meaning |
+| --- | --- | --- |
+| `--day` | `#FFFFFF` | The sheet |
+| `--day-wash` | `#F7F6FF` | The tier chart's ground |
+| `--day-sky` | `#EFEDFF` | The band and "The bigger picture" |
+| `--day-line` | `#E2DFF7` | Borders and rules |
+| `--day-ink` | `#15123A` | Headings, numbers, run titles (17.8:1; 15.5:1 on sky) |
+| `--day-body` | `#3D3A63` | Body text (10.6:1; 9.2:1) |
+| `--day-muted` | `#5E5A86` | The kicker, notes (6.4:1; 5.6:1) |
+| `--day-accent` | `#4B45C6` | "Morning briefing", the bullets, links' hover, the focus ring (7.1:1; 6.2:1) |
+| `--day-look-text` | `#B4233A` | Look closely's name, the struck claim, the flag chips (6.5:1; 5.5:1 on its fill) |
+| `--day-look-fill` | `#FFE6EA` | The struck claim's and the chips' fill |
+| `--day-one-text` | `#8A5300` | One look's name (6.3:1; 5.5:1) |
+| `--day-skim-text` | `#04775A` | Skim's name (5.5:1; 4.8:1) |
+
+The sheet: a sky band with the mark, "Overnight" and the line; the kicker in 0.14em caps; the headline in
+Outfit 400; the runs by tier as three capsule bars on one scale (their bottoms on one line, look closely
+glowing), each with its number in Outfit 200 above and its name and meaning below; the top item as a 20px card
+without the email's picture, its flags as outlined capsules; round bullets; "Open Overnight →" as a periwinkle
+capsule. The pop-up is at most 680px wide over a backdrop of the night at 85% with a 6px blur.
+
+## Paper (the briefing email)
 
 The morning briefing is the one surface on white, from Pim's mockup of Dec 6: the same sheet in the pop-up a
 visitor sees on arrival, on `/briefing`, and in the email. It keeps the palette: the mark on a `--ground` band,

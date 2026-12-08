@@ -43,6 +43,27 @@ export const paper = {
   "paper-one": "#C47F00",
 } as const;
 
+/**
+ * Daylight: the briefing sheet in Night Chart's light theme (look-and-feel.md, Daylight; Pim, Dec 8), for the
+ * pop-up on arrival and /briefing, so the briefing stands apart from the night pages under it. The tier
+ * colours are the night's own for bars (graphics, always labelled); their text shades pass 4.5:1 on every
+ * daylight surface. The email keeps Paper.
+ */
+export const daylight = {
+  "day": "#FFFFFF",
+  "day-wash": "#F7F6FF",
+  "day-sky": "#EFEDFF",
+  "day-line": "#E2DFF7",
+  "day-ink": "#15123A",
+  "day-body": "#3D3A63",
+  "day-muted": "#5E5A86",
+  "day-accent": "#4B45C6",
+  "day-look-text": "#B4233A",
+  "day-look-fill": "#FFE6EA",
+  "day-one-text": "#8A5300",
+  "day-skim-text": "#04775A",
+} as const;
+
 /** Tier fills at 13 to 15% and borders at 40 to 45% (look-and-feel.md, Colour). */
 export const tierTints = {
   skimFill: "rgba(97, 254, 195, 0.15)",
