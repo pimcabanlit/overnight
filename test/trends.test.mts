@@ -175,7 +175,7 @@ test("the routes: the shared trends cached like the morning, a visitor's own nev
   const get = (path: string, cookie?: string) => new Request(`https://overnight.example${path}`, { headers: cookie ? { cookie } : {} });
   const demo = await handleTrends(get("/api/trends?workspace=demo"), async () => db);
   assert.equal(demo.status, 200);
-  assert.equal(demo.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600");
+  assert.equal(demo.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600, stale-while-revalidate=604800");
   assert.equal(demo.headers.get("netlify-cache-tag"), "demo");
   assert.equal(((await demo.json()) as Trends).actor, "none");
   const live = await handleTrends(get("/api/trends?workspace=live&range=7"), async () => db);

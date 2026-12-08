@@ -243,7 +243,7 @@ export async function handleTrends(req: Request, db: () => Promise<Db>): Promise
   const actor: Actor | null = q.workspace === "live" ? { kind: "reviewer", id: REVIEWER_ID } : null;
   const body = await trends(await db(), q.workspace, q.range, actor);
   const cache = q.workspace === "demo"
-    ? { "netlify-cdn-cache-control": "public, durable, s-maxage=3600", "netlify-cache-tag": "demo" }
+    ? { "netlify-cdn-cache-control": "public, durable, s-maxage=3600, stale-while-revalidate=604800", "netlify-cache-tag": "demo" }
     : { "netlify-cdn-cache-control": "public, s-maxage=60", "netlify-cache-tag": "live" };
   return json(200, body, { "cache-control": "public, max-age=0, must-revalidate", ...cache });
 }

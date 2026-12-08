@@ -125,7 +125,7 @@ test("the route: one workspace at a time, IDs checked, the demo cached on the CD
 
   const m = await get("/api/morning?workspace=demo");
   assert.equal(m.status, 200);
-  assert.equal(m.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600");
+  assert.equal(m.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600, stale-while-revalidate=604800");
   assert.equal(m.headers.get("netlify-cache-tag"), "demo");
   assert.equal(((await m.json()) as Morning).total, 10);
 

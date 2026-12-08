@@ -402,7 +402,7 @@ export async function handleSelfCheckRead(req: Request, deps: { env: Env; db: ()
   const body = await readSelfCheck(await deps.db(), deps.env.get("SELFCHECK_ON") === "true");
   return new Response(JSON.stringify(body), {
     status: 200,
-    headers: { ...headers, "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, durable, s-maxage=3600", "netlify-cache-tag": "selfcheck" },
+    headers: { ...headers, "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, durable, s-maxage=3600, stale-while-revalidate=604800", "netlify-cache-tag": "selfcheck" },
   });
 }
 

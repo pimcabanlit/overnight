@@ -13,25 +13,67 @@ export type { Briefing } from "../../netlify/lib/briefing.mts";
 
 export type Loaded<T> = { state: "loading" } | { state: "failed"; notFound: boolean } | { state: "ok"; body: T };
 
+// The shared reads are the same for everyone and cached on the CDN, so the page keeps each one it has read
+// for the visit: going back to a page shows it at once, and a read already under way isn't made twice.
+// A page shown from memory still reads again quietly, so a live morning catches up.
+const bodies = new Map<string, unknown>();
+const inFlight = new Map<string, Promise<unknown>>();
+
+function read<T>(url: string): Promise<T> {
+  const pending = inFlight.get(url);
+  if (pending) return pending as Promise<T>;
+  const p = fetch(url, { headers: { accept: "application/json" } })
+    .then(async (res) => {
+      const isJson = (res.headers.get("content-type") ?? "").includes("application/json");
+      if (!res.ok || !isJson) throw Object.assign(new Error("failed"), { notFound: res.status === 404 });
+      const body = (await res.json()) as T;
+      bodies.set(url, body);
+      return body;
+    })
+    .finally(() => inFlight.delete(url));
+  inFlight.set(url, p);
+  return p;
+}
+
+/** Reads a shared route ahead of the visitor, so the page it belongs to opens without waiting. Errors are dropped: the page reads again. */
+export const prefetch = (url: string): Promise<unknown> => (bodies.has(url) ? Promise.resolve(bodies.get(url)) : read(url).catch(() => undefined));
+
 export function useJson<T>(url: string | null): Loaded<T> {
-  const [loaded, setLoaded] = useState<Loaded<T>>({ state: "loading" });
+  const [loaded, setLoaded] = useState<Loaded<T>>(() => (url && bodies.has(url) ? { state: "ok", body: bodies.get(url) as T } : { state: "loading" }));
   useEffect(() => {
     if (!url) return;
     let live = true;
-    setLoaded({ state: "loading" });
-    fetch(url, { headers: { accept: "application/json" } })
-      .then(async (res) => {
-        const isJson = (res.headers.get("content-type") ?? "").includes("application/json");
-        if (!res.ok || !isJson) throw Object.assign(new Error("failed"), { notFound: res.status === 404 });
-        return (await res.json()) as T;
-      })
+    const known = bodies.has(url);
+    setLoaded(known ? { state: "ok", body: bodies.get(url) as T } : { state: "loading" });
+    read<T>(url)
       .then((body) => live && setLoaded({ state: "ok", body }))
-      .catch((e: { notFound?: boolean }) => live && setLoaded({ state: "failed", notFound: !!e.notFound }));
+      // A quiet read again that fails leaves the page as it was shown.
+      .catch((e: { notFound?: boolean }) => live && !known && setLoaded({ state: "failed", notFound: !!e.notFound }));
     return () => {
       live = false;
     };
   }, [url]);
   return loaded;
+}
+
+const idle = (fn: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
+
+/**
+ * Once a visit, after the first page has drawn: reads every demo page's shared data, a few at a time, so
+ * the next page a visitor opens is already here. Each read is one the visitor would make anyway, served
+ * by the CDN; the first one after a deploy also fills the CDN for everyone else.
+ */
+let warmed = false;
+export function warmDemo(): void {
+  if (warmed) return;
+  warmed = true;
+  idle(async () => {
+    const pages = ["/api/morning?workspace=demo", "/api/briefing?workspace=demo", "/api/trends?workspace=demo&range=14", "/api/sent?workspace=demo", "/api/selfcheck"];
+    await Promise.all(pages.map(prefetch));
+    const morning = bodies.get("/api/morning?workspace=demo") as { runs?: { id: string }[] } | undefined;
+    const runs = (morning?.runs ?? []).flatMap((r) => [`/api/runs/${encodeURIComponent(r.id)}?workspace=demo`, `/api/runs/${encodeURIComponent(r.id)}/sent?workspace=demo`]);
+    for (let i = 0; i < runs.length; i += 4) await Promise.all(runs.slice(i, i + 4).map(prefetch));
+  });
 }
 
 export type { MyAnswer, MySendBack } from "../../netlify/lib/act.mts";

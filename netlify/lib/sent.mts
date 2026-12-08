@@ -109,7 +109,7 @@ export async function handleSent(req: Request, runId: string | undefined, db: ()
   const workspace = new URL(req.url).searchParams.get("workspace") ?? "demo";
   if (!(WORKSPACES as readonly string[]).includes(workspace)) return json(400, { error: "bad_workspace" }, null);
   if (runId !== undefined && !UUID.test(runId)) return json(400, { error: "bad_run_id" }, null);
-  const cache = workspace === "demo" ? "public, durable, s-maxage=3600|demo" : "public, s-maxage=60|live";
+  const cache = workspace === "demo" ? "public, durable, s-maxage=3600, stale-while-revalidate=604800|demo" : "public, s-maxage=60|live";
   const d = await db();
   if (runId === undefined) return json(200, await morningSent(d, workspace as Workspace), cache);
   const body = await runSent(d, workspace as Workspace, runId);

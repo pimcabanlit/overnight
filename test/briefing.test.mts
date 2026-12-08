@@ -103,7 +103,7 @@ test("the route: GET only, a known workspace, cached on the CDN like the morning
   const get = (q: string, method = "GET") => handleBriefing(new Request(`https://overnight.example/api/briefing${q}`, { method }), async () => db);
   const demo = await get("?workspace=demo");
   assert.equal(demo.status, 200);
-  assert.equal(demo.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600");
+  assert.equal(demo.headers.get("netlify-cdn-cache-control"), "public, durable, s-maxage=3600, stale-while-revalidate=604800");
   assert.equal(demo.headers.get("netlify-cache-tag"), "demo");
   assert.equal((await get("?workspace=live")).headers.get("netlify-cdn-cache-control"), "public, s-maxage=60");
   assert.equal((await get("?workspace=prod")).status, 400);

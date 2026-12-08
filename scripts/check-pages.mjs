@@ -137,6 +137,12 @@ async function api(url, res, req) {
   if (m && workspace === "live" && m[1] === sentRun.run.id) return json(200, sentRun);
   const r = url.pathname.match(/^\/api\/runs\/([^/]+)$/);
   if (r && workspace === "demo" && runDemo[r[1]]) return json(200, runDemo[r[1]]);
+  // The page reads every demo run ahead (src/lib/api.ts, warmDemo). The fixtures hold two runs and no demo
+  // "what we sent", so the other runs of this morning answer with stand-ins rather than a 404 the real site
+  // never gives; no check opens them. A run that isn't in the morning is still not found.
+  const known = (id) => morningDemo.runs.some((c) => c.id === id);
+  if (m && workspace === "demo" && known(m[1])) return json(200, { ...sentRun, run: { ...sentRun.run, id: m[1] } });
+  if (r && workspace === "demo" && known(r[1])) return json(200, runDemo[demoMoment.card.id]);
   return json(404, { error: "not_found" });
 }
 const demoMoment = Object.values(runDemo).find((r) => r.card.flags.some((f) => f.ruleId === "test-deleted"));
