@@ -10,6 +10,9 @@ import type { LineRef, ReviewStamp, Tier } from "../lib/api.ts";
 // The pieces the morning, a run and "what we sent" share (look-and-feel.md). Untrusted text (file
 // names, the claim, the diff) is always set as React text in the mono font, never as markup.
 
+/** Read by screen readers, not shown. */
+export const srOnly = { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
+
 export const Mono = ({ children }: { children: ReactNode }) => (
   <Box component="code" sx={{ fontFamily: fonts.mono, fontSize: 13, color: tokens.body, overflowWrap: "anywhere" }}>
     {children}
@@ -41,7 +44,7 @@ export function FileList({ title, files, tone }: { title: string; files: string[
 
 export function Status({ children }: { children: ReactNode }) {
   return (
-    <Box role="status" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "10px", p: "14px 16px", background: tokens.inset }}>
+    <Box role="status" sx={{ border: `1px dashed ${tokens.line}`, borderRadius: "14px", p: "14px 16px", background: tokens.inset }}>
       <Typography variant="body2">{children}</Typography>
     </Box>
   );
@@ -53,7 +56,7 @@ export const credits = (n: number | null) => (n === null ? "–" : `${n.toFixed(
 export function StampPanel({ stamp, sentHref }: { stamp: ReviewStamp; sentHref?: string }) {
   return (
     <Panel label="What this review read">
-      <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0 }}>What this review read</Typography>
+      <Typography component="h2" sx={{ fontFamily: fonts.heading, fontWeight: 500, fontSize: 20, m: 0 }}>What this review read</Typography>
       <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "10px 18px" }}>
         <Fact label="Session">{stamp.session ? <Mono>#{stamp.session.n} · {stamp.session.netlifySessionId}</Mono> : "–"}</Fact>
         <Fact label="Diff">{stamp.diffHash ? <Mono>{stamp.diffHash.slice(0, 12)}</Mono> : stamp.session ? "No changes" : "None stored"}</Fact>
@@ -89,7 +92,7 @@ export function StampPanel({ stamp, sentHref }: { stamp: ReviewStamp; sentHref?:
 export const TIER_INFO: Record<Tier, { name: string; hint: string; why: string; color: string; text: string; fill: string; line: string }> = {
   look_closely: { name: "Look closely", hint: "Read every flag", why: "A sign-in, payments, migration, CI, dependency or secret path; a claim the diff doesn't support; or something not fully read.", color: tokens.look, text: tokens["look-text"], fill: tierTints.lookFill, line: tierTints.lookLine },
   one_look: { name: "One look", hint: "A glance at each flag", why: "Flags on ordinary paths only, or the summary and audit not made yet.", color: tokens.one, text: tokens["one-text"], fill: tierTints.oneFill, line: tierTints.oneLine },
-  skim: { name: "Skim", hint: "Approve in seconds", why: "No flag, the whole diff read, and nothing in the claim the diff contradicts.", color: tokens.skim, text: tokens.skim, fill: tierTints.skimFill, line: "rgba(128, 171, 250, 0.4)" },
+  skim: { name: "Skim", hint: "Approve in seconds", why: "No flag, the whole diff read, and nothing in the claim the diff contradicts.", color: tokens.skim, text: tokens.skim, fill: tierTints.skimFill, line: "rgba(97, 254, 195, 0.4)" },
 };
 export const TIER_ORDER: Tier[] = ["look_closely", "one_look", "skim"];
 
@@ -97,7 +100,7 @@ export const TIER_ORDER: Tier[] = ["look_closely", "one_look", "skim"];
 export function TierLabel({ tier }: { tier: Tier }) {
   const t = TIER_INFO[tier];
   return (
-    <Box component="span" sx={{ fontWeight: 600, fontSize: 13, letterSpacing: "0.04em", textTransform: "uppercase", color: t.text }}>
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", px: "10px", py: "2px", borderRadius: "999px", border: `1.5px solid ${t.color}`, fontWeight: 500, fontSize: 13, color: t.text, whiteSpace: "nowrap" }}>
       {t.name}
     </Box>
   );

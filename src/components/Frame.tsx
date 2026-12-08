@@ -13,7 +13,7 @@ const rootVars = Object.fromEntries([
 ]);
 
 /**
- * The dawn frame: the ground moves from graphite toward indigo as the morning is cleared: the share of
+ * The dawn frame: the ground moves from night toward a lighter indigo as the morning is cleared: the share of
  * runs with a stored decision, set by the morning and run pages (look-and-feel.md, Rule 1).
  */
 export function Frame({ children }: { children: ReactNode }) {
@@ -24,10 +24,11 @@ export function Frame({ children }: { children: ReactNode }) {
       <GlobalStyles
         styles={{
           ":root": rootVars,
-          body: { background: groundAt(cleared), transition: "background-color 700ms ease" },
+          // The night sky: darkest at the top of the page, over the ground, which lightens as runs are cleared.
+          body: { minHeight: "100vh", backgroundColor: groundAt(cleared), backgroundImage: `linear-gradient(180deg, ${tokens.ground} 0px, rgba(15, 12, 42, 0) 900px)`, backgroundRepeat: "no-repeat", transition: "background-color 700ms ease" },
           "h1, h2, h3": { textWrap: "balance" },
           "code, .mono": { fontFamily: fonts.mono },
-          ":focus-visible": { outline: `2px solid ${tokens.skim}`, outlineOffset: 2 },
+          ":focus-visible": { outline: `2px solid ${tokens.primary}`, outlineOffset: 2 },
           "@media (prefers-reduced-motion: reduce)": {
             "*, *::before, *::after": { transition: "none !important", animation: "none !important" },
           },

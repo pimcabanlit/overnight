@@ -13,7 +13,7 @@ import { Cross, lineText, Mono, StampPanel, Status, Tick, TIER_INFO, TierLabel, 
 import { act, useJson, useMine, type MyAnswer, type LineRef, type RunDetail } from "../lib/api.ts";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
-const h2 = { fontFamily: fonts.heading, fontWeight: 600, fontSize: 20, m: 0, color: tokens.ink } as const;
+const h2 = { fontFamily: fonts.heading, fontWeight: 500, fontSize: 20, m: 0, color: tokens.ink } as const;
 
 /** The selection from the address: ?flag=…&file=…&side=…&start=…&end=… (a flag or an audit mark's lines). */
 function useSelection(): [LineRef | null, string | null, (l: LineRef, flagId?: string) => void] {
@@ -36,7 +36,7 @@ function LinesButton({ l, onSelect, current }: { l: LineRef; onSelect: (l: LineR
       type="button"
       onClick={() => onSelect(l)}
       aria-pressed={current}
-      sx={{ font: "inherit", fontFamily: fonts.mono, fontSize: 12, color: current ? tokens.ink : tokens.skim, background: current ? tokens.raised : "none", border: 0, borderRadius: "6px", p: "4px 6px", minHeight: 32, cursor: "pointer", textAlign: "left", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}
+      sx={{ font: "inherit", fontFamily: fonts.mono, fontSize: 12, color: current ? tokens.ink : tokens.primary, background: current ? tokens.raised : "none", border: 0, borderRadius: "6px", p: "4px 6px", minHeight: 32, cursor: "pointer", textAlign: "left", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}
     >
       {lineText(l)}
     </Box>
@@ -153,17 +153,17 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
           </Box>
 
           {runStateLine(card) && (
-            <Box role="note" sx={{ border: `1px solid ${card.state === "error" ? tierTints.lookLine : tokens.line}`, background: card.state === "error" ? tierTints.lookFill : tokens.surface, borderRadius: "10px", p: "10px 14px" }}>
+            <Box role="note" sx={{ border: `1px solid ${card.state === "error" ? tierTints.lookLine : tokens.line}`, background: card.state === "error" ? tierTints.lookFill : tokens.surface, borderRadius: "14px", p: "10px 14px" }}>
               <Typography sx={{ color: card.state === "error" ? tokens["look-text"] : tokens.body }}>{runStateLine(card)}</Typography>
             </Box>
           )}
           {!card.fullyRead && (
-            <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "10px", p: "10px 14px" }}>
+            <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "14px", p: "10px 14px" }}>
               <Typography sx={{ color: tokens["one-text"] }}>Not fully read: part of this diff was over the size cap{run.diff?.filesLeftOut.length ? `: ${run.diff.filesLeftOut.join(", ")}` : ""}.</Typography>
             </Box>
           )}
           {card.reasons?.raisedByAudit && (
-            <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "10px", p: "10px 14px", display: "flex", flexDirection: "column", gap: "4px" }}>
+            <Box role="note" sx={{ border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, borderRadius: "14px", p: "10px 14px", display: "flex", flexDirection: "column", gap: "4px" }}>
               <Typography sx={{ color: tokens["one-text"] }}>Raised a tier by the audit: {card.reasons.raisedByAudit.reason}</Typography>
               <Box>{card.reasons.raisedByAudit.lines.map((l, i) => <LinesButton key={i} l={l} onSelect={select} current={same(sel, l)} />)}</Box>
             </Box>
@@ -177,7 +177,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                 variant="scrollable"
                 scrollButtons={false}
                 aria-label="This run"
-                sx={{ minHeight: 44, borderBottom: `1px solid ${tokens.line}`, "& .MuiTabs-indicator": { background: tokens.primary, height: 3, borderRadius: "3px 3px 0 0" } }}
+                sx={{ minHeight: 44, borderBottom: `1px solid ${tokens.line}`, "& .MuiTabs-indicator": { background: tokens.primary, height: 2 } }}
               >
                 {RUN_TABS.map((t) => (
                   <Tab
@@ -186,7 +186,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                     id={`tab-${t}`}
                     aria-controls={tab === t ? `panel-${t}` : undefined}
                     label={<TabLabel name={TAB_NAMES[t]} count={t === "agent" ? struck : t === "files" ? (run.diff?.files.length ?? 0) : 0} tone={t === "agent" ? tokens["look-text"] : undefined} what={t === "agent" ? "not supported" : "files"} more={t === "files" ? "changed" : undefined} />}
-                    sx={{ minHeight: 44, minWidth: 0, px: { xs: "10px", sm: "14px" }, textTransform: "none", fontFamily: fonts.body, fontSize: 15, fontWeight: 600, color: tokens.muted, "&.Mui-selected": { color: tokens.ink }, "&:hover": { color: tokens.ink } }}
+                    sx={{ minHeight: 44, minWidth: 0, px: { xs: "10px", sm: "14px" }, textTransform: "none", fontFamily: fonts.body, fontSize: 16, fontWeight: 400, color: tokens.muted, "&.Mui-selected": { color: tokens.ink, fontWeight: 500 }, "&:hover": { color: tokens.ink } }}
                   />
                 ))}
               </Tabs>
@@ -218,7 +218,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                     </Box>
                   )}
                   {card.audit.mismatch && (
-                    <Box sx={{ display: "flex", gap: "10px", alignItems: "flex-start", p: "12px 14px", borderRadius: "10px", border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, color: tokens["one-text"] }}>
+                    <Box sx={{ display: "flex", gap: "10px", alignItems: "flex-start", p: "12px 14px", borderRadius: "14px", border: `1px solid ${tierTints.oneLine}`, background: tierTints.oneFill, color: tokens["one-text"] }}>
                       <Warn color={tokens.one} />
                       <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }}>
                         <Box component="b" sx={{ fontSize: 14 }}>What the claim leaves out</Box>
@@ -272,7 +272,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
             </Box>
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: "24px", minWidth: 0 }}>
-              <Box component="section" aria-labelledby="flags" sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <Box component="section" aria-labelledby="flags" sx={{ display: "flex", flexDirection: "column", gap: "12px", p: { xs: "18px", sm: "22px" }, borderRadius: "20px", border: `1px solid ${tokens.line}`, background: tokens.surface }}>
                 <Typography id="flags" component="h2" sx={h2}>Flags{unanswered.length ? ` (${unanswered.length} to answer)` : openFlags.length ? " (all answered)" : ""}</Typography>
                 {card.flags.length === 0 && <Typography variant="body2">{card.kind === "reviewed" ? "No flags: the rules found nothing that needs a person." : "Not read yet: the rules read a run once it has finished."}</Typography>}
                 {workspace === "live" && !canAct && card.flags.length > 0 && <Typography variant="body2">Read-only: only the signed-in reviewer can answer here.</Typography>}

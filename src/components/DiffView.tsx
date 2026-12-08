@@ -42,7 +42,7 @@ export function DiffView({ file, selected }: { file: DiffFileView; selected: Lin
         tabIndex={0}
         role="region"
         aria-label={`The diff of ${file.path}${sel ? `, at ${sel.side === "old" ? "removed " : ""}lines ${sel.start} to ${sel.end}` : ""}`}
-        sx={{ position: "relative", maxHeight: 460, overflow: "auto", background: tokens.inset, border: `1px solid ${tokens.line}`, borderRadius: "10px", fontFamily: fonts.mono, fontSize: 13, lineHeight: 1.6, fontVariantLigatures: "none" }}
+        sx={{ position: "relative", maxHeight: 460, overflow: "auto", background: tokens.inset, border: `1px solid ${tokens.line}`, borderRadius: "14px", fontFamily: fonts.mono, fontSize: 13, lineHeight: 1.6, fontVariantLigatures: "none" }}
       >
         {file.hunks.length === 0 && <Box sx={{ p: "10px 14px", color: tokens.muted }}>No lines to show for this file.</Box>}
         <Box sx={{ minWidth: "max-content" }}>

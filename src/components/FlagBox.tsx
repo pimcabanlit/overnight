@@ -50,7 +50,7 @@ export function FlagBox({
     );
   };
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: "10px", p: "14px", borderRadius: "10px", border: `1px solid ${on ? (person ? tokens.look : tokens.one) : tokens.line}`, background: tokens.surface, opacity: flag.cleared ? 0.6 : 1 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: "10px", p: "14px", borderRadius: "14px", border: `1px solid ${on ? (person ? tokens.look : tokens.one) : tokens.line}`, background: tokens.surface, opacity: flag.cleared ? 0.6 : 1 }}>
       <Box
         component="button"
         type="button"
@@ -66,7 +66,7 @@ export function FlagBox({
           {!flag.cleared && mine && <Box component="span" sx={{ fontSize: 12, color: tokens.skim }}>Answered</Box>}
         </Box>
         <Box component="span" sx={{ fontSize: 14 }}>{flag.reason}</Box>
-        <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 12, color: tokens.skim, overflowWrap: "anywhere" }}>
+        <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 12, color: tokens.primary, overflowWrap: "anywhere" }}>
           {flag.lines ? lineText(flag.lines) : flag.file === "*" ? "the whole diff" : `${flag.file} (the whole file)`}
         </Box>
       </Box>

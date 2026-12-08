@@ -1,23 +1,23 @@
-// The colour tokens of docs/look-and-feel.md (First light, Indigo). The single source for the MUI
+// The colour tokens of docs/look-and-feel.md (Night Chart, Dec 7). The single source for the MUI
 // theme and the CSS custom properties on :root; test/tokens.test.mts holds them to the doc's table.
 export const tokens = {
-  ground: "#12181F",
-  dawn: "#262B78",
-  surface: "#1E242C",
-  raised: "#272F38",
-  inset: "#171D24",
-  line: "#3B434C",
+  ground: "#0F0C2A",
+  dawn: "#2F2A62",
+  surface: "#221C52",
+  raised: "#2F2A62",
+  inset: "#171338",
+  line: "#463CA3",
   ink: "#FFFFFF",
-  body: "#F0F0F0",
-  muted: "#9DA7B2",
-  faint: "#8A949F",
-  skim: "#80ABFA",
-  primary: "#2E51ED",
+  body: "#F2F1FF",
+  muted: "#C9C7EE",
+  faint: "#A9A6D9",
+  skim: "#61FEC3",
+  primary: "#9C98FF",
   "first-light": "#00FFD9",
-  look: "#FF8A65",
-  "look-text": "#FFB5A0",
-  one: "#F2C94C",
-  "one-text": "#F6DA85",
+  look: "#FF7488",
+  "look-text": "#FF8FA0",
+  one: "#FFBF73",
+  "one-text": "#FFD49E",
 } as const;
 
 export type TokenName = keyof typeof tokens;
@@ -45,21 +45,21 @@ export const paper = {
 
 /** Tier fills at 13 to 15% and borders at 40 to 45% (look-and-feel.md, Colour). */
 export const tierTints = {
-  skimFill: "rgba(128, 171, 250, 0.15)",
-  lookFill: "rgba(255, 138, 101, 0.14)",
-  lookLine: "rgba(255, 138, 101, 0.45)",
-  oneFill: "rgba(242, 201, 76, 0.13)",
-  oneLine: "rgba(242, 201, 76, 0.4)",
+  skimFill: "rgba(97, 254, 195, 0.15)",
+  lookFill: "rgba(255, 116, 136, 0.14)",
+  lookLine: "rgba(255, 116, 136, 0.45)",
+  oneFill: "rgba(255, 191, 115, 0.13)",
+  oneLine: "rgba(255, 191, 115, 0.4)",
 } as const;
 
 export const fonts = {
-  heading: "Sora, system-ui, sans-serif",
-  body: "Mulish, system-ui, sans-serif",
+  heading: "Outfit, system-ui, sans-serif",
+  body: "Outfit, system-ui, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
 } as const;
 
 /**
- * The ground between graphite and indigo, for a share of the morning cleared (0 to 1). Fed only by
+ * The ground between night and the lighter indigo before dawn, for a share of the morning cleared (0 to 1). Fed only by
  * stored decisions (look-and-feel.md, Rule 1); until Phase 4 the share is always 0.
  */
 export function groundAt(share: number): string {

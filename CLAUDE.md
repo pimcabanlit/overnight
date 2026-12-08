@@ -14,7 +14,7 @@ The docs in `docs/` are the source of truth, and code follows them. If code and 
 - `docs/architecture.md`: how one morning's review flows, the collector, the scanner, the AI Gateway calls (summary, audit, send-back note), caps, privacy, deployment, the cost plan. **Exists.**
 - `docs/data-dictionary.md`: the data contract: every table, column and migration, every setting, every rule the scanner applies and every limit, and the seed runs with their planted risks. **Exists.**
 - `docs/requirements-map.md`: every Netlify Unwrapped rule and judging criterion against what is built. **Exists.**
-- `docs/look-and-feel.md`: how Overnight looks and moves (First light, Indigo palette, chosen Dec 5), screen by screen, with the clickable mockup in `docs/mockup/index.html`. **Exists.**
+- `docs/look-and-feel.md`: how Overnight looks and moves (First light, chosen Dec 5, restyled as Night Chart on Dec 7), screen by screen, with the clickable mockup in `docs/mockup/index.html`. **Exists.**
 
 ## The concept in brief
 

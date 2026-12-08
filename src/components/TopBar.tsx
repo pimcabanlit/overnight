@@ -31,7 +31,7 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
         <Box
           component={RouterLink}
           to={live ? "/live" : "/demo"}
-          sx={{ display: "flex", alignItems: "center", gap: "10px", color: tokens.ink, textDecoration: "none", fontFamily: fonts.heading, fontWeight: 700, fontSize: 20 }}
+          sx={{ display: "flex", alignItems: "center", gap: "10px", color: tokens.ink, textDecoration: "none", fontFamily: fonts.heading, fontWeight: 500, fontSize: 20 }}
         >
           <Mark />
           Overnight
@@ -44,7 +44,7 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
             Trends
           </Box>
           <Box component={NavLink} to="/sent" sx={navItem}>
-            AI Gateway
+            Gateway Log
           </Box>
           <Box component={NavLink} to="/try" sx={navItem}>
             Try your diff
@@ -55,13 +55,6 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
           <Box component="button" type="button" aria-haspopup="dialog" onClick={onHowItWorks} sx={navItem}>
             How it works
           </Box>
-        </Box>
-        <Box
-          component="span"
-          sx={{ display: "inline-flex", alignItems: "center", gap: "8px", px: "12px", py: "8px", border: `1px solid ${tokens.line}`, borderRadius: "999px", fontSize: 13, color: tokens.muted }}
-        >
-          <Box component="span" aria-hidden="true" sx={{ width: 8, height: 8, borderRadius: "50%", background: tokens.skim, flex: "none" }} />
-          {live ? "Live workspace" : "Demo workspace · Pinecone & Parol"}
         </Box>
       </Box>
     </Box>
