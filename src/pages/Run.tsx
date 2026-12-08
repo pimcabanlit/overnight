@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
@@ -108,6 +109,16 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   const openFlags = shownFlags.filter((f) => !f.cleared);
   const answered: Record<string, MyAnswer> = { ...Object.fromEntries((mine.state === "ok" ? (mine.body.answers ?? []) : []).map((a) => [a.flagId, a])), ...local };
   const unanswered = openFlags.filter((f) => !answered[f.id]);
+  // The two ways to clear a run, offered at the top of the flags (the judge's path; Pim, Dec 8): answer each
+  // flag here, or send the run back, which drafts the note right away instead of after a long scroll.
+  const reviewed = card?.kind === "reviewed" && card.state === "done" && !!card.tier;
+  const [draftRequest, setDraftRequest] = useState(0);
+  const flagsRef = useRef<HTMLDivElement>(null);
+  const toFlags = () => {
+    const first = flagsRef.current?.querySelector<HTMLButtonElement>("[role=group] button:not(:disabled)");
+    first?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    first?.focus({ preventScroll: true });
+  };
   const answer = async (flagId: string, value: PersonAnswer, word: string) => {
     setBusy(true);
     setNotice(null);
@@ -276,8 +287,18 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                 <Typography id="flags" component="h2" sx={h2}>Flags{unanswered.length ? ` (${unanswered.length} to answer)` : openFlags.length ? " (all answered)" : ""}</Typography>
                 {card.flags.length === 0 && <Typography variant="body2">{card.kind === "reviewed" ? "No flags: the rules found nothing that needs a person." : "Not read yet: the rules read a run once it has finished."}</Typography>}
                 {workspace === "live" && !canAct && card.flags.length > 0 && <Typography variant="body2">Read-only: only the signed-in reviewer can answer here.</Typography>}
+                {canAct && reviewed && unanswered.length > 0 && (
+                  <Box role="group" aria-label="Two ways to clear this run" sx={{ display: "flex", flexDirection: "column", gap: "10px", p: "12px 14px", borderRadius: "14px", background: tokens.raised }}>
+                    <Typography sx={{ color: tokens.body, fontSize: 15 }}>Answer each flag, or send the run back so the agent fixes them. Approve unlocks once none is left open.</Typography>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                      <Button variant="outlined" onClick={toFlags} sx={{ flex: "1 1 auto" }}>Answer each flag</Button>
+                      <Button variant="contained" onClick={() => setDraftRequest((n) => n + 1)} sx={{ flex: "1 1 auto" }}>Send back with a note</Button>
+                    </Box>
+                  </Box>
+                )}
                 {workspace === "demo" && card.flags.length > 0 && <Typography variant="body2">Your answers are kept for you only, in this browser.</Typography>}
                 {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
+                <Box ref={flagsRef} sx={{ display: "contents" }}>
                 {shownFlags.map((f) => (
                   <FlagBox
                     key={f.id}
@@ -290,8 +311,9 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                     onAnswer={(value, word) => answer(f.id, value, word)}
                   />
                 ))}
+                </Box>
               </Box>
-              <Decision workspace={workspace} card={card} mine={mine.state === "ok" ? mine.body : null} unanswered={unanswered.length} onChanged={() => setRefresh((n) => n + 1)} />
+              <Decision workspace={workspace} card={card} mine={mine.state === "ok" ? mine.body : null} unanswered={unanswered.length} draftRequest={draftRequest} onChanged={() => setRefresh((n) => n + 1)} />
             </Box>
           </Box>
         </>

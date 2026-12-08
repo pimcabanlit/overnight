@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -22,12 +22,14 @@ const ROUNDS = 3;
  * button is a person's click: nothing here acts on its own.
  */
 export function Decision({
-  workspace, card, mine, unanswered, onChanged,
+  workspace, card, mine, unanswered, draftRequest = 0, onChanged,
 }: {
   workspace: "demo" | "live";
   card: Card;
   mine: Mine | null;
   unanswered: number;
+  /** Bumped by "Send back with a note" at the top of the flags: draft the note now and bring it into view. */
+  draftRequest?: number;
   onChanged: () => void;
 }) {
   const [local, setLocal] = useState<DecisionRow[]>([]);
@@ -89,6 +91,22 @@ export function Decision({
       onChanged();
     } else setNotice(res.message);
   };
+
+  // The note's field, brought into view and focused once a draft asked for from the top of the flags arrives.
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const [showNote, setShowNote] = useState(false);
+  useEffect(() => {
+    if (draftRequest === 0) return;
+    if (note) setShowNote(true);
+    else if (!busy && !roundsUsed) void draft().then(() => setShowNote(true));
+    // Only a new request drafts: the note and busy state are read as they are now, not watched.
+  }, [draftRequest]);
+  useEffect(() => {
+    if (!showNote || !noteRef.current) return;
+    noteRef.current.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    noteRef.current.focus({ preventScroll: true });
+    setShowNote(false);
+  }, [showNote, note]);
 
   const approveWhy = !mine
     ? "Checking your answers…"
@@ -178,6 +196,7 @@ export function Decision({
               </Box>
               <Box
                 component="textarea"
+                ref={noteRef}
                 id="note"
                 aria-describedby="note-source note-count"
                 value={text}

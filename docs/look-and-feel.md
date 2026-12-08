@@ -332,12 +332,17 @@ A judge gets no tour, so each key step says where the story goes next, in one qu
 
 1. **The pop-up's button** opens the riskiest run (above). On the demo morning, for anyone who closed it, a
    "Start here" panel under the heading opens the same run until it is decided.
-2. **After a clean follow-up** (all three checks passed and no flag open): "The flags are cleared and nothing
+2. **On the run, at the top of the flags** (Pim, Dec 8): while a flag is open, one line on `--raised`, "Answer
+   each flag, or send the run back so the agent fixes them. Approve unlocks once none is left open.", and two
+   choices side by side: "Answer each flag" (outlined; moves focus to the first flag's buttons) and "Send back
+   with a note" (filled; drafts the note at once and brings its field into view, focused), so nobody has to
+   scroll past the flags to find the send-back.
+3. **After a clean follow-up** (all three checks passed and no flag open): "The flags are cleared and nothing
    new came up. Approve the run to finish." with "Go to Approve ↑", which scrolls to Approve and focuses it;
    beside Approve, "The follow-up came back clean. Approve it to finish."
-3. **After approving:** "Open Trends →", for which agents get sent back and which areas keep getting flagged.
-4. **At the end of Trends:** "Open the Gateway Log →", every call behind the numbers and its cost.
-5. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check.
+4. **After approving:** "Open Trends →", for which agents get sent back and which areas keep getting flagged.
+5. **At the end of Trends:** "Open the Gateway Log →", every call behind the numbers and its cost.
+6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check.
 
 ### Trends (`/trends`)
 
