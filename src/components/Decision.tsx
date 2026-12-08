@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -6,6 +7,7 @@ import { standing } from "../../netlify/lib/standing.mts";
 import { NOTE_WHY_MESSAGES } from "../../netlify/lib/note-messages.mts";
 import { act, draftNote, type Card, type Decision as DecisionRow, type Mine, type Note, type SendBackDone } from "../lib/api.ts";
 import { Cross, Tick } from "./review.tsx";
+import { NextStep } from "./bits.tsx";
 import { fonts, tierTints, tokens } from "../tokens.ts";
 
 const h2 = { fontFamily: fonts.heading, fontWeight: 500, fontSize: 20, m: 0, color: tokens.ink } as const;
@@ -45,6 +47,15 @@ export function Decision({
   const reviewed = card.kind === "reviewed" && card.state === "done" && !!card.tier;
   const rounds = workspace === "live" ? card.sendBacks : (mine?.sendBacks ?? []).filter((s) => s.state === "replayed").length + (justSent ? 1 : 0);
   const roundsUsed = rounds >= ROUNDS;
+  // The follow-up came back clean and nothing is left open: the next step is Approve (the judge's path).
+  const cleanFollowUp = !!sent?.checks?.passed && unanswered === 0;
+  const approveRef = useRef<HTMLButtonElement>(null);
+  const toApprove = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    approveRef.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    approveRef.current?.focus({ preventScroll: true });
+  };
+  const trendsHref = workspace === "live" ? "/trends?workspace=live" : "/trends";
 
   const decide = async (action: "approve" | "archive") => {
     setBusy(true);
@@ -87,7 +98,9 @@ export function Decision({
         ? "Only a finished, reviewed run can be approved."
         : unanswered > 0
           ? `Answer every flag before approving (${unanswered} open).`
-          : "Overnight never merges or publishes. Approving records your decision.";
+          : cleanFollowUp
+            ? "The follow-up came back clean. Approve it to finish. Overnight never merges or publishes."
+            : "Overnight never merges or publishes. Approving records your decision.";
 
   return (
     <Box component="section" aria-labelledby="decision" sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -108,7 +121,7 @@ export function Decision({
       ) : (
         <>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
-            <Button variant="contained" disabled={!canAct || !reviewed || unanswered > 0 || busy} onClick={() => decide("approve")} aria-describedby="approve-why">Approve</Button>
+            <Button ref={approveRef} variant="contained" disabled={!canAct || !reviewed || unanswered > 0 || busy} onClick={() => decide("approve")} aria-describedby="approve-why">Approve</Button>
             <Typography id="approve-why" variant="body2">{approveWhy}</Typography>
           </Box>
           {canAct && (
@@ -122,6 +135,11 @@ export function Decision({
         </>
       )}
       {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
+      {stand === "approved" && (
+        <NextStep action={<Button component={RouterLink} to={trendsHref} variant="outlined">Open Trends →</Button>}>
+          Every decision is stored. Trends shows which agents get sent back and which areas keep getting flagged.
+        </NextStep>
+      )}
 
       {canAct && reviewed && stand !== "archived" && (
         <Box component="section" aria-labelledby="send-back" sx={{ display: "flex", flexDirection: "column", gap: "10px", pt: "6px", borderTop: `1px solid ${tokens.line}` }}>
@@ -138,6 +156,11 @@ export function Decision({
           </Box>
 
           {sent && !note && <FollowUp sent={sent} workspace={workspace} />}
+          {sent && !note && cleanFollowUp && stand !== "approved" && (
+            <NextStep action={<Button variant="outlined" onClick={toApprove}>Go to Approve ↑</Button>}>
+              The flags are cleared and nothing new came up. Approve the run to finish.
+            </NextStep>
+          )}
           {roundsUsed && !note ? (
             <Typography sx={{ color: tokens["one-text"] }}>Three rounds: step back and rethink the approach.</Typography>
           ) : note ? (

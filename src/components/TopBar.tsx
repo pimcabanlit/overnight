@@ -46,6 +46,8 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
           <Box component={NavLink} to="/sent" sx={navItem}>
             Gateway Log
           </Box>
+          {/* The story's tabs first (morning, trends, the gateway's log), then the extras (Pim, Dec 8). */}
+          <Box aria-hidden="true" sx={{ alignSelf: "center", width: "1px", height: 20, mx: "6px", background: tokens.line }} />
           <Box component={NavLink} to="/try" sx={navItem}>
             Try your diff
           </Box>

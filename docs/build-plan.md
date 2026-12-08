@@ -561,7 +561,9 @@ diff", the live workspace's daily collection (keep the demo workspace only).
 ## Judge's walkthrough
 
 No video is required. Judges open the live site, so the first two minutes have to sell it on their own.
-This is the path the home page leads a judge through.
+This is the path the home page leads a judge through. Since Dec 8 the app leads it too: the briefing pop-up's
+button opens the riskiest run, and a "next" panel after each key step points on to Approve, Trends and the
+Gateway Log (look-and-feel.md, The judge's path).
 
 | Time | What the judge sees | What it proves |
 | --- | --- | --- |

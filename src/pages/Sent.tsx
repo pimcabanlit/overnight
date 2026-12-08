@@ -2,7 +2,8 @@ import { Link as RouterLink, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { lead } from "../components/bits.tsx";
+import Button from "@mui/material/Button";
+import { lead, NextStep } from "../components/bits.tsx";
 import { credits, Fact, FileList, Mono, StampPanel, Status } from "../components/review.tsx";
 import { useJson, type ReviewStamp } from "../lib/api.ts";
 import { GatewayList, ModelName, PURPOSES, type GatewayCall } from "../components/GatewayList.tsx";
@@ -172,6 +173,19 @@ export function Sent() {
           </Box>
         )
       ) : calls.length > 0 && <GatewayList calls={calls} workspace={workspace} />}
+      {!id && workspace === "demo" && calls.length > 0 && (
+        <NextStep
+          label="Extras"
+          action={
+            <>
+              <Button component={RouterLink} to="/try" variant="outlined">Try your diff</Button>
+              <Button component={RouterLink} to="/self-check" variant="outlined">Self-check</Button>
+            </>
+          }
+        >
+          That's the morning, from the first flag to the last call it cost. Paste a diff of your own, or see how the prompts score.
+        </NextStep>
+      )}
     </>
   );
 }

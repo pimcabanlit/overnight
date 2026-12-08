@@ -163,16 +163,23 @@ export function BriefingSheet({ b, workspace, level, titleId, onLeave, bandActio
         </Box>
       )}
 
-      <Box sx={{ display: "flex", justifyContent: "center", pt: "4px" }}>
+      {/* The first step of the judge's path (look-and-feel.md, The judge's path; Pim, Dec 8): straight to the
+          riskiest run when there is one, with the whole morning a quiet link beside it. */}
+      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", pt: "4px" }}>
         <Button
           component={RouterLink}
-          to={`/${workspace}`}
+          to={b.top ? runHref(b.top.runId) : `/${workspace}`}
           onClick={onLeave}
           variant="contained"
-          sx={{ background: tokens.primary, color: tokens.ground, fontFamily: fonts.heading, fontWeight: 500, fontSize: 17, px: "40px", py: "12px", borderRadius: "999px", boxShadow: "none", "&:hover": { background: "#8A85FF", boxShadow: "none" } }}
+          sx={{ background: tokens.primary, color: tokens.ground, fontFamily: fonts.heading, fontWeight: 500, fontSize: 17, px: { xs: "28px", sm: "40px" }, py: "12px", borderRadius: "999px", boxShadow: "none", "&:hover": { background: "#8A85FF", boxShadow: "none" } }}
         >
-          Open Overnight →
+          {b.top ? "Start with the riskiest run →" : "Open Overnight →"}
         </Button>
+        {b.top && (
+          <Link component={RouterLink} to={`/${workspace}`} onClick={onLeave} sx={{ fontSize: 15, color: d["day-accent"], minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+            Or open the whole morning
+          </Link>
+        )}
       </Box>
       {footer}
     </Box>

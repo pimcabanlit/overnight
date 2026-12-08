@@ -3,7 +3,8 @@ import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { lead } from "../components/bits.tsx";
+import Button from "@mui/material/Button";
+import { lead, NextStep } from "../components/bits.tsx";
 import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { RunCard } from "../components/RunCard.tsx";
 import { standing } from "../../netlify/lib/standing.mts";
@@ -32,6 +33,8 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
   const allCleared = !!m && m.total > 0 && m.cleared === m.total;
   // The cards' +/− bars share one scale: the run with the most changed lines this morning.
   const scale = Math.max(1, ...(m?.runs.map((r) => r.added + r.removed) ?? [1]));
+  // The demo's first step for anyone who closed the briefing (the judge's path): the riskiest run, until it's decided.
+  const riskiest = workspace === "demo" ? m?.runs.find((r) => r.tier === "look_closely") : undefined;
 
   return (
     <>
@@ -59,6 +62,11 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
         {m && <TierChart m={m} filter={filter} setFilter={setFilter} />}
       </Box>
 
+      {riskiest && riskiest.status === "open" && !filter && (
+        <NextStep label="Start here" action={<Button component={RouterLink} to={`${base}/runs/${riskiest.id}`} variant="outlined">Open the riskiest run →</Button>}>
+          {riskiest.claim.some((c) => c.verdict === "unsupported") ? "The top run's own summary didn't match its diff. See what the audit struck out." : "Begin with the run that most needs a person."}
+        </NextStep>
+      )}
       {workspace === "live" && <SignIn signedIn={mine.state === "ok" ? mine.body.canAct : null} onChange={() => setRefresh((n) => n + 1)} />}
 
       {m?.collection?.state === "failed" && (
