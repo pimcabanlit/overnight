@@ -215,8 +215,8 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 
 ## The top bar
 
-On every page: the mark and name (to the morning), the nav (Morning, Trends, AI Gateway, Try your diff,
-Self-check, How it works), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+On every page: the mark and name (to the morning), the nav (Morning, Trends, Gateway Log, then after a thin
+`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
 puts a kicker ("What we sent · demo workspace") over its heading (Pim, Dec 6); each starts with its `h1`, and
@@ -325,6 +325,20 @@ States: refused (the plain message for `busy`, `slots_full`, the daily cap or `c
 sent); a check failed (the card stays open, naming what failed); round 3 used ("Three rounds: step back
 and rethink the approach.").
 
+### The judge's path (Pim, Dec 8)
+
+A judge gets no tour, so each key step says where the story goes next, in one quiet "next" panel
+(`NextStep`: `--surface`, a `--line` edge, a mono label in `--first-light`, one line and an outlined button):
+
+1. **The pop-up's button** opens the riskiest run (above). On the demo morning, for anyone who closed it, a
+   "Start here" panel under the heading opens the same run until it is decided.
+2. **After a clean follow-up** (all three checks passed and no flag open): "The flags are cleared and nothing
+   new came up. Approve the run to finish." with "Go to Approve ↑", which scrolls to Approve and focuses it;
+   beside Approve, "The follow-up came back clean. Approve it to finish."
+3. **After approving:** "Open Trends →", for which agents get sent back and which areas keep getting flagged.
+4. **At the end of Trends:** "Open the Gateway Log →", every call behind the numbers and its cost.
+5. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check.
+
 ### Trends (`/trends`)
 
 - The heading "What the mornings are teaching you" and one line: every decision and answer is a row in
@@ -399,8 +413,9 @@ colour beside the tier and what it means. "The top item to review": a bordered c
 375px) beside the run's title linking to it, "The agent said:" with the unsupported sentence struck, "The audit
 found:" with the mismatch, and its flags as coral chips. "Other notable changes": up to three runs with square
 indigo bullets, each title linking to it with its main flags. "The bigger picture" on `--paper-tint` with the
-chart, and a line saying whether the writer wrote it or the rules' flags were counted. Then "Open Overnight →",
-indigo. A quiet night says so.
+chart, and a line saying whether the writer wrote it or the rules' flags were counted. Then "Start with the
+riskiest run →" (the top item's run; Pim, Dec 8), with "Or open the whole morning" as a link under it; with no
+top item, "Open Overnight →" to the morning. The email keeps "Open Overnight". A quiet night says so.
 
 - **The pop-up.** The first thing a visitor sees: the sheet in a dialog over whatever page they arrive on, once
   a visit (the tab's session), never on `/briefing` and never on a quiet morning, with the workspace of the page

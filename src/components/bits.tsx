@@ -6,6 +6,20 @@ import { fonts, tokens } from "../tokens.ts";
 /** The line under every page's h1 (look-and-feel.md, Type): one size, weight and colour on every tab. */
 export const lead = { fontSize: 18, fontWeight: 300, lineHeight: 1.5, color: tokens.muted, maxWidth: 680 } as const;
 
+/**
+ * A "next" hint after a key step of the demo (look-and-feel.md, The judge's path; Pim, Dec 8): one quiet panel
+ * with a label, a line and where to go next, so a visitor never has to guess the story's next screen.
+ */
+export function NextStep({ label = "Next", children, action }: { label?: string; children: ReactNode; action: ReactNode }) {
+  return (
+    <Box role="note" aria-label={label === "Next" ? "Next step" : label} sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px", p: "12px 16px", borderRadius: "14px", border: `1px solid ${tokens.line}`, background: tokens.surface }}>
+      <Box component="span" sx={{ fontFamily: fonts.mono, fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: tokens["first-light"] }}>{label}</Box>
+      <Typography component="span" sx={{ flex: "1 1 220px", minWidth: 0, color: tokens.body, fontSize: 15, lineHeight: 1.5 }}>{children}</Typography>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>{action}</Box>
+    </Box>
+  );
+}
+
 export function Kicker({ children }: { children: ReactNode }) {
   return (
     <Box component="p" sx={{ m: 0, fontFamily: fonts.mono, fontSize: 13, color: tokens.muted, letterSpacing: "0.04em", textTransform: "uppercase" }}>

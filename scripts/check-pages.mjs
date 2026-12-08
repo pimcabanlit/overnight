@@ -94,6 +94,12 @@ async function api(url, res, req) {
   // A visitor's own rows: none yet in the demo; read-only in the live workspace (not signed in). Actions are echoed back.
   if (url.pathname === "/api/mine/trends") return json(200, workspace === "demo" && /overnight_visitor=/.test(req.headers.cookie ?? "") ? trendsMine : { trends: null });
   if (url.pathname === "/api/trends") return json(200, workspace === "live" ? { ...trendsDemo, workspace: "live", actor: "reviewer", morningsAvailable: 0, mornings: [], totals: { runsReviewed: 0, sendBacks: 0, convergedFirstRound: 0, flagsAnswered: 0, auditCatches: 0 }, paths: [], rules: [], agents: [], attention: { ...trendsDemo.attention, skimCleared: 0, minutes: 0 } } : trendsDemo);
+  // The judge's path: a visitor whose send-back on the demo moment came back clean (`overnight_mock=followed`).
+  if (mode === "followed" && url.pathname === "/api/mine" && url.searchParams.get("run") === demoMoment.card.id) {
+    const passed = { fixed: { ok: true, failed: [] }, noNewFlags: { ok: true, failed: [] }, nothingElse: { ok: true, failed: [] }, passed: true };
+    return json(200, { canAct: true, answers: [], open: [], decisions: [], sendBacks: [{ id: "s1", round: 1, state: "replayed", refusalCode: null, note: "Put back the test.", flagIds: demoMoment.card.flags.map((f) => f.id), checks: passed, createdAt: new Date().toISOString() }] });
+  }
+  if (mode === "followed" && url.pathname === "/api/sent") return json(200, sentMorning);
   if (url.pathname === "/api/mine") return json(200, { canAct: workspace === "demo", answers: [], open: null, decisions: [], sendBacks: [] });
   if ((url.pathname === "/api/act" || url.pathname === "/api/ai/note") && req.method === "POST") {
     let text = "";
@@ -349,6 +355,37 @@ for (const width of [375, 1280]) {
       problems.push(`send-back at ${width} ${reducedMotion}: no replay shown; the section reads: ${(await page.locator("section[aria-labelledby=decision]").textContent())?.slice(0, 400)}`);
     }
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-played-${width}.png`), fullPage: true });
+    // The judge's path (look-and-feel.md, The judge's path): "Start here" on the morning; after a clean follow-up,
+    // a hint to Approve; after approving, to Trends; from Trends to the Gateway Log; and the extras at its end.
+    current = "path";
+    await page.goto(base + "/demo", { waitUntil: "networkidle" });
+    await page.getByRole("note", { name: "Start here" }).getByRole("link", { name: "Open the riskiest run →" }).click();
+    await page.waitForURL(`**/demo/runs/${demoMoment.card.id}`).catch(() => problems.push(`path at ${width}: "Start here" doesn't open the demo moment`));
+    const path = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
+    path.on("console", (m) => m.type() === "error" && problems.push(`path ${width} ${reducedMotion}: ${m.text()}`));
+    await path.addInitScript(() => sessionStorage.setItem("overnight:briefing-seen", "1"));
+    await path.context().addCookies([{ name: "overnight_mock", value: "followed", url: base + "/" }]);
+    await path.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
+    try {
+      const approveNow = path.getByRole("button", { name: "Approve", exact: true });
+      await path.getByRole("button", { name: "Go to Approve ↑" }).click({ timeout: 5000 });
+      if (!(await approveNow.evaluate((el) => el === document.activeElement))) problems.push(`path at ${width}: "Go to Approve" doesn't reach Approve`);
+      if (!/The follow-up came back clean\. Approve it to finish\./.test(await path.locator("#approve-why").textContent())) problems.push(`path at ${width}: no "came back clean" beside Approve`);
+      if (shotsAt && reducedMotion === "no-preference") await path.screenshot({ path: join(shotsAt, `path-approve-${width}.png`), fullPage: true });
+      await approveNow.click();
+      await path.getByText("Approved.", { exact: true }).waitFor();
+      if (await path.getByRole("button", { name: "Go to Approve ↑" }).isVisible()) problems.push(`path at ${width}: "Go to Approve" still shown after approving`);
+      if (shotsAt && reducedMotion === "no-preference") await path.screenshot({ path: join(shotsAt, `path-approved-${width}.png`), fullPage: true });
+      await path.getByRole("link", { name: "Open Trends →" }).click();
+      await path.waitForURL("**/trends");
+      await path.getByRole("link", { name: "Open the Gateway Log →" }).click();
+      await path.waitForURL("**/sent");
+      await path.getByRole("note", { name: "Extras" }).waitFor({ timeout: 5000 });
+      if (shotsAt && reducedMotion === "no-preference") await path.screenshot({ path: join(shotsAt, `path-extras-${width}.png`), fullPage: true });
+    } catch (e) {
+      problems.push(`path at ${width} ${reducedMotion}: ${e.message.split("\n")[0]} (at ${path.url()})`);
+    }
+    await path.close();
     // The live workspace is read-only until the reviewer signs in.
     current = "sign-in";
     await page.goto(base + "/live", { waitUntil: "networkidle" });
@@ -501,6 +538,14 @@ for (const width of [375, 1280]) {
     await linked.waitForURL(`**/demo/runs/${bd.top.runId}`).catch(() => problems.push(`popup at ${width}: the top item doesn't open its run`));
     await linked.getByRole("dialog").waitFor({ state: "hidden" }).catch(() => problems.push(`popup at ${width}: still open after following a link`));
     await linked.close();
+    // The pop-up's button is the first step: the riskiest run, with the whole morning a link beside it.
+    const started = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
+    await started.goto(base + "/demo", { waitUntil: "networkidle" });
+    const sheet = started.getByRole("dialog", { name: headline });
+    if (!(await sheet.getByRole("link", { name: "Or open the whole morning" }).isVisible())) problems.push(`popup at ${width}: no link to the whole morning`);
+    await sheet.getByRole("link", { name: "Start with the riskiest run →" }).click();
+    await started.waitForURL(`**/demo/runs/${bd.top.runId}`).catch(() => problems.push(`popup at ${width}: "Start with the riskiest run" doesn't open the top run`));
+    await started.close();
     const direct = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion, deviceScaleFactor: 1 });
     await direct.goto(base + "/briefing", { waitUntil: "networkidle" });
     if (await direct.getByRole("dialog").isVisible()) problems.push(`popup at ${width}: shown on /briefing`);

@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link as RouterLink, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { lead } from "../components/bits.tsx";
+import { lead, NextStep } from "../components/bits.tsx";
 import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { useJson, type Trends as TrendsBody } from "../lib/api.ts";
 import { fonts, tokens } from "../tokens.ts";
@@ -53,6 +54,11 @@ export function Trends() {
       {shared.state === "loading" && !t && <Status>Loading the trends…</Status>}
       {shared.state === "failed" && !t && <Status>Couldn't load the trends. Try again in a moment.</Status>}
       {t && <Body t={t} workspace={workspace} />}
+      {t && (
+        <NextStep action={<Button component={RouterLink} to={workspace === "live" ? "/sent?workspace=live" : "/sent"} variant="outlined">Open the Gateway Log →</Button>}>
+          Every summary, audit and note behind these numbers was an AI Gateway call. See each one, and what it cost.
+        </NextStep>
+      )}
     </>
   );
 }
