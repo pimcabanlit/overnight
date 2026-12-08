@@ -118,6 +118,8 @@ async function api(url, res, req) {
       return json(200, { decision: { id: "d1", runId: b.runId, sessionId: run.card.latestSessionId, action: b.action, createdAt: new Date().toISOString(), detail: null } });
     }
     if (b.action === "send_back") {
+      // From now on this visitor's own rows hold the clean follow-up, as the real /api/mine would.
+      res.setHeader("set-cookie", "overnight_mock=followed; Path=/");
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
       if (b.saveNote !== undefined && (typeof b.saveNote !== "string" || b.saveNote.length > 300)) return json(400, { error: "bad_saved_note", message: "A reason to save is one line of 1 to 300 characters." });
       return json(200, { sendBack: { id: "s1", round: 1, state: "replayed", flagIds: run.card.flags.map((f) => f.id), played: { n: 2, claim: "Put back the login test and the 30-minute timeout.", added: 41, removed: 1, files: 2 }, checks: { fixed: { ok: true, failed: [] }, noNewFlags: { ok: true, failed: [] }, nothingElse: { ok: true, failed: [] }, passed: true } } });
@@ -359,7 +361,17 @@ for (const width of [375, 1280]) {
     } catch {
       problems.push(`send-back at ${width} ${reducedMotion}: no replay shown; the section reads: ${(await page.locator("section[aria-labelledby=decision]").textContent())?.slice(0, 400)}`);
     }
+    // The pop-up stays open through the follow-up and the decision (Pim, Dec 8): Approve is in it once the flags clear.
+    try {
+      const flow = page.getByRole("dialog", { name: /^Send back to / });
+      await flow.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 8000 });
+      await flow.getByText("Approved.", { exact: true }).waitFor({ timeout: 5000 });
+      if (!(await flow.getByRole("link", { name: "Open Trends →" }).isVisible())) problems.push(`send-back at ${width}: no way on to Trends in the pop-up`);
+    } catch (e) {
+      problems.push(`send-back at ${width} ${reducedMotion}: the pop-up doesn't carry the decision: ${e.message.split("\n")[0]}`);
+    }
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-played-${width}.png`), fullPage: true });
+    await page.context().clearCookies({ name: "overnight_mock" });
     // The judge's path (look-and-feel.md, The judge's path): "Start here" on the morning; after a clean follow-up,
     // a hint to Approve; after approving, to Trends; from Trends to the Gateway Log; and the extras at its end.
     current = "path";

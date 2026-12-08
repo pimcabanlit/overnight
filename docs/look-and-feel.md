@@ -305,7 +305,9 @@ only the home page keeps its one-line tagline.
 Built inline on the run's page (Phase 4, task 3) rather than on its own path, so the flags, the lines and
 the note stay on one screen. Since Dec 8 (Pim) the note opens in a pop-up over the run ("Send back to Codex": the
 note, the reason to save, the line on billing, then Send and Cancel), with the note's field focused; Escape,
-Cancel or a click outside closes it. Once sent it closes, and the follow-up and its next step scroll into view. Three numbered steps across the top: Draft the note, Review the follow-up,
+Cancel or a click outside closes it. It stays open through all three steps, numbered at its top: once sent it shows the follow-up and its three
+checks, then, with the flags cleared, Approve in the pop-up; once approved, "Approved." and "Open Trends →". A
+failed check offers "Send back again" there. Close leaves the follow-up shown on the page. Three numbered steps across the top: Draft the note, Review the follow-up,
 Decide. In the live workspace the morning shows the reviewer's sign-in (a passphrase), and the run's
 send-back says whether real send-backs are on. Coming back to a run shows the latest send-back and its checks again; after a failed check the button reads "Send back again".
 

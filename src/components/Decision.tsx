@@ -43,6 +43,8 @@ export function Decision({
   const [text, setText] = useState("");
   const [reason, setReason] = useState("");
   const [justSent, setSent] = useState<SendBackDone | null>(null);
+  // The send-back in one pop-up through its three steps (Pim, Dec 8): the note, the follow-up, the decision.
+  const [flowOpen, setFlowOpen] = useState(false);
   // The latest send-back this person made on the run, shown again when they come back to it.
   const earlier = (mine?.sendBacks ?? []).filter((s) => s.state !== "refused").at(-1);
   const sent: SendBackDone | null = justSent ?? (earlier ? { id: earlier.id, round: earlier.round, state: earlier.state === "replayed" ? "replayed" : "started", flagIds: earlier.flagIds, played: null, checks: earlier.checks } : null);
@@ -80,6 +82,7 @@ export function Decision({
     setBusy(false);
     if (res.ok) {
       setNote(res.body.note);
+      setFlowOpen(true);
       setText(res.body.note.text);
       setReason("");
     } else setNotice(res.message);
@@ -103,12 +106,16 @@ export function Decision({
     void draft();
     // Only a new request drafts: the note and busy state are read as they are now, not watched.
   }, [draftRequest]);
-  // Once sent, the pop-up closes and the follow-up (and the next step) comes into view under it.
-  const sendBackRef = useRef<HTMLElement>(null);
+  // A note drafted again inside the open pop-up ("Send back again") gets the focus too.
   useEffect(() => {
-    if (!justSent) return;
-    sendBackRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [justSent]);
+    if (note && flowOpen) noteRef.current?.focus();
+  }, [note]);
+  const flowStep = note ? 0 : cleanFollowUp ? 2 : 1;
+  const closeFlow = () => {
+    if (busy) return;
+    setFlowOpen(false);
+    setNote(null);
+  };
   const agentName = card.agent ? card.agent.charAt(0).toUpperCase() + card.agent.slice(1) : "the agent";
 
   const approveWhy = !mine
@@ -163,21 +170,12 @@ export function Decision({
       )}
 
       {canAct && reviewed && stand !== "archived" && (
-        <Box component="section" ref={sendBackRef} aria-labelledby="send-back" sx={{ display: "flex", flexDirection: "column", gap: "10px", pt: "6px", borderTop: `1px solid ${tokens.line}` }}>
+        <Box component="section" aria-labelledby="send-back" sx={{ display: "flex", flexDirection: "column", gap: "10px", pt: "6px", borderTop: `1px solid ${tokens.line}` }}>
           <Typography id="send-back" component="h3" sx={{ ...h2, fontSize: 17 }}>Send back</Typography>
-          <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", m: 0, p: 0, listStyle: "none", fontSize: 13, color: tokens.muted }}>
-            {["Draft the note", "Review the follow-up", "Decide"].map((s, i) => {
-              const step = sent ? (followUpDone && unanswered === 0 ? 2 : 1) : 0;
-              return (
-                <Box component="li" key={s} aria-current={i === step ? "step" : undefined} sx={{ color: i === step ? tokens.ink : i < step ? tokens.skim : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
-                  {i + 1}. {s}
-                </Box>
-              );
-            })}
-          </Box>
+          <Steps step={sent ? (followUpDone && unanswered === 0 ? 2 : 1) : 0} />
 
-          {sent && !note && <FollowUp sent={sent} workspace={workspace} />}
-          {sent && !note && cleanFollowUp && stand !== "approved" && (
+          {sent && !flowOpen && <FollowUp sent={sent} workspace={workspace} />}
+          {sent && !flowOpen && cleanFollowUp && stand !== "approved" && (
             <NextStep action={<Button variant="outlined" onClick={toApprove}>Go to Approve ↑</Button>}>
               The flags are cleared and nothing new came up. Approve the run to finish.
             </NextStep>
@@ -193,22 +191,24 @@ export function Decision({
         </Box>
       )}
 
-      {note && (
-        <Dialog
-          open
-          onClose={() => !busy && setNote(null)}
-          fullWidth
-          maxWidth="sm"
-          scroll="body"
-          aria-labelledby="send-back-title"
-          slotProps={{
-            paper: { sx: { background: tokens.surface, backgroundImage: "none", border: `1px solid ${tokens.line}`, borderRadius: "20px", m: { xs: "12px", sm: "32px auto" }, width: { xs: "calc(100% - 24px)", sm: "calc(100% - 64px)" } } },
-            backdrop: { sx: { background: "rgba(8, 6, 24, 0.8)", backdropFilter: "blur(4px)" } },
-            transition: { onEntered: () => noteRef.current?.focus() },
-          }}
-        >
-          <DialogTitle id="send-back-title" component="h2" sx={{ ...h2, p: { xs: "18px 18px 6px", sm: "22px 24px 6px" } }}>Send back to {agentName}</DialogTitle>
-          <DialogContent sx={{ display: "flex", flexDirection: "column", gap: "8px", p: { xs: "8px 18px", sm: "8px 24px" } }}>
+      <Dialog
+        open={flowOpen}
+        onClose={closeFlow}
+        fullWidth
+        maxWidth="sm"
+        scroll="body"
+        aria-labelledby="send-back-title"
+        slotProps={{
+          paper: { sx: { background: tokens.surface, backgroundImage: "none", border: `1px solid ${tokens.line}`, borderRadius: "20px", m: { xs: "12px", sm: "32px auto" }, width: { xs: "calc(100% - 24px)", sm: "calc(100% - 64px)" } } },
+          backdrop: { sx: { background: "rgba(8, 6, 24, 0.8)", backdropFilter: "blur(4px)" } },
+          transition: { onEntered: () => noteRef.current?.focus() },
+        }}
+      >
+        <DialogTitle id="send-back-title" component="h2" sx={{ ...h2, p: { xs: "18px 18px 6px", sm: "22px 24px 6px" } }}>Send back to {agentName}</DialogTitle>
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: "10px", p: { xs: "8px 18px", sm: "8px 24px" } }}>
+          <Steps step={flowStep} />
+          {note ? (
+            <>
               <Box component="label" htmlFor="note" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink }}>The note to the agent</Box>
               <Typography variant="body2" id="note-source">
                 {note.source === "ai" ? `Drafted through AI Gateway from ${note.flagIds.length} open ${note.flagIds.length === 1 ? "flag" : "flags"}. Yours to edit.` : `${NOTE_WHY_MESSAGES[note.why ?? "off"]} Yours to edit.`}
@@ -249,7 +249,6 @@ export function Decision({
               <Typography id="save-reason-hint" variant="body2">
                 {workspace === "demo" ? "Kept for you only, and added to your next notes on this site." : "Added to the reviewer's next notes on this site."} Saved only if the note is sent.
               </Typography>
-            {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
               <Typography variant="body2">
                 {workspace === "demo"
                   ? "In the demo this plays a recorded real session. Nothing is billed."
@@ -257,15 +256,59 @@ export function Decision({
                     ? "Real send-backs are off in this workspace, so nothing can be sent."
                     : `Round ${rounds + 1} of ${ROUNDS}. ${mine?.sendBacksLeft ?? 0} ${mine?.sendBacksLeft === 1 ? "send-back" : "send-backs"} left today. This starts a real session, which bills credits.`}
               </Typography>
-          </DialogContent>
-          <DialogActions sx={{ p: { xs: "10px 18px 18px", sm: "12px 24px 22px" }, gap: "10px", flexWrap: "wrap", justifyContent: "flex-start" }}>
-            <Button variant="contained" disabled={busy || !text.trim() || (workspace === "live" && mine?.sendBacksOn === false)} onClick={send}>
-              Send back to {agentName}
-            </Button>
-            <Button variant="text" disabled={busy} onClick={() => setNote(null)}>Cancel</Button>
-          </DialogActions>
-        </Dialog>
-      )}
+            </>
+          ) : sent ? (
+            <>
+              <FollowUp sent={sent} workspace={workspace} />
+              {stand === "approved" ? (
+                <>
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", p: "12px 14px", borderRadius: "14px", border: `1px solid ${tokens.line}`, background: tierTints.skimFill }}>
+                    <Typography sx={{ color: tokens.skim, fontWeight: 600 }}>Approved.</Typography>
+                    <Typography variant="body2">Recorded with who, when and the session it covers. Overnight never merges or publishes.{workspace === "demo" ? " Kept for you only." : ""}</Typography>
+                  </Box>
+                  <NextStep action={<Button component={RouterLink} to={trendsHref} variant="outlined">Open Trends →</Button>}>
+                    Every decision is stored. Trends shows which agents get sent back and which areas keep getting flagged.
+                  </NextStep>
+                </>
+              ) : cleanFollowUp ? (
+                <Typography sx={{ color: tokens.body }}>The flags are cleared and nothing new came up. Approve the run to finish.</Typography>
+              ) : null}
+            </>
+          ) : null}
+          {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
+        </DialogContent>
+        <DialogActions sx={{ p: { xs: "10px 18px 18px", sm: "12px 24px 22px" }, gap: "10px", flexWrap: "wrap", justifyContent: "flex-start" }}>
+          {note ? (
+            <>
+              <Button variant="contained" disabled={busy || !text.trim() || (workspace === "live" && mine?.sendBacksOn === false)} onClick={send}>
+                Send back to {agentName}
+              </Button>
+              <Button variant="text" disabled={busy} onClick={closeFlow}>Cancel</Button>
+            </>
+          ) : (
+            <>
+              {sent && cleanFollowUp && stand !== "approved" && (
+                <Button variant="contained" disabled={!canAct || !reviewed || busy} onClick={() => decide("approve")}>Approve</Button>
+              )}
+              {sent?.checks && !sent.checks.passed && !roundsUsed && <Button variant="outlined" disabled={busy} onClick={draft}>Send back again</Button>}
+              <Button variant="text" disabled={busy} onClick={closeFlow}>Close</Button>
+            </>
+          )}
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
+
+/** The send-back's three steps, the current one in ink and the done ones in the skim colour. */
+function Steps({ step }: { step: number }) {
+  return (
+    <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", m: 0, p: 0, listStyle: "none", fontSize: 13, color: tokens.muted }}>
+      {["Draft the note", "Review the follow-up", "Decide"].map((s, i) => (
+        <Box component="li" key={s} aria-current={i === step ? "step" : undefined} sx={{ color: i === step ? tokens.ink : i < step ? tokens.skim : tokens.muted, fontWeight: i === step ? 600 : 400 }}>
+          {i + 1}. {s}
+        </Box>
+      ))}
     </Box>
   );
 }
