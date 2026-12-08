@@ -80,9 +80,12 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
   // A link to some lines (a flag from the morning) opens on the diff; otherwise on the agent's story.
   const [tab, setTab] = useState<RunTab>(sel ? "files" : "agent");
   // Choosing lines anywhere (a flag, an audit mark, a file) shows them in "Files changed".
+  // The page moves to the lines only when they were asked for (a flag, a mark, a link), not when the tab is.
+  const [reveal, setReveal] = useState(!!sel);
   const select = (l: LineRef, id?: string) => {
     selectLines(l, id);
     setTab("files");
+    setReveal(true);
   };
   const run = loaded.state === "ok" ? loaded.body : null;
   const card = run?.card ?? null;
@@ -153,10 +156,6 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
           <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", fontSize: 13, color: tokens.muted }}>
               {card.tier && <TierLabel tier={card.tier} />}
-              <Box component="span" sx={{ fontFamily: fonts.mono }}>{[card.agent, card.site, `${card.files} ${card.files === 1 ? "file" : "files"}`].filter(Boolean).join(" · ")}</Box>
-              <Box component="span" sx={{ fontFamily: fonts.mono }}>
-                <Box component="span" sx={{ color: tokens.skim }}>+{card.added}</Box> <Box component="span" sx={{ color: tokens.look }}>−{card.removed}</Box>
-              </Box>
               {card.previewUrl && <Link href={card.previewUrl} target="_blank" rel="noopener noreferrer nofollow">Open the preview</Link>}
             </Box>
             <Typography variant="h1" sx={{ fontSize: "clamp(28px, 4vw, 44px)", overflowWrap: "anywhere" }}>{card.title || "Untitled run"}</Typography>
@@ -261,7 +260,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                 )}
                 {tab === "files" && (
               <Box sx={{ display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
-                  {file ? <DiffView file={file} selected={shown} /> : <Typography variant="body2">{card.noChanges ? "The agent made no changes." : "No diff stored for this run."}</Typography>}
+                  {/* The files first, so a reviewer picks one before reading (Pim, Dec 8). */}
                   {run.diff && run.diff.files.length > 1 && (
                     <Box component="nav" aria-label="Files in this diff" sx={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                       {run.diff.files.map((f) => {
@@ -276,6 +275,7 @@ export function Run({ workspace }: { workspace: "demo" | "live" }) {
                       })}
                     </Box>
                   )}
+                  {file ? <DiffView file={file} selected={shown} reveal={reveal} onRevealed={() => setReveal(false)} /> : <Typography variant="body2">{card.noChanges ? "The agent made no changes." : "No diff stored for this run."}</Typography>}
                 </Box>
                 )}
                 {tab === "session" && (run.stamp ? <StampPanel stamp={run.stamp} sentHref={`/runs/${card.id}/sent?workspace=${workspace}`} /> : <Panel label="What this review read"><Typography variant="body2">Not reviewed yet.</Typography></Panel>)}

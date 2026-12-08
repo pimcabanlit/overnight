@@ -11,7 +11,7 @@ import { sanitize } from "./diff.mts";
 import { UUID } from "./internal-key.mts";
 import { ANSWER_WORD_MAX, NOTE_MAX_CHARS } from "./limits.mts";
 import { answers, decisions, flags, runs, sessions } from "./schema.mts";
-import { isReviewer, newVisitor, REVIEWER_ID, visitorOf, type Actor } from "./actors.mts";
+import { forgetVisitor, isReviewer, newVisitor, REVIEWER_ID, visitorOf, type Actor } from "./actors.mts";
 import type { AgentRunners } from "./agent-runners.mts";
 import { decide, myDecisions } from "./decide.mts";
 import { mySendBacks } from "./note.mts";
@@ -21,7 +21,7 @@ import { cleanNote, SENDBACK_MESSAGES, sendBack, slotsLeft } from "./sendback.mt
 import { WORKSPACES, type Workspace } from "./sent.mts";
 import { cleanSavedNote, saveNote, SAVED_NOTE_MAX_CHARS } from "./team-rules.mts";
 
-export const ACTIONS = ["answer", "approve", "archive", "send_back", "sign_in", "sign_out"] as const;
+export const ACTIONS = ["answer", "approve", "archive", "send_back", "sign_in", "sign_out", "start_over"] as const;
 
 export const ANSWERS = ["fixed", "wrong", "intentional", "doesnt_matter"] as const;
 /** The answers a person can give; "fixed" comes only from a send-back's checks. */
@@ -49,6 +49,7 @@ export const ACT_MESSAGES: Record<string, string> = {
   bad_saved_note: `A reason to save is one line of 1 to ${SAVED_NOTE_MAX_CHARS} characters.`,
   bad_passphrase: "Type the passphrase.",
   live_only: "Signing in is for the live workspace.",
+  demo_only: "Starting over is for the demo workspace.",
   open_flags: "Answer every flag before approving.",
   not_reviewed: "Only a reviewed run can be approved.",
   sign_in_off: "Sign-in is off: no passphrase is set for this site.",
@@ -179,6 +180,7 @@ export type ActDeps = { db: () => Promise<Db>; env: Env; api: () => AgentRunners
  * - approve, archive: { runId }
  * - send_back: { runId, note, saveNote? }
  * - sign_in: { passphrase } and sign_out, in the live workspace only.
+ * - start_over, in the demo workspace only: expires the visitor's cookie, reading and writing nothing.
  */
 export async function handleAct(req: Request, deps: ActDeps): Promise<Response> {
   const now = deps.now ?? new Date();
@@ -221,6 +223,9 @@ export async function handleAct(req: Request, deps: ActDeps): Promise<Response> 
         if (toSave === null) return refuse(400, "bad_saved_note");
       }
     }
+  } else if (action === "start_over") {
+    if (workspace !== "demo") return refuse(400, "demo_only");
+    return json(200, { startedOver: true }, forgetVisitor());
   } else {
     if (workspace !== "live") return refuse(400, "live_only");
     if (action === "sign_in" && (typeof body.passphrase !== "string" || !body.passphrase || body.passphrase.length > PASSPHRASE_MAX_CHARS)) return refuse(400, "bad_passphrase");

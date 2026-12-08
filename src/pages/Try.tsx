@@ -225,7 +225,7 @@ function Result({ r }: { r: TryResult }) {
       <Box component="section" aria-labelledby="try-diff-heading" sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         <Typography variant="h3" component="h3" id="try-diff-heading" sx={{ fontFamily: fonts.heading, fontSize: 18, m: 0 }}>The diff, as it was read (secrets redacted)</Typography>
         {r.diff.filesNotSent.length > 0 && <Typography variant="body2">Read by the rules only, never sent to a model: {r.diff.filesNotSent.map((f) => <Mono key={f}>{f} </Mono>)}</Typography>}
-        {r.diff.files.map((f) => <DiffView key={f.path} file={f} selected={selected} />)}
+        {r.diff.files.map((f) => <DiffView key={f.path} file={f} selected={selected} reveal />)}
       </Box>
     </Box>
   );

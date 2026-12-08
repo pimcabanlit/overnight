@@ -216,7 +216,7 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 ## The top bar
 
 On every page: the mark and name (to the morning), the nav (Morning, Trends, Gateway Log, then after a thin
-`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8; on demo pages "Start the demo over" at the right, styled as a tab), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
 puts a kicker ("What we sent · demo workspace") over its heading (Pim, Dec 6); each starts with its `h1`, and
@@ -266,8 +266,10 @@ only the home page keeps its one-line tagline.
 
 ### A run (`/demo/runs/:id`)
 
-- **The head.** The tier as a word in its colour, the agent, the site and the file count in mono, the line
-  counts, and the ask as the page's `h1`.
+- **The head.** The tier as a word in its colour (and "Open the preview" when there is one), then the ask
+  as the page's `h1`. Since Dec 8 (Pim) the agent, site, file count and line counts are left off the head:
+  the card on the morning and the Files changed tab already say them. Switching to Files changed keeps the
+  page still; only choosing lines (a flag, an audit mark, a file) brings the diff into view.
 - **Tabs** above the left column (Pim, Dec 6), MUI Tabs with a `--primary` indicator, scrolling sideways
   inside themselves at 375px: **Agent** (with a coral count of the sentences not supported), **Summary**,
   **Files changed** (with the file count; "Files" at 375px, so all four fit) and **Session**. The page opens on Agent, or on Files changed when
@@ -279,9 +281,9 @@ only the home page keeps its one-line tagline.
   Unsupported sentences are struck through in `--look-text`. Under it, when the audit found one, **what
   the claim leaves out** in an amber-ringed panel, with the files and values in code.
 - **Summary**: the writer's summary in plain words, with what it didn't touch.
-- **Files changed: the lines.** The diff of the selected flag in an inset, scrollable box: line number,
-  sign and text in mono; removed lines with a coral edge and tint, added lines with a mint edge and tint;
-  then one button per file.
+- **Files changed: the lines.** One button per file at the top (since Dec 8, Pim), then the diff of the
+  selected flag in an inset, scrollable box: line number, sign and text in mono; removed lines with a coral
+  edge and tint, added lines with a mint edge and tint.
 - **Flags** (beside on wide screens, below on phones): each flag is a button with its rule, "person" or
   "look", and its reason, which shows its lines; under it the four answers as toggle buttons: Fixed,
   Wrong, Intentional, Doesn't matter ("Fixed" only after a send-back's checks pass). The heading counts
@@ -303,7 +305,16 @@ only the home page keeps its one-line tagline.
 ### Send back (on the run, under the decision)
 
 Built inline on the run's page (Phase 4, task 3) rather than on its own path, so the flags, the lines and
-the note stay on one screen. Three numbered steps across the top: Draft the note, Review the follow-up,
+the note stay on one screen. Since Dec 8 (Pim) the note opens in a pop-up over the run ("Send back to Codex": the
+note, the reason to save, the line on billing, then Send and Cancel), with the note's field focused; Escape,
+Cancel or a click outside closes it. It stays open through all three steps, numbered at its top: once sent it shows the follow-up and its three
+checks, then, with the flags cleared, Approve in the pop-up; once approved, "Approved." and "Open Trends →". A
+failed check offers "Send back again" there. Close leaves the follow-up shown on the page. Each step shows only what decides the next click (Pim, Dec 8): the note leads, with
+the characters and team notes in one muted line, the reason to save behind "+ Save a reason for next time" and
+the billing line beside Send; the steps are numbered pills, the current one filled; the follow-up is a round tick with "Codex fixed it."
+and one line (a failed check says what failed), the agent's words as a quote and the session in one muted
+line, with Approve; the only ticks are that result's and the approval's; once approved, only "Approved." with one line and "Open Trends →" as the main
+button. Three numbered steps across the top: Draft the note, Review the follow-up,
 Decide. In the live workspace the morning shows the reviewer's sign-in (a passphrase), and the run's
 send-back says whether real send-backs are on. Coming back to a run shows the latest send-back and its checks again; after a failed check the button reads "Send back again".
 
@@ -342,7 +353,8 @@ A judge gets no tour, so each key step says where the story goes next, in one qu
    beside Approve, "The follow-up came back clean. Approve it to finish."
 4. **After approving:** "Open Trends →", for which agents get sent back and which areas keep getting flagged.
 5. **At the end of Trends:** "Open the Gateway Log →", every call behind the numbers and its cost.
-6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check.
+6. **At the end of the demo's Gateway Log:** "Extras": Try your diff and Self-check. "Start the demo over", at the
+   top bar's right on every demo page (styled as its tabs), forgets the visitor's own clicks and reloads the morning with the pop-up.
 
 ### Trends (`/trends`)
 
@@ -390,10 +402,11 @@ billed, and listed.
 
 **A run's calls** (`/runs/:id/sent`): a link back to every call, then one card per gateway call: the purpose (summary, audit, note), the provider and model, the prompt
 version, the tokens and credits, the time and the outcome; then the exact data blocks sent, in an inset
-mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent". Above
-the cards (built Phase 3, task 4), **What this review read**: the session, the diff hash, the rules
-version, the writer and auditor, the cost, the files read by the rules and the models, those read by the
-rules only, "not fully read" in amber when it applies, and **Not checked**. A call refused by the budget
+mono panel, with redactions shown as `[redacted: secret]` and excluded files listed as "not sent". Cards
+side by side are the same size: their facts in three even columns and the data in a fixed-height panel
+(Pim, Dec 8). Above the cards, "Where the diff went". **What this review read** (the session, the diff
+hash, the rules version, the writer and auditor, the cost, the files read, "not fully read" and **Not
+checked**) is on the run's Session tab, no longer repeated here (Pim, Dec 8). A call refused by the budget
 says "Not sent: today's AI budget was spent" and shows no text. A call reused from the cache is marked
 "Reused".
 

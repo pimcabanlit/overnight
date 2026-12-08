@@ -57,6 +57,8 @@ function Popup({ workspace }: { workspace: "demo" | "live" }) {
         paper: { sx: { background: { xs: daylight.day, sm: "transparent" }, boxShadow: { xs: "none", sm: "0 30px 80px rgba(0, 0, 0, 0.45)" }, m: { xs: 0, sm: "32px auto" }, width: { xs: "100%", sm: "calc(100% - 64px)" }, maxWidth: { xs: "100%", sm: 680 }, minHeight: { xs: "100%", sm: "auto" }, borderRadius: { xs: 0, sm: "24px" } } },
         // The night recedes so the sheet is all there is (Pim, Dec 8).
         backdrop: { sx: { background: "rgba(8, 6, 24, 0.85)", backdropFilter: "blur(6px)" } },
+        // Focusing the sheet on open scrolls past its top margin; keep the dark gap above it (Pim, Dec 8).
+        transition: { onEntering: (node: HTMLElement) => { node.scrollTop = 0; }, onEntered: (node: HTMLElement) => { node.scrollTop = 0; } },
       }}
     >
       <BriefingSheet

@@ -113,11 +113,14 @@ async function api(url, res, req) {
       const note = `Before this change can be approved, please fix the following, everywhere it occurs.\n\n${flags.map((f, i) => `${i + 1}. Fix every ${f.ruleId} finding. (${ref(f)})`).join("\n")}`;
       return json(200, { note: { text: note, source: "rules", why: "off", flagIds: flags.map((f) => f.id), classes: flags.map((f) => ({ ruleId: f.ruleId, refs: [f.lines] })), round: 1, teamNotes: ["Name the file and the line for each thing to change."] } });
     }
+    if (b.action === "start_over") return json(200, { startedOver: true });
     if (b.action === "approve" || b.action === "archive") {
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
       return json(200, { decision: { id: "d1", runId: b.runId, sessionId: run.card.latestSessionId, action: b.action, createdAt: new Date().toISOString(), detail: null } });
     }
     if (b.action === "send_back") {
+      // From now on this visitor's own rows hold the clean follow-up, as the real /api/mine would.
+      res.setHeader("set-cookie", "overnight_mock=followed; Path=/");
       if (!run) return json(404, { error: "run_not_found", message: "That run doesn't exist here." });
       if (b.saveNote !== undefined && (typeof b.saveNote !== "string" || b.saveNote.length > 300)) return json(400, { error: "bad_saved_note", message: "A reason to save is one line of 1 to 300 characters." });
       return json(200, { sendBack: { id: "s1", round: 1, state: "replayed", flagIds: run.card.flags.map((f) => f.id), played: { n: 2, claim: "Put back the login test and the 30-minute timeout.", added: 41, removed: 1, files: 2 }, checks: { fixed: { ok: true, failed: [] }, noNewFlags: { ok: true, failed: [] }, nothingElse: { ok: true, failed: [] }, passed: true } } });
@@ -302,10 +305,20 @@ for (const width of [375, 1280]) {
     if ((await page.getByRole("tab", { name: /^Agent/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: the run doesn't open on Agent`);
     await page.getByRole("tab", { name: "Session" }).click();
     if (!(await page.getByRole("heading", { name: "What this review read" }).isVisible())) problems.push(`tabs at ${width}: Session doesn't show what the review read`);
+    // Switching to Files changed keeps the page where it is (Pim, Dec 8); only choosing lines moves it.
+    await page.getByRole("tab", { name: "Summary" }).click();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.getByRole("tab", { name: /^Files changed/ }).click();
+    await page.waitForTimeout(300);
+    if (Math.abs((await page.evaluate(() => window.scrollY)) - before) > 1) problems.push(`tabs at ${width}: opening Files changed moved the page`);
     await page.getByRole("tab", { name: /^Agent/ }).click();
     await page.getByRole("button", { name: /^tests\/login\.test\.js/ }).first().click();
     if ((await page.getByRole("tab", { name: /^Files changed/ }).getAttribute("aria-selected")) !== "true") problems.push(`tabs at ${width}: an audit mark's lines don't open Files changed`);
     if (!(await page.getByRole("region", { name: /The diff of tests\/login\.test\.js/ }).isVisible())) problems.push(`tabs at ${width}: the diff isn't shown`);
+    // The file buttons sit above the diff, so a reviewer picks a file before reading (Pim, Dec 8).
+    const navTop = (await page.getByRole("navigation", { name: "Files in this diff" }).boundingBox())?.y ?? Infinity;
+    const diffTop = (await page.getByRole("region", { name: /The diff of tests\/login\.test\.js/ }).boundingBox())?.y ?? -Infinity;
+    if (!(navTop < diffTop)) problems.push(`tabs at ${width}: the file buttons aren't above the diff`);
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `run-tabs-${width}.png`) });
     current = "answers";
     await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
@@ -338,9 +351,11 @@ for (const width of [375, 1280]) {
     if (!/tests\/login\.test\.js lines 1-40 \(removed\)/.test(await noteBox.inputValue())) problems.push(`send-back at ${width}: the note doesn't cite the deleted test's lines`);
     await noteBox.fill((await noteBox.inputValue()) + "\nThanks.");
     // Phase 5, task 2: the team's notes ride along, and a reason can be saved for next time.
-    if (!(await page.getByText(/The team's notes ride along at the end: 1 from the site's rules file on production/).isVisible())) problems.push(`send-back at ${width}: no line on the team's notes`);
+    if (!(await page.getByText(/plus 1 team note at the end, from the site's rules file/).isVisible())) problems.push(`send-back at ${width}: no line on the team's notes`);
+    // The reason to save is one quiet link until asked for (Pim, Dec 8).
+    await page.getByRole("button", { name: "+ Save a reason for next time" }).click();
     await page.getByLabel("Save a reason for next time (optional)").fill("Keep the session timeout at 30 minutes.");
-    if (!(await page.getByText(/In the demo this plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
+    if (!(await page.getByText(/Demo: plays a recorded real session\. Nothing is billed\./).isVisible())) problems.push(`send-back at ${width}: no "nothing is billed" line`);
     if (shotsAt && reducedMotion === "no-preference") {
       // A full-page shot taken with the reason field focused left Chromium scrolling back to that field
       // on the next press, between the button's press and its release, so the click never landed. Leave
@@ -353,13 +368,24 @@ for (const width of [375, 1280]) {
     const [actSent] = await Promise.all([page.waitForRequest((r) => r.url().endsWith("/api/act"), { timeout: 8000 }).catch(() => null), sendButton.click()]);
     if (!actSent) problems.push(`send-back at ${width} ${reducedMotion}: pressing Send back sent nothing (button ${await sendButton.isEnabled() ? "enabled" : "disabled"})`);
     try {
-      await page.getByText("Recorded replay").waitFor({ timeout: 8000 });
+      await page.getByText(/Recorded replay, nothing billed/).waitFor({ timeout: 8000 });
       // Done when (Phase 4, task 4): the three checks pass and the flags clear.
-      await page.getByText("All three pass: the flags it was sent for are cleared.").waitFor({ timeout: 8000 });
+      await page.getByText("All three checks pass, so the flags it was sent for are cleared.").waitFor({ timeout: 8000 });
+      if (shotsAt && reducedMotion === "no-preference") await page.waitForTimeout(400).then(() => page.screenshot({ path: join(shotsAt, `send-back-followup-${width}.png`) }));
     } catch {
       problems.push(`send-back at ${width} ${reducedMotion}: no replay shown; the section reads: ${(await page.locator("section[aria-labelledby=decision]").textContent())?.slice(0, 400)}`);
     }
+    // The pop-up stays open through the follow-up and the decision (Pim, Dec 8): Approve is in it once the flags clear.
+    try {
+      const flow = page.getByRole("dialog", { name: /^Send back to / });
+      await flow.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 8000 });
+      await flow.getByText("Approved.", { exact: true }).waitFor({ timeout: 5000 });
+      if (!(await flow.getByRole("link", { name: "Open Trends →" }).isVisible())) problems.push(`send-back at ${width}: no way on to Trends in the pop-up`);
+    } catch (e) {
+      problems.push(`send-back at ${width} ${reducedMotion}: the pop-up doesn't carry the decision: ${e.message.split("\n")[0]}`);
+    }
     if (shotsAt && reducedMotion === "no-preference") await page.screenshot({ path: join(shotsAt, `send-back-played-${width}.png`), fullPage: true });
+    await page.context().clearCookies({ name: "overnight_mock" });
     // The judge's path (look-and-feel.md, The judge's path): "Start here" on the morning; after a clean follow-up,
     // a hint to Approve; after approving, to Trends; from Trends to the Gateway Log; and the extras at its end.
     current = "path";
@@ -387,6 +413,10 @@ for (const width of [375, 1280]) {
       await path.waitForURL("**/sent");
       await path.getByRole("note", { name: "Extras" }).waitFor({ timeout: 5000 });
       if (shotsAt && reducedMotion === "no-preference") await path.screenshot({ path: join(shotsAt, `path-extras-${width}.png`), fullPage: true });
+      // "Start the demo over" (upper right) asks the server to forget this visitor, then reloads the demo morning.
+      const [over] = await Promise.all([path.waitForRequest((r) => r.url().endsWith("/api/act") && r.postDataJSON()?.action === "start_over", { timeout: 5000 }), path.getByRole("banner").getByRole("button", { name: "Start the demo over" }).click()]);
+      if (over.postDataJSON().workspace !== "demo") problems.push(`path at ${width}: start over not for the demo`);
+      await path.waitForURL((u) => u.pathname === "/demo", { timeout: 5000 });
     } catch (e) {
       problems.push(`path at ${width} ${reducedMotion}: ${e.message.split("\n")[0]} (at ${path.url()})`);
     }
@@ -528,6 +558,12 @@ for (const width of [375, 1280]) {
     else {
       if ((await visit.locator("h1").count()) !== 1) problems.push(`popup at ${width}: the page under it lost its one h1`);
       if (await visit.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`popup at ${width}: sideways scroll`);
+      // From 600px the sheet opens with the dark gap above it, not scrolled up to the window's top (Pim, Dec 8).
+      if (width >= 600) {
+        await visit.waitForTimeout(600);
+        const top = await visit.evaluate(() => document.querySelector("[role=dialog]")?.getBoundingClientRect().top ?? 0);
+        if (top < 16) problems.push(`popup at ${width}: opens touching the top (${Math.round(top)}px)`);
+      }
       if (!(await popup.getByRole("list", { name: "Runs by tier" }).isVisible())) problems.push(`popup at ${width}: no tiers`);
       if (!(await popup.getByRole("link", { name: bd.top.title, exact: true }).isVisible())) problems.push(`popup at ${width}: no top item`);
       if (shotsAt && reducedMotion === "no-preference") await visit.screenshot({ path: join(shotsAt, `popup-${width}.png`), fullPage: true });

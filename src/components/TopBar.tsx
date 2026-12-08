@@ -1,6 +1,7 @@
 import { Link as RouterLink, NavLink, useLocation } from "react-router";
 import Box from "@mui/material/Box";
 import { Mark } from "./Mark.tsx";
+import { StartOver } from "./StartOver.tsx";
 import { fonts, tokens } from "../tokens.ts";
 
 const navItem = {
@@ -58,6 +59,8 @@ export function TopBar({ onHowItWorks }: { onHowItWorks: () => void }) {
             How it works
           </Box>
         </Box>
+        {/* Upper right, like the tabs (Pim, Dec 8): forgets this visitor's own demo clicks and reloads the morning. */}
+        {!live && <StartOver sx={navItem} />}
       </Box>
     </Box>
   );
