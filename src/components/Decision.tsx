@@ -2,6 +2,10 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 import { standing } from "../../netlify/lib/standing.mts";
 import { NOTE_WHY_MESSAGES } from "../../netlify/lib/note-messages.mts";
@@ -92,21 +96,20 @@ export function Decision({
     } else setNotice(res.message);
   };
 
-  // The note's field, brought into view and focused once a draft asked for from the top of the flags arrives.
+  // "Send back with a note" at the top of the flags drafts at once; the note then opens in its pop-up (Pim, Dec 8).
   const noteRef = useRef<HTMLTextAreaElement>(null);
-  const [showNote, setShowNote] = useState(false);
   useEffect(() => {
-    if (draftRequest === 0) return;
-    if (note) setShowNote(true);
-    else if (!busy && !roundsUsed) void draft().then(() => setShowNote(true));
+    if (draftRequest === 0 || note || busy || roundsUsed) return;
+    void draft();
     // Only a new request drafts: the note and busy state are read as they are now, not watched.
   }, [draftRequest]);
+  // Once sent, the pop-up closes and the follow-up (and the next step) comes into view under it.
+  const sendBackRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!showNote || !noteRef.current) return;
-    noteRef.current.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    noteRef.current.focus({ preventScroll: true });
-    setShowNote(false);
-  }, [showNote, note]);
+    if (!justSent) return;
+    sendBackRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [justSent]);
+  const agentName = card.agent ? card.agent.charAt(0).toUpperCase() + card.agent.slice(1) : "the agent";
 
   const approveWhy = !mine
     ? "Checking your answers…"
@@ -160,7 +163,7 @@ export function Decision({
       )}
 
       {canAct && reviewed && stand !== "archived" && (
-        <Box component="section" aria-labelledby="send-back" sx={{ display: "flex", flexDirection: "column", gap: "10px", pt: "6px", borderTop: `1px solid ${tokens.line}` }}>
+        <Box component="section" ref={sendBackRef} aria-labelledby="send-back" sx={{ display: "flex", flexDirection: "column", gap: "10px", pt: "6px", borderTop: `1px solid ${tokens.line}` }}>
           <Typography id="send-back" component="h3" sx={{ ...h2, fontSize: 17 }}>Send back</Typography>
           <Box component="ol" aria-label="Steps" sx={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", m: 0, p: 0, listStyle: "none", fontSize: 13, color: tokens.muted }}>
             {["Draft the note", "Review the follow-up", "Decide"].map((s, i) => {
@@ -181,8 +184,31 @@ export function Decision({
           )}
           {roundsUsed && !note ? (
             <Typography sx={{ color: tokens["one-text"] }}>Three rounds: step back and rethink the approach.</Typography>
-          ) : note ? (
-            <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          ) : (sent && !sent.checks) || (sent?.checks?.passed && unanswered === 0 && !note) ? null : (
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+              <Button variant="outlined" disabled={busy} onClick={draft}>{sent ? "Send back again" : "Send back with a note"}</Button>
+              <Typography variant="body2">Drafts a note naming each open flag and its lines. Nothing is sent until you press Send back.</Typography>
+            </Box>
+          )}
+        </Box>
+      )}
+
+      {note && (
+        <Dialog
+          open
+          onClose={() => !busy && setNote(null)}
+          fullWidth
+          maxWidth="sm"
+          scroll="body"
+          aria-labelledby="send-back-title"
+          slotProps={{
+            paper: { sx: { background: tokens.surface, backgroundImage: "none", border: `1px solid ${tokens.line}`, borderRadius: "20px", m: { xs: "12px", sm: "32px auto" }, width: { xs: "calc(100% - 24px)", sm: "calc(100% - 64px)" } } },
+            backdrop: { sx: { background: "rgba(8, 6, 24, 0.8)", backdropFilter: "blur(4px)" } },
+            transition: { onEntered: () => noteRef.current?.focus() },
+          }}
+        >
+          <DialogTitle id="send-back-title" component="h2" sx={{ ...h2, p: { xs: "18px 18px 6px", sm: "22px 24px 6px" } }}>Send back to {agentName}</DialogTitle>
+          <DialogContent sx={{ display: "flex", flexDirection: "column", gap: "8px", p: { xs: "8px 18px", sm: "8px 24px" } }}>
               <Box component="label" htmlFor="note" sx={{ fontSize: 14, fontWeight: 600, color: tokens.ink }}>The note to the agent</Box>
               <Typography variant="body2" id="note-source">
                 {note.source === "ai" ? `Drafted through AI Gateway from ${note.flagIds.length} open ${note.flagIds.length === 1 ? "flag" : "flags"}. Yours to edit.` : `${NOTE_WHY_MESSAGES[note.why ?? "off"]} Yours to edit.`}
@@ -223,12 +249,7 @@ export function Decision({
               <Typography id="save-reason-hint" variant="body2">
                 {workspace === "demo" ? "Kept for you only, and added to your next notes on this site." : "Added to the reviewer's next notes on this site."} Saved only if the note is sent.
               </Typography>
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
-                <Button variant="contained" disabled={busy || !text.trim() || (workspace === "live" && mine?.sendBacksOn === false)} onClick={send}>
-                  Send back to {card.agent ? card.agent.charAt(0).toUpperCase() + card.agent.slice(1) : "the agent"}
-                </Button>
-                <Button variant="text" disabled={busy} onClick={() => setNote(null)}>Cancel</Button>
-              </Box>
+            {notice && <Box role="alert" sx={{ color: tokens["look-text"], fontSize: 14 }}>{notice}</Box>}
               <Typography variant="body2">
                 {workspace === "demo"
                   ? "In the demo this plays a recorded real session. Nothing is billed."
@@ -236,14 +257,14 @@ export function Decision({
                     ? "Real send-backs are off in this workspace, so nothing can be sent."
                     : `Round ${rounds + 1} of ${ROUNDS}. ${mine?.sendBacksLeft ?? 0} ${mine?.sendBacksLeft === 1 ? "send-back" : "send-backs"} left today. This starts a real session, which bills credits.`}
               </Typography>
-            </Box>
-          ) : sent && !sent.checks ? null : sent?.checks?.passed && unanswered === 0 ? null : (
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
-              <Button variant="outlined" disabled={busy} onClick={draft}>{sent ? "Send back again" : "Send back with a note"}</Button>
-              <Typography variant="body2">Drafts a note naming each open flag and its lines. Nothing is sent until you press Send back.</Typography>
-            </Box>
-          )}
-        </Box>
+          </DialogContent>
+          <DialogActions sx={{ p: { xs: "10px 18px 18px", sm: "12px 24px 22px" }, gap: "10px", flexWrap: "wrap", justifyContent: "flex-start" }}>
+            <Button variant="contained" disabled={busy || !text.trim() || (workspace === "live" && mine?.sendBacksOn === false)} onClick={send}>
+              Send back to {agentName}
+            </Button>
+            <Button variant="text" disabled={busy} onClick={() => setNote(null)}>Cancel</Button>
+          </DialogActions>
+        </Dialog>
       )}
     </Box>
   );
