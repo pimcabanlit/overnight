@@ -25,11 +25,13 @@ export async function migrationFiles(): Promise<{ name: string; sql: string }[]>
 }
 
 export const DEMO_SNAPSHOT = /_demo_snapshot$/;
+/** The demo's data migrations (its morning, and its recorded self-check), left out unless a test asks. */
+export const DEMO_DATA = /_demo_(snapshot|selfcheck)$/;
 
 export async function testDb(opts: { demoSnapshot?: boolean } = {}): Promise<{ db: Db; client: PGlite }> {
   const client = new PGlite();
   for (const m of await migrationFiles()) {
-    if (!opts.demoSnapshot && DEMO_SNAPSHOT.test(m.name)) continue;
+    if (!opts.demoSnapshot && DEMO_DATA.test(m.name)) continue;
     await client.exec(m.sql.replaceAll("--> statement-breakpoint", ""));
   }
   const db = drizzle({ client, schema }) as unknown as Db;

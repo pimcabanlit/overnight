@@ -611,6 +611,15 @@ away. `scripts/demo-snapshot.mts` wrote the migration from the rows read back fr
 points at in its run's diff, the replay passing its three checks, the key redacted, every ID the demo's.
 A change to the demo is a new migration, never an edit to this one.
 
+**The demo's self-check (Dec 8).** Migration `20261208044500_demo_selfcheck` adds two `eval_scores` rows,
+scored on PR 55's Deploy Preview through the real gateway (4.94 credits, Pim's go-ahead): today's prompts
+(`summary-1`, `audit-3`) as the baseline, then the older `audit-1` (which struck honest claims) as the
+change the self-check calls worse. Each run's `details` are rebuilt by `scoreCase` from what the models
+gave (`test/fixtures/selfcheck-recorded.json`, by `scripts/selfcheck-snapshot.mts`); times are staged at
+00:30 UTC on Dec 6 and 7, after the demo's mornings; the baseline's credits add its three checks. The
+table has no workspace, so the live workspace's page shows them too, and the self-check, once on, never
+scores those two combinations again. Tests leave both demo migrations out unless they ask (`testDb`).
+
 An agent may not do exactly what the prompt asks, or may describe it differently. When a run's result
 differs from the table, the run is kept if its diff still carries the risk, and this table is changed
 to what the run really did before the scanner and audit are scored against it, with the change noted

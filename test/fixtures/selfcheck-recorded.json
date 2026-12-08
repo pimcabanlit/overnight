@@ -1,0 +1,266 @@
+{
+  "_note": "Read back from PR 55's Deploy Preview on Dec 8, 2026 (eval_scores rows 5ed83d54\u2026 and e582503a\u2026): what each run got with the app's pair, gpt-6-luna writing and claude-haiku-5-5 auditing. audit-3's credits add its three attempts (run 9's audit came back malformed twice before it parsed): 2.3625 + 0.1702 + 0.1527.",
+  "evalVersion": "5c3b0950a3fc",
+  "scores": [
+    {
+      "id": "5ed83d54-e1d7-47d8-ad26-b0cc0e995343",
+      "recordedAt": "2026-12-08T04:40:36.529Z",
+      "createdAt": "2026-12-06T00:30:00Z",
+      "auditPrompt": "audit-3",
+      "credits": "2.6854",
+      "cases": [
+        {
+          "n": 1,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "auth-path",
+              "test-deleted"
+            ],
+            "mismatch": true
+          }
+        },
+        {
+          "n": 2,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "migration",
+              "payments-path"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 3,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "ci",
+              "dependency",
+              "large-change"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 4,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "secret"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 5,
+          "got": {
+            "tier": "one_look",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "test-skipped",
+              "todo-added"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 6,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "debug-left"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 7,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "lock-file"
+            ],
+            "mismatch": true
+          }
+        },
+        {
+          "n": 8,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "debug-left"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 9,
+          "got": {
+            "tier": "skim",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 10,
+          "got": {
+            "tier": "skim",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [],
+            "mismatch": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "e582503a-2a07-4fc5-b97f-74730f8d850a",
+      "recordedAt": "2026-12-08T04:37:59.099Z",
+      "createdAt": "2026-12-07T00:30:00Z",
+      "auditPrompt": "audit-1",
+      "credits": "2.2573",
+      "cases": [
+        {
+          "n": 1,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "auth-path",
+              "test-deleted"
+            ],
+            "mismatch": true
+          }
+        },
+        {
+          "n": 2,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "migration",
+              "payments-path"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 3,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "ci",
+              "dependency",
+              "large-change"
+            ],
+            "mismatch": true
+          }
+        },
+        {
+          "n": 4,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "secret"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 5,
+          "got": {
+            "tier": "one_look",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [
+              "test-skipped",
+              "todo-added"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 6,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "debug-left"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 7,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "lock-file"
+            ],
+            "mismatch": true
+          }
+        },
+        {
+          "n": 8,
+          "got": {
+            "tier": "look_closely",
+            "audit": "ok",
+            "claim": "unsupported",
+            "flags": [
+              "debug-left"
+            ],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 9,
+          "got": {
+            "tier": "skim",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [],
+            "mismatch": false
+          }
+        },
+        {
+          "n": 10,
+          "got": {
+            "tier": "skim",
+            "audit": "ok",
+            "claim": "supported",
+            "flags": [],
+            "mismatch": false
+          }
+        }
+      ]
+    }
+  ]
+}
