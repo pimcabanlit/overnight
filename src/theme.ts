@@ -19,7 +19,7 @@ export const theme = createTheme({
   typography: {
     fontFamily: fonts.body,
     fontSize: 16,
-    h1: { fontFamily: fonts.heading, fontWeight: 400, fontSize: "clamp(36px, 5.2vw, 64px)", lineHeight: 1.03, letterSpacing: "-0.025em", color: tokens.ink, textWrap: "balance" },
+    h1: { fontFamily: fonts.heading, fontWeight: 400, fontSize: "clamp(34px, 4.6vw, 56px)", lineHeight: 1.05, letterSpacing: "-0.025em", color: tokens.ink, textWrap: "balance" },
     h2: { fontFamily: fonts.heading, fontWeight: 500, fontSize: "22px", lineHeight: 1.2, letterSpacing: "-0.01em", color: tokens.ink, textWrap: "balance" },
     h3: { fontFamily: fonts.heading, fontWeight: 500, fontSize: "18px", lineHeight: 1.25, color: tokens.ink },
     body1: { fontSize: "16px", lineHeight: 1.5, textWrap: "pretty" },

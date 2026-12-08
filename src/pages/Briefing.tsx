@@ -17,7 +17,7 @@ export function Briefing() {
   const other = workspace === "demo" ? "live" : "demo";
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: 860, width: "100%", mx: "auto" }}>
-      {loaded.state !== "ok" && <Typography variant="h1" sx={{ fontSize: "clamp(30px, 4.5vw, 50px)" }}>The morning briefing</Typography>}
+      {loaded.state !== "ok" && <Typography variant="h1">The morning briefing</Typography>}
       {loaded.state === "loading" && <Status>Loading the briefing…</Status>}
       {loaded.state === "failed" && <Status>Couldn't load the briefing. Try again in a moment.</Status>}
       {loaded.state === "ok" && (

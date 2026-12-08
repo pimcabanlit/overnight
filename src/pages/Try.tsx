@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { Panel } from "../components/bits.tsx";
+import { Panel, lead } from "../components/bits.tsx";
 import { DiffView } from "../components/DiffView.tsx";
 import { credits, Cross, lineText, Mono, Status, Tick, TierLabel, Warn } from "../components/review.tsx";
 import { tryDiff, type LineRef, type TryResult } from "../lib/api.ts";
@@ -53,9 +53,9 @@ export function Try() {
   return (
     <>
       <Box component="section" aria-label="Try your own diff" sx={{ display: "flex", flexWrap: "wrap", gap: "28px 40px", alignItems: "flex-end" }}>
-        <Box sx={{ flex: "999 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: "14px" }}>
+        <Box sx={{ flex: "999 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
           <Typography variant="h1">Paste a diff and see <Box component="span" sx={{ color: tokens.one }}>what Overnight would flag</Box></Typography>
-          <Typography sx={{ fontSize: 18, fontWeight: 300, color: tokens.muted, maxWidth: 640 }}>
+          <Typography sx={lead}>
             Paste a unified diff (the output of <Mono>git diff</Mono>), and what the agent says it did if you have it. Overnight runs the same rules, summary,
             audit and tier a morning does, live.
           </Typography>

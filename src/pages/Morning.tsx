@@ -3,6 +3,7 @@ import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import { lead } from "../components/bits.tsx";
 import { Status, TIER_INFO, TIER_ORDER } from "../components/review.tsx";
 import { RunCard } from "../components/RunCard.tsx";
 import { standing } from "../../netlify/lib/standing.mts";
@@ -35,9 +36,9 @@ export function Morning({ workspace }: { workspace: "demo" | "live" }) {
   return (
     <>
       <Box component="section" aria-label="This morning" sx={{ display: "flex", flexWrap: "wrap", gap: "32px 40px", alignItems: "stretch" }}>
-        <Box sx={{ flex: "999 1 480px", minWidth: 0, display: "flex", flexDirection: "column", gap: "16px", justifyContent: "center" }}>
+        <Box sx={{ flex: "999 1 480px", minWidth: 0, display: "flex", flexDirection: "column", gap: "12px", justifyContent: "center" }}>
           <Typography variant="h1">{headline(m, waiting.length, allCleared)}</Typography>
-          <Typography sx={{ fontSize: 18, fontWeight: 300, color: tokens.muted, maxWidth: 600 }}>{intro(m)}</Typography>
+          <Typography sx={lead}>{intro(m)}</Typography>
           {m && (
             <Box sx={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", mt: "6px" }}>
               <Box
