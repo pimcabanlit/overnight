@@ -69,22 +69,26 @@ function Measure({ label, note, after, before, max, higherBetter, show }: { labe
   const bar = (v: number, color: string, glow: boolean) => (
     <Box component="span" aria-hidden="true" sx={{ width: "100%", maxWidth: 72, height: h(v), borderRadius: "999px 999px 8px 8px", background: `linear-gradient(180deg, ${color}, rgba(15, 12, 42, 0.2))`, boxShadow: glow ? `0 0 22px ${tierTints.lookLine}` : "none" }} />
   );
+  const big = before === null;
+  const column = (v: number, color: string, glow: boolean, sr: string, word: string | null, ink: string) => (
+    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+      <Box sx={{ height: 170, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "8px" }}>
+        <Box component="span" sx={{ fontFamily: fonts.heading, fontSize: big ? 40 : 26, fontWeight: 300, lineHeight: 1, color: ink, whiteSpace: "nowrap" }}>
+          {!big && <Box component="span" sx={srOnly}>{sr}: </Box>}<span>{show(v)}</span>
+        </Box>
+        {bar(v, color, glow)}
+      </Box>
+      {word && <Box component="span" aria-hidden="true" sx={{ fontSize: 12, lineHeight: 1, color: tokens.faint }}>{word}</Box>}
+    </Box>
+  );
   return (
     <Box component="figure" sx={{ m: 0, display: "flex", flexDirection: "column", gap: "12px", p: "20px", borderRadius: "20px", border: `1px solid ${tokens.line}`, background: tokens.surface, minWidth: 0 }}>
       <Box component="figcaption" sx={capsLabel}>{label}</Box>
-      <Box sx={{ display: "flex", gap: "14px", alignItems: "flex-end", minHeight: 150 }}>
-        {before !== null && (
-          <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-            <Box component="span" sx={{ fontFamily: fonts.heading, fontSize: 24, fontWeight: 200, color: tokens.muted }}><Box component="span" sx={srOnly}>Before: </Box><span>{show(before)}</span></Box>
-            {bar(before, tokens.line, false)}
-            <Box component="span" aria-hidden="true" sx={{ fontSize: 12, color: tokens.faint }}>before</Box>
-          </Box>
-        )}
-        <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-          <Box component="span" sx={{ fontFamily: fonts.heading, fontSize: before !== null ? 24 : 40, fontWeight: before !== null ? 300 : 200, lineHeight: 1, color: worse ? tokens["look-text"] : tokens.ink }}>{before !== null && <Box component="span" sx={srOnly}>Now: </Box>}<span>{show(after)}</span></Box>
-          {bar(after, label === "Cost" ? tokens.primary : tone, worse)}
-          {before !== null && <Box component="span" aria-hidden="true" sx={{ fontSize: 12, color: tokens.faint }}>now</Box>}
-        </Box>
+      {/* One fixed chart area in every card: the bars stand on one baseline, the numbers sit on their bars in
+          one size, and "before" and "now" share one line, so cards side by side line up (Pim, Dec 8). */}
+      <Box sx={{ display: "flex", gap: "14px" }}>
+        {before !== null && column(before, tokens.line, false, "Before", "before", tokens.muted)}
+        {column(after, label === "Cost" ? tokens.primary : tone, worse, "Now", before !== null ? "now" : null, worse ? tokens["look-text"] : tokens.ink)}
       </Box>
       <Typography variant="body2">{note}</Typography>
     </Box>
