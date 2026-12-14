@@ -643,10 +643,10 @@ for (const width of [375, 1280]) {
   await page.goto(base + "/demo", { waitUntil: "networkidle" });
   if ((await ground()) !== "#0F0C2A") problems.push(`switch: night isn't the default (--ground ${await ground()})`);
   await page.getByRole("button", { name: "Switch to the light theme" }).click();
-  if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light" || (await ground()) !== "#ECEAFE") problems.push(`switch: the sun doesn't turn Day on (--ground ${await ground()})`);
+  if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light" || (await ground()) !== "#F3F2F9") problems.push(`switch: the sun doesn't turn Day on (--ground ${await ground()})`);
   if ((await page.evaluate(() => localStorage.getItem("overnight:theme"))) !== "light") problems.push("switch: the choice isn't kept");
   await page.reload({ waitUntil: "networkidle" });
-  if ((await ground()) !== "#ECEAFE") problems.push("switch: Day doesn't last over a reload");
+  if ((await ground()) !== "#F3F2F9") problems.push("switch: Day doesn't last over a reload");
   await page.getByRole("button", { name: "Switch to the dark theme" }).click();
   if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== undefined || (await ground()) !== "#0F0C2A") problems.push("switch: the moon doesn't turn Night back on");
   if ((await page.evaluate(() => localStorage.getItem("overnight:theme"))) !== null) problems.push("switch: Night isn't kept as the default again");

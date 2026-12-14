@@ -8,7 +8,7 @@ import { Panel, lead } from "../components/bits.tsx";
 import { DiffView } from "../components/DiffView.tsx";
 import { credits, Cross, lineText, Mono, Status, Tick, TierLabel, Warn } from "../components/review.tsx";
 import { tryDiff, type LineRef, type TryResult } from "../lib/api.ts";
-import { fonts, tierTints, tokens } from "../tokens.ts";
+import { fonts, lightWeight, tierTints, tokens } from "../tokens.ts";
 
 // "Try your own diff" (look-and-feel.md, Try your own diff; build plan, Phase 6, task 2): paste a unified
 // diff and get the rules, the summary, the audit and the tier, live, from POST /api/ai/try. Everything the
@@ -20,7 +20,7 @@ const FILES_MAX = 20;
 const TRIES_A_DAY = 3;
 const field = { width: "100%", boxSizing: "border-box", p: "10px 12px", borderRadius: "8px", border: `1px solid ${tokens.line}`, background: tokens.inset, color: tokens.ink, font: "inherit", fontSize: 14 } as const;
 const label = { fontSize: 16, fontWeight: 500, color: tokens.ink } as const;
-const aside = { fontWeight: 300, color: tokens.faint } as const;
+const aside = { fontWeight: lightWeight, color: tokens.faint } as const;
 const panel = { display: "flex", flexDirection: "column", gap: "14px", p: "22px", borderRadius: "20px", border: `1px solid ${tokens.line}`, background: tokens.surface, minWidth: 0 } as const;
 const step = { m: 0, fontSize: 13, fontWeight: 400, letterSpacing: "0.14em", textTransform: "uppercase", color: tokens.one, fontFamily: fonts.body } as const;
 

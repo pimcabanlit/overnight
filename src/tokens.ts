@@ -26,26 +26,27 @@ type Palette = { readonly [K in TokenName]: string };
 
 /**
  * Day: Night Chart's light theme (look-and-feel.md, Day; Pim, Dec 14), chosen with the switch in the top bar.
- * The same names and meanings; built from Daylight, the briefing sheet's palette, so the two read as one app.
+ * The same names and meanings, on a near-white page with near-black text: every text token is 7:1 or more on
+ * every Day surface (Pim asked for stronger contrast after the first try).
  */
 export const day: Palette = {
-  ground: "#ECEAFE",
-  dawn: "#F8F7FF",
+  ground: "#F3F2F9",
+  dawn: "#FBFBFE",
   surface: "#FFFFFF",
-  raised: "#E6E3FC",
-  inset: "#F5F4FF",
-  line: "#CFCAF0",
-  ink: "#15123A",
-  body: "#3D3A63",
-  muted: "#4F4B78",
-  faint: "#5E5A86",
-  skim: "#02634A",
-  primary: "#4B45C6",
-  "first-light": "#006B60",
-  look: "#A61E35",
-  "look-text": "#951A2F",
-  one: "#875100",
-  "one-text": "#764600",
+  raised: "#E8E6F2",
+  inset: "#F7F6FB",
+  line: "#D3D0E4",
+  ink: "#0D0B24",
+  body: "#232040",
+  muted: "#37345A",
+  faint: "#47446A",
+  skim: "#00523B",
+  primary: "#3B34B5",
+  "first-light": "#00524A",
+  look: "#8C122C",
+  "look-text": "#7A0E25",
+  one: "#683E00",
+  "one-text": "#5C3700",
 };
 
 /** What components use: each token as its CSS custom property, which the chosen theme sets on :root (Frame). */
@@ -104,7 +105,7 @@ const tintsOf = (skim: string, look: string, one: string, fill: [number, number,
 });
 const tintValues = {
   night: tintsOf("97, 254, 195", "255, 116, 136", "255, 191, 115", [0.15, 0.14, 0.13]),
-  day: tintsOf("2, 99, 74", "166, 30, 53", "135, 81, 0", [0.1, 0.1, 0.1]),
+  day: tintsOf("0, 82, 59", "140, 18, 44", "104, 62, 0", [0.1, 0.1, 0.1]),
 };
 type TintName = keyof typeof tintValues.night;
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -112,13 +113,20 @@ export const tierTints = Object.fromEntries(Object.keys(tintValues.night).map((k
 
 /**
  * Each model family in its own colour, so a writer and an auditor read apart at a glance (look-and-feel.md,
- * AI Gateway): pastels at night, their darker shades by day (5.6:1 or more on every day surface).
+ * AI Gateway): pastels at night, their darker shades by day (6.7:1 or more on every day surface).
  */
 const modelValues = {
   night: { "model-gpt": "#8FD3FF", "model-claude": "#F4A6FF", "model-gemini": "#D2F59A" },
-  day: { "model-gpt": "#0A5A8A", "model-claude": "#802A88", "model-gemini": "#43620A" },
+  day: { "model-gpt": "#08507F", "model-claude": "#73207C", "model-gemini": "#3B5708" },
 };
 export const modelColours = { gpt: "var(--model-gpt)", claude: "var(--model-claude)", gemini: "var(--model-gemini)" } as const;
+
+/**
+ * The light weight of leads and asides: Outfit 300 at night, 400 by day, where dark text on a light page
+ * reads thinner than light text on a dark one (look-and-feel.md, Day).
+ */
+const weightValues = { night: { "weight-light": "300" }, day: { "weight-light": "400" } };
+export const lightWeight = "var(--weight-light)";
 
 export type Theme = "night" | "day";
 const palettes = { night, day };
@@ -129,6 +137,7 @@ export function cssVars(theme: Theme): Record<string, string> {
     ...Object.entries(palettes[theme]).map(([name, value]) => [`--${name}`, value]),
     ...Object.entries(tintValues[theme]).map(([name, value]) => [`--${kebab(name)}`, value]),
     ...Object.entries(modelValues[theme]).map(([name, value]) => [`--${name}`, value]),
+    ...Object.entries(weightValues[theme]).map(([name, value]) => [`--${name}`, value]),
   ]);
 }
 

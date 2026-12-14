@@ -133,36 +133,38 @@ only (`localStorage`, `overnight:theme`), never sent to the server, and `public/
 (`data-theme="light"`) before anything draws, so a day page never flashes night.
 
 Day keeps every token's name and meaning, so components don't change: they read the custom properties, and the
-theme sets them on `:root` (`src/tokens.ts`, `night` and `day`; one MUI theme each in `src/theme.ts`). It is built
-from Daylight (below), so the briefing sheet and the pages read as one app. The tiers keep their hues, darkened
-until their text passes; tier fills are each tier's shade at 10%, and borders at 40 to 45%. The ground still
-moves as runs are cleared, from lavender toward near white. The briefing sheet and the pop-up stay in Daylight
-in both themes, and the email in Paper.
+theme sets them on `:root` (`src/tokens.ts`, `night` and `day`; one MUI theme each in `src/theme.ts`). It is a
+near-white page with near-black text. Pim found the first try (a lavender page with Daylight's text) washed out,
+so Day holds every text token to **7:1 (WCAG AAA) on every Day surface**, and leads and asides are set in Outfit
+400 by day instead of 300 (`--weight-light`), since dark text on a light page reads thinner. The tiers keep their
+hues, darkened until their text passes; tier fills are each tier's shade at 10%, and borders at 40 to 45%. The
+ground still moves as runs are cleared, toward white. The briefing sheet and the pop-up stay in Daylight in both
+themes, and the email in Paper.
 
 | Token | Hex | Meaning |
 | --- | --- | --- |
-| `--ground` | `#ECEAFE` | The page at the start of the morning; also the top of the sky's wash |
-| `--dawn` | `#F8F7FF` | The page when every run is cleared |
+| `--ground` | `#F3F2F9` | The page at the start of the morning; also the top of the sky's wash |
+| `--dawn` | `#FBFBFE` | The page when every run is cleared |
 | `--surface` | `#FFFFFF` | Cards, panels |
-| `--raised` | `#E6E3FC` | Hover, the current nav item, pressed toggles; the header's rule |
-| `--inset` | `#F5F4FF` | Data panels: the agent's claim, diffs, what we sent |
-| `--line` | `#CFCAF0` | Borders and rules |
-| `--ink` | `#15123A` | Headings, key numbers (14.2:1 or more) |
-| `--body` | `#3D3A63` | Body text (8.5:1) |
-| `--muted` | `#4F4B78` | Secondary text, meta (6.4:1) |
-| `--faint` | `#5E5A86` | Labels, line numbers, quiet meta (5.1:1) |
-| `--skim` | `#02634A` | The skim tier, "supported", approved (5.8:1) |
-| `--primary` (also links) | `#4B45C6` | Buttons, links, focus rings, tab indicators (5.6:1; a filled button's `--ground` text 6.0:1) |
-| `--first-light` | `#006B60` | The end of the progress bar, and its label (5.1:1) |
-| `--look` | `#A61E35` | The look closely tier, "not supported" (5.9:1) |
-| `--look-text` | `#951A2F` | Struck-through claims and text in look-closely panels (6.8:1; 5.8:1 on its fill) |
-| `--one` | `#875100` | The one look tier, "what the claim leaves out" (5.2:1) |
-| `--one-text` | `#764600` | Text in one-look chips (6.3:1; 5.5:1 on its fill) |
+| `--raised` | `#E8E6F2` | Hover, the current nav item, pressed toggles; the header's rule |
+| `--inset` | `#F7F6FB` | Data panels: the agent's claim, diffs, what we sent |
+| `--line` | `#D3D0E4` | Borders and rules |
+| `--ink` | `#0D0B24` | Headings, key numbers (15.6:1) |
+| `--body` | `#232040` | Body text (12.6:1) |
+| `--muted` | `#37345A` | Secondary text, meta (9.5:1) |
+| `--faint` | `#47446A` | Labels, line numbers, quiet meta (7.4:1) |
+| `--skim` | `#00523B` | The skim tier, "supported", approved (7.5:1) |
+| `--primary` (also links) | `#3B34B5` | Buttons, links, focus rings, tab indicators (7.3:1; a filled button's `--ground` text 8.1:1) |
+| `--first-light` | `#00524A` | The end of the progress bar, and its label (7.4:1) |
+| `--look` | `#8C122C` | The look closely tier, "not supported" (7.6:1) |
+| `--look-text` | `#7A0E25` | Struck-through claims and text in look-closely panels (8.9:1; 7.5:1 on its fill) |
+| `--one` | `#683E00` | The one look tier, "what the claim leaves out" (7.5:1) |
+| `--one-text` | `#5C3700` | Text in one-look chips (8.5:1; 7.3:1 on its fill) |
 
 **Contrast (checked Dec 14, WCAG 2.2):** the figures are the lowest on any Day surface, which is `--raised`;
-`test/tokens.test.mts` holds every text token to 4.5:1 on every surface, and the page check runs its contrast
-pass in Day too. The model names on the AI Gateway list take darker shades by day (`--model-gpt` `#0A5A8A`,
-`--model-claude` `#802A88`, `--model-gemini` `#43620A`, 4.9:1 or more).
+`test/tokens.test.mts` holds every text token to 7:1 on every surface, and the page check runs its AA contrast
+pass in Day too. The model names on the Gateway Log take darker shades by day (`--model-gpt` `#08507F`,
+`--model-claude` `#73207C`, `--model-gemini` `#3B5708`, 6.7:1 or more).
 
 ## Daylight (the briefing sheet, Dec 8)
 

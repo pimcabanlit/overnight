@@ -11,7 +11,7 @@ import { standing } from "../../netlify/lib/standing.mts";
 import { SignIn } from "../components/SignIn.tsx";
 import { useJson, useMine, type Card, type Morning as MorningBody, type Tier } from "../lib/api.ts";
 import { useDawn } from "../lib/dawn.tsx";
-import { fonts, tierTints, tokens } from "../tokens.ts";
+import { fonts, lightWeight, tierTints, tokens } from "../tokens.ts";
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
@@ -185,7 +185,7 @@ function Group({ title, why, dot, glow, cards, base, scale, plain }: { title: st
           {title}
           <Box component="span" sx={{ fontWeight: 200, color: tokens.faint }}>{cards.length}</Box>
         </Typography>
-        <Typography variant="body2" component="span" sx={{ fontSize: 15, fontWeight: 300, color: tokens.muted }}>{why}</Typography>
+        <Typography variant="body2" component="span" sx={{ fontSize: 15, fontWeight: lightWeight, color: tokens.muted }}>{why}</Typography>
       </Box>
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: "18px" }}>
         {cards.map((c) => (plain ? <PlainCard key={c.id} card={c} /> : <RunCard key={c.id} card={c} base={base} scale={scale} />))}

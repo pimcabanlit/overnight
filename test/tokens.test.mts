@@ -51,10 +51,11 @@ const lum = (hex: string) => {
 };
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 
-test("every Day text token passes 4.5:1 on every Day surface", () => {
+test("every Day text token passes 7:1 (WCAG AAA) on every Day surface", () => {
+  // Pim, Dec 14: the first Day passed AA but read washed out, so Day holds its text to AAA.
   const texts = ["ink", "body", "muted", "faint", "skim", "primary", "first-light", "look", "look-text", "one", "one-text"] as const;
   for (const surface of ["ground", "dawn", "surface", "raised", "inset"] as const) {
-    for (const t of texts) assert.ok(ratio(day[t], day[surface]) >= 4.5, `${t} on ${surface}: ${ratio(day[t], day[surface]).toFixed(2)}:1`);
+    for (const t of texts) assert.ok(ratio(day[t], day[surface]) >= 7, `${t} on ${surface}: ${ratio(day[t], day[surface]).toFixed(2)}:1`);
   }
-  assert.ok(ratio(day.ground, day.primary) >= 4.5, "a filled button's text");
+  assert.ok(ratio(day.ground, day.primary) >= 7, "a filled button's text");
 });
