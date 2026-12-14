@@ -57,7 +57,9 @@ export function BriefingSheet({ b, workspace, level, titleId, onLeave, bandActio
   footer?: ReactNode;
 }) {
   const runHref = (id: string) => `/${workspace}/runs/${id}`;
-  const day = briefingDay(b);
+  // The demo is a recorded morning, so its date would only say how old the recording is (Pim, Dec 14): the
+  // kicker names the date for the live workspace only.
+  const day = workspace === "live" ? briefingDay(b) : null;
   const sub = level === 1 ? "h2" : "h3";
   const heading = { fontFamily: fonts.heading, fontWeight: 500, color: d["day-ink"], m: 0 } as const;
   const runLink = { color: d["day-ink"], textDecoration: "none", "&:hover": { color: d["day-accent"], textDecoration: "underline" } } as const;
