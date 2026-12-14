@@ -4,13 +4,13 @@ import GlobalStyles from "@mui/material/GlobalStyles";
 import { TopBar } from "./TopBar.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
 import { BriefingPopup } from "./BriefingPopup.tsx";
-import { fonts, groundAt, tierTints, tokens } from "../tokens.ts";
+import { cssVars, fonts, groundAt, tokens } from "../tokens.ts";
 import { useDawnShare } from "../lib/dawn.tsx";
+import { useThemeMode } from "../lib/theme-mode.tsx";
 
-const rootVars = Object.fromEntries([
-  ...Object.entries(tokens).map(([name, value]) => [`--${name}`, value]),
-  ...Object.entries(tierTints).map(([name, value]) => [`--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, value]),
-]);
+// The tokens as custom properties: Night Chart on :root, Day when the visitor picks it (look-and-feel.md, Day).
+const nightVars = cssVars("night");
+const dayVars = cssVars("day");
 
 /**
  * The dawn frame: the ground moves from night toward a lighter indigo as the morning is cleared: the share of
@@ -18,14 +18,16 @@ const rootVars = Object.fromEntries([
  */
 export function Frame({ children }: { children: ReactNode }) {
   const cleared = useDawnShare();
+  const { theme } = useThemeMode();
   const [howOpen, setHowOpen] = useState(false);
   return (
     <>
       <GlobalStyles
         styles={{
-          ":root": rootVars,
+          ":root": { ...nightVars, colorScheme: "dark" },
+          ":root[data-theme='light']": { ...dayVars, colorScheme: "light" },
           // The night sky: darkest at the top of the page, over the ground, which lightens as runs are cleared.
-          body: { minHeight: "100vh", backgroundColor: groundAt(cleared), backgroundImage: `linear-gradient(180deg, ${tokens.ground} 0px, rgba(15, 12, 42, 0) 900px)`, backgroundRepeat: "no-repeat", transition: "background-color 700ms ease" },
+          body: { minHeight: "100vh", backgroundColor: groundAt(cleared, theme), backgroundImage: `linear-gradient(180deg, ${tokens.ground} 0px, transparent 900px)`, backgroundRepeat: "no-repeat", transition: "background-color 700ms ease" },
           "h1, h2, h3": { textWrap: "balance" },
           "code, .mono": { fontFamily: fonts.mono },
           ":focus-visible": { outline: `2px solid ${tokens.primary}`, outlineOffset: 2 },

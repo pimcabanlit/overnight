@@ -92,7 +92,7 @@ changing.
 
 ## Colour
 
-A night sky, three signals, one interactive colour. One meaning per colour. Tokens are CSS custom properties on
+A night sky, three signals, one interactive colour. One meaning per colour. This is Night Chart, the default; Day, below, is its light theme. Tokens are CSS custom properties on
 `:root` and the same values in the MUI theme (`createTheme`); components use the theme's semantic names,
 never raw hex.
 
@@ -123,6 +123,46 @@ Tier fills are the tier colour at 13 to 15% opacity, and tier borders at 40 to 4
 `--look-text` 6.0:1, `--skim` 10.1:1, `--one` 8.0:1 there, and more on `--ground`, `--inset` and `--surface`.
 `--look-text` on a look-closely fill is 5.0:1 or more. A filled `--primary` button has `--ground` text (7.5:1).
 `--look` was moved from the reference's `#FC6379` to `#FF7488` so coral text passes on `--raised` too.
+
+## Day (the light theme, Dec 14)
+
+Pim asked on Dec 14 for a switch between the dark theme and a light one. Night Chart (Colour, above) stays the
+default; a sun button at the right of the top bar switches every page to Day, and a moon switches back. The
+button's label names the theme it switches to ("Switch to the light theme"). The choice is kept in this browser
+only (`localStorage`, `overnight:theme`), never sent to the server, and `public/theme.js` applies it to `<html>`
+(`data-theme="light"`) before anything draws, so a day page never flashes night.
+
+Day keeps every token's name and meaning, so components don't change: they read the custom properties, and the
+theme sets them on `:root` (`src/tokens.ts`, `night` and `day`; one MUI theme each in `src/theme.ts`). It is built
+from Daylight (below), so the briefing sheet and the pages read as one app. The tiers keep their hues, darkened
+until their text passes; tier fills are each tier's shade at 10%, and borders at 40 to 45%. The ground still
+moves as runs are cleared, from lavender toward near white. The briefing sheet and the pop-up stay in Daylight
+in both themes, and the email in Paper.
+
+| Token | Hex | Meaning |
+| --- | --- | --- |
+| `--ground` | `#ECEAFE` | The page at the start of the morning; also the top of the sky's wash |
+| `--dawn` | `#F8F7FF` | The page when every run is cleared |
+| `--surface` | `#FFFFFF` | Cards, panels |
+| `--raised` | `#E6E3FC` | Hover, the current nav item, pressed toggles; the header's rule |
+| `--inset` | `#F5F4FF` | Data panels: the agent's claim, diffs, what we sent |
+| `--line` | `#CFCAF0` | Borders and rules |
+| `--ink` | `#15123A` | Headings, key numbers (14.2:1 or more) |
+| `--body` | `#3D3A63` | Body text (8.5:1) |
+| `--muted` | `#4F4B78` | Secondary text, meta (6.4:1) |
+| `--faint` | `#5E5A86` | Labels, line numbers, quiet meta (5.1:1) |
+| `--skim` | `#02634A` | The skim tier, "supported", approved (5.8:1) |
+| `--primary` (also links) | `#4B45C6` | Buttons, links, focus rings, tab indicators (5.6:1; a filled button's `--ground` text 6.0:1) |
+| `--first-light` | `#006B60` | The end of the progress bar, and its label (5.1:1) |
+| `--look` | `#A61E35` | The look closely tier, "not supported" (5.9:1) |
+| `--look-text` | `#951A2F` | Struck-through claims and text in look-closely panels (6.8:1; 5.8:1 on its fill) |
+| `--one` | `#875100` | The one look tier, "what the claim leaves out" (5.2:1) |
+| `--one-text` | `#764600` | Text in one-look chips (6.3:1; 5.5:1 on its fill) |
+
+**Contrast (checked Dec 14, WCAG 2.2):** the figures are the lowest on any Day surface, which is `--raised`;
+`test/tokens.test.mts` holds every text token to 4.5:1 on every surface, and the page check runs its contrast
+pass in Day too. The model names on the AI Gateway list take darker shades by day (`--model-gpt` `#0A5A8A`,
+`--model-claude` `#802A88`, `--model-gemini` `#43620A`, 4.9:1 or more).
 
 ## Daylight (the briefing sheet, Dec 8)
 
@@ -216,7 +256,7 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 ## The top bar
 
 On every page: the mark and name (to the morning), the nav (Morning, Trends, Gateway Log, then after a thin
-`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8; on demo pages "Start the demo over" at the right, styled as a tab), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8; on demo pages "Start the demo over" at the right, styled as a tab; then the theme switch, a sun or a moon, Day above), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
 puts a kicker ("What we sent · demo workspace") over its heading (Pim, Dec 6); each starts with its `h1`, and

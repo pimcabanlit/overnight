@@ -67,7 +67,7 @@ function Measure({ label, note, after, before, max, higherBetter, show }: { labe
   const tone = worse ? tokens.look : tokens.skim;
   const h = (v: number) => `${Math.max(6, Math.round((110 * v) / Math.max(max, 1e-9)))}px`;
   const bar = (v: number, color: string, glow: boolean) => (
-    <Box component="span" aria-hidden="true" sx={{ width: "100%", maxWidth: 72, height: h(v), borderRadius: "999px 999px 8px 8px", background: `linear-gradient(180deg, ${color}, rgba(15, 12, 42, 0.2))`, boxShadow: glow ? `0 0 22px ${tierTints.lookLine}` : "none" }} />
+    <Box component="span" aria-hidden="true" sx={{ width: "100%", maxWidth: 72, height: h(v), borderRadius: "999px 999px 8px 8px", background: `linear-gradient(180deg, ${color}, transparent 130%)`, boxShadow: glow ? `0 0 22px ${tierTints.lookLine}` : "none" }} />
   );
   const big = before === null;
   const column = (v: number, color: string, glow: boolean, sr: string, word: string | null, ink: string) => (

@@ -5,7 +5,7 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { Cross, Tick, Warn } from "./review.tsx";
-import { fonts, tokens } from "../tokens.ts";
+import { fonts, modelColours, tokens } from "../tokens.ts";
 
 // The AI Gateway page as a list (look-and-feel.md, AI Gateway; Pim's mock of Dec 6): the morning's totals,
 // then one row per run (its summary and audit together) or per call, with filters. Each run's row opens its
@@ -140,9 +140,8 @@ function Filter({ label, value, options, onChange }: { label: string; value: str
 }
 
 /** Each model family in its own colour, so a writer and an auditor read apart at a glance (look-and-feel.md, AI Gateway). */
-export const MODEL_COLOURS = { gpt: "#8FD3FF", claude: "#F4A6FF", gemini: "#D2F59A" } as const;
 export const modelColour = (model: string) =>
-  model.startsWith("gpt") ? MODEL_COLOURS.gpt : model.startsWith("claude") ? MODEL_COLOURS.claude : model.startsWith("gemini") ? MODEL_COLOURS.gemini : tokens.muted;
+  model.startsWith("gpt") ? modelColours.gpt : model.startsWith("claude") ? modelColours.claude : model.startsWith("gemini") ? modelColours.gemini : tokens.muted;
 export function ModelName({ model }: { model: string }) {
   return <Box component="span" sx={{ fontFamily: fonts.mono, color: modelColour(model) }}>{model}</Box>;
 }

@@ -1,19 +1,20 @@
 import { createTheme } from "@mui/material/styles";
-import { fonts, tokens } from "./tokens.ts";
+import { day, fonts, night, tokens, type Theme } from "./tokens.ts";
 
-// One MUI theme from the tokens (look-and-feel.md: components use the theme's semantic names, never
-// raw hex). Checked against the installed @mui/material 9.6 types (llms.mui.com is blocked from cloud
-// sessions).
-export const theme = createTheme({
+// One MUI theme per colour theme, from the tokens (look-and-feel.md: components use the theme's semantic
+// names, never raw hex). The palette takes the theme's hex values, since MUI works out hover and contrast
+// shades from them; everything else uses the custom properties, which follow the theme on :root.
+// Checked against the installed @mui/material 9.6 types (llms.mui.com is blocked from cloud sessions).
+const makeTheme = (mode: "dark" | "light", p: typeof day) => createTheme({
   palette: {
-    mode: "dark",
-    primary: { main: tokens.primary, contrastText: tokens.ground },
-    info: { main: tokens.skim },
-    warning: { main: tokens.one },
-    error: { main: tokens.look },
-    background: { default: tokens.ground, paper: tokens.surface },
-    text: { primary: tokens.body, secondary: tokens.muted },
-    divider: tokens.line,
+    mode,
+    primary: { main: p.primary, contrastText: p.ground },
+    info: { main: p.skim },
+    warning: { main: p.one },
+    error: { main: p.look },
+    background: { default: p.ground, paper: p.surface },
+    text: { primary: p.body, secondary: p.muted },
+    divider: p.line,
   },
   shape: { borderRadius: 14 },
   typography: {
@@ -49,3 +50,5 @@ export const theme = createTheme({
     MuiLink: { defaultProps: { underline: "hover" }, styleOverrides: { root: { color: tokens.primary } } },
   },
 });
+
+export const themes: Record<Theme, ReturnType<typeof createTheme>> = { night: makeTheme("dark", night), day: makeTheme("light", day) };

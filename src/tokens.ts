@@ -1,6 +1,7 @@
-// The colour tokens of docs/look-and-feel.md (Night Chart, Dec 7). The single source for the MUI
-// theme and the CSS custom properties on :root; test/tokens.test.mts holds them to the doc's table.
-export const tokens = {
+// The colour tokens of docs/look-and-feel.md: Night Chart (Dec 7), the default, and Day, its light theme (Dec 14).
+// The single source for the MUI themes and the CSS custom properties on :root; test/tokens.test.mts holds them
+// to the doc's tables.
+export const night = {
   ground: "#0F0C2A",
   dawn: "#2F2A62",
   surface: "#221C52",
@@ -20,7 +21,35 @@ export const tokens = {
   "one-text": "#FFD49E",
 } as const;
 
-export type TokenName = keyof typeof tokens;
+export type TokenName = keyof typeof night;
+type Palette = { readonly [K in TokenName]: string };
+
+/**
+ * Day: Night Chart's light theme (look-and-feel.md, Day; Pim, Dec 14), chosen with the switch in the top bar.
+ * The same names and meanings; built from Daylight, the briefing sheet's palette, so the two read as one app.
+ */
+export const day: Palette = {
+  ground: "#ECEAFE",
+  dawn: "#F8F7FF",
+  surface: "#FFFFFF",
+  raised: "#E6E3FC",
+  inset: "#F5F4FF",
+  line: "#CFCAF0",
+  ink: "#15123A",
+  body: "#3D3A63",
+  muted: "#4F4B78",
+  faint: "#5E5A86",
+  skim: "#02634A",
+  primary: "#4B45C6",
+  "first-light": "#006B60",
+  look: "#A61E35",
+  "look-text": "#951A2F",
+  one: "#875100",
+  "one-text": "#764600",
+};
+
+/** What components use: each token as its CSS custom property, which the chosen theme sets on :root (Frame). */
+export const tokens = Object.fromEntries(Object.keys(night).map((k) => [k, `var(--${k})`])) as Palette;
 
 /**
  * Paper: the morning briefing on white (look-and-feel.md, Paper), for the pop-up on arrival, /briefing and
@@ -64,14 +93,44 @@ export const daylight = {
   "day-skim-text": "#04775A",
 } as const;
 
-/** Tier fills at 13 to 15% and borders at 40 to 45% (look-and-feel.md, Colour). */
-export const tierTints = {
-  skimFill: "rgba(97, 254, 195, 0.15)",
-  lookFill: "rgba(255, 116, 136, 0.14)",
-  lookLine: "rgba(255, 116, 136, 0.45)",
-  oneFill: "rgba(255, 191, 115, 0.13)",
-  oneLine: "rgba(255, 191, 115, 0.4)",
-} as const;
+/** Tier fills at 13 to 15% and borders at 40 to 45% (look-and-feel.md, Colour); in Day, the day's shades at 10% and 40%. */
+const tintsOf = (skim: string, look: string, one: string, fill: [number, number, number]) => ({
+  skimFill: `rgba(${skim}, ${fill[0]})`,
+  skimLine: `rgba(${skim}, 0.4)`,
+  lookFill: `rgba(${look}, ${fill[1]})`,
+  lookLine: `rgba(${look}, 0.45)`,
+  oneFill: `rgba(${one}, ${fill[2]})`,
+  oneLine: `rgba(${one}, 0.4)`,
+});
+const tintValues = {
+  night: tintsOf("97, 254, 195", "255, 116, 136", "255, 191, 115", [0.15, 0.14, 0.13]),
+  day: tintsOf("2, 99, 74", "166, 30, 53", "135, 81, 0", [0.1, 0.1, 0.1]),
+};
+type TintName = keyof typeof tintValues.night;
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+export const tierTints = Object.fromEntries(Object.keys(tintValues.night).map((k) => [k, `var(--${kebab(k)})`])) as { readonly [K in TintName]: string };
+
+/**
+ * Each model family in its own colour, so a writer and an auditor read apart at a glance (look-and-feel.md,
+ * AI Gateway): pastels at night, their darker shades by day (5.6:1 or more on every day surface).
+ */
+const modelValues = {
+  night: { "model-gpt": "#8FD3FF", "model-claude": "#F4A6FF", "model-gemini": "#D2F59A" },
+  day: { "model-gpt": "#0A5A8A", "model-claude": "#802A88", "model-gemini": "#43620A" },
+};
+export const modelColours = { gpt: "var(--model-gpt)", claude: "var(--model-claude)", gemini: "var(--model-gemini)" } as const;
+
+export type Theme = "night" | "day";
+const palettes = { night, day };
+
+/** Every custom property of a theme, for :root (Frame). */
+export function cssVars(theme: Theme): Record<string, string> {
+  return Object.fromEntries([
+    ...Object.entries(palettes[theme]).map(([name, value]) => [`--${name}`, value]),
+    ...Object.entries(tintValues[theme]).map(([name, value]) => [`--${kebab(name)}`, value]),
+    ...Object.entries(modelValues[theme]).map(([name, value]) => [`--${name}`, value]),
+  ]);
+}
 
 export const fonts = {
   heading: "Outfit, system-ui, sans-serif",
@@ -80,13 +139,13 @@ export const fonts = {
 } as const;
 
 /**
- * The ground between night and the lighter indigo before dawn, for a share of the morning cleared (0 to 1). Fed only by
- * stored decisions (look-and-feel.md, Rule 1); until Phase 4 the share is always 0.
+ * The ground between night and the lighter indigo before dawn (by day, between lavender and near white), for a
+ * share of the morning cleared (0 to 1). Fed only by stored decisions (look-and-feel.md, Rule 1).
  */
-export function groundAt(share: number): string {
+export function groundAt(share: number, theme: Theme = "night"): string {
   const t = Math.min(1, Math.max(0, Number.isFinite(share) ? share : 0));
-  const from = hex(tokens.ground);
-  const to = hex(tokens.dawn);
+  const from = hex(palettes[theme].ground);
+  const to = hex(palettes[theme].dawn);
   const mix = from.map((c, i) => Math.round(c + (to[i]! - c) * t));
   return `#${mix.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }

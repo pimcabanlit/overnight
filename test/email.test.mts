@@ -6,7 +6,7 @@ import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { DEFAULT_TIME_ZONE, escapeHtml, MAIL, morningLabel, renderEmail, RESEND_URL, sendBriefingEmail, timeZoneOf } from "../netlify/lib/email.mts";
-import { paper, tokens } from "../src/tokens.ts";
+import { night, paper } from "../src/tokens.ts";
 import { briefing } from "../netlify/lib/briefing.mts";
 import { FakeGateway } from "./helpers/fake-gateway.mts";
 import { testDb } from "./helpers/db.mts";
@@ -128,6 +128,6 @@ test("the email names the morning's day in the reader's time zone, not UTC's", (
 test("the email's colours are the paper tokens of docs/look-and-feel.md", () => {
   assert.deepEqual(
     [MAIL.paper, MAIL.wash, MAIL.tint, MAIL.line, MAIL.ink, MAIL.body, MAIL.muted, MAIL.accent, MAIL.skim, MAIL.look, MAIL.lookText, MAIL.lookFill, MAIL.one, MAIL.band],
-    [paper.paper, paper["paper-wash"], paper["paper-tint"], paper["paper-line"], paper["paper-ink"], paper["paper-body"], paper["paper-muted"], paper["paper-accent"], paper["paper-skim"], paper["paper-look"], paper["paper-look-text"], paper["paper-look-fill"], paper["paper-one"], tokens.ground],
+    [paper.paper, paper["paper-wash"], paper["paper-tint"], paper["paper-line"], paper["paper-ink"], paper["paper-body"], paper["paper-muted"], paper["paper-accent"], paper["paper-skim"], paper["paper-look"], paper["paper-look-text"], paper["paper-look-fill"], paper["paper-one"], night.ground],
   );
 });
