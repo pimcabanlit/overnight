@@ -425,7 +425,8 @@ Earlier scores in a list. With no score, the exam itself, and a line saying whet
 
 Built (Phase 6, task 5), restyled on white on Dec 6 from Pim's mockup (Paper, above). One sheet: the dark band
 with the mark, "Overnight" and "The daily review for your AI agents" (hidden at 375px); the kicker with the
-morning's date in the reader's own time zone and "Morning briefing" in indigo; the headline "10 runs came in
+morning's date in the reader's own time zone and "Morning briefing" in indigo (the date on the live workspace
+only: the demo is a recorded morning, and its date would only say how old the recording is; Pim, Dec 14); the headline "10 runs came in
 overnight. 6 need a closer look." and one line. Three tier tiles on `--paper-wash`, the number large in its tier's
 colour beside the tier and what it means. "The top item to review": a bordered card with the picture (hidden at
 375px) beside the run's title linking to it, "The agent said:" with the unsupported sentence struck, "The audit

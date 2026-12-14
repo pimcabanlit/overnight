@@ -532,8 +532,14 @@ for (const width of [375, 1280]) {
     for (const n of bd.notable) if (!(await page.getByRole("link", { name: n.title, exact: true }).isVisible())) problems.push(`briefing at ${width}: notable "${n.title}" missing`);
     await page.getByRole("link", { name: bd.top.title, exact: true }).click();
     await page.waitForURL(`**/demo/runs/${bd.top.runId}`).catch(() => problems.push(`briefing at ${width}: the top item doesn't open its run`));
+    // The demo is a recorded morning, so its kicker has no date; the live workspace's names its morning (Pim, Dec 14).
+    await page.goto(base + "/briefing", { waitUntil: "networkidle" });
+    const demoKicker = (await page.locator("p", { hasText: "Morning briefing" }).first().textContent())?.trim();
+    if (demoKicker !== "Morning briefing") problems.push(`briefing at ${width}: the demo's kicker reads "${demoKicker}", not "Morning briefing" alone`);
     await page.goto(base + "/briefing?workspace=live", { waitUntil: "networkidle" });
     if (!(await page.getByText(/^Counted from the rules' flags/).isVisible())) problems.push(`briefing-live at ${width}: doesn't say the rules wrote it`);
+    const liveKicker = (await page.locator("p", { hasText: "Morning briefing" }).first().textContent())?.trim() ?? "";
+    if (!/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4} · Morning briefing · Live workspace$/.test(liveKicker)) problems.push(`briefing-live at ${width}: the kicker reads "${liveKicker}", without its date`);
 
     current = "self-check";
     await page.goto(base + "/self-check", { waitUntil: "networkidle" });
