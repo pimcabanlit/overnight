@@ -92,7 +92,7 @@ export function StampPanel({ stamp, sentHref }: { stamp: ReviewStamp; sentHref?:
 export const TIER_INFO: Record<Tier, { name: string; hint: string; why: string; color: string; text: string; fill: string; line: string }> = {
   look_closely: { name: "Look closely", hint: "Read every flag", why: "A sign-in, payments, migration, CI, dependency or secret path; a claim the diff doesn't support; or something not fully read.", color: tokens.look, text: tokens["look-text"], fill: tierTints.lookFill, line: tierTints.lookLine },
   one_look: { name: "One look", hint: "A glance at each flag", why: "Flags on ordinary paths only, or the summary and audit not made yet.", color: tokens.one, text: tokens["one-text"], fill: tierTints.oneFill, line: tierTints.oneLine },
-  skim: { name: "Skim", hint: "Approve in seconds", why: "No flag, the whole diff read, and nothing in the claim the diff contradicts.", color: tokens.skim, text: tokens.skim, fill: tierTints.skimFill, line: "rgba(97, 254, 195, 0.4)" },
+  skim: { name: "Skim", hint: "Approve in seconds", why: "No flag, the whole diff read, and nothing in the claim the diff contradicts.", color: tokens.skim, text: tokens.skim, fill: tierTints.skimFill, line: tierTints.skimLine },
 };
 export const TIER_ORDER: Tier[] = ["look_closely", "one_look", "skim"];
 

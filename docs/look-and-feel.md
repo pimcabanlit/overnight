@@ -92,7 +92,7 @@ changing.
 
 ## Colour
 
-A night sky, three signals, one interactive colour. One meaning per colour. Tokens are CSS custom properties on
+A night sky, three signals, one interactive colour. One meaning per colour. This is Night Chart, the default; Day, below, is its light theme. Tokens are CSS custom properties on
 `:root` and the same values in the MUI theme (`createTheme`); components use the theme's semantic names,
 never raw hex.
 
@@ -123,6 +123,48 @@ Tier fills are the tier colour at 13 to 15% opacity, and tier borders at 40 to 4
 `--look-text` 6.0:1, `--skim` 10.1:1, `--one` 8.0:1 there, and more on `--ground`, `--inset` and `--surface`.
 `--look-text` on a look-closely fill is 5.0:1 or more. A filled `--primary` button has `--ground` text (7.5:1).
 `--look` was moved from the reference's `#FC6379` to `#FF7488` so coral text passes on `--raised` too.
+
+## Day (the light theme, Dec 14)
+
+Pim asked on Dec 14 for a switch between the dark theme and a light one. Night Chart (Colour, above) stays the
+default; a sun button at the right of the top bar switches every page to Day, and a moon switches back. The
+button's label names the theme it switches to ("Switch to the light theme"). The choice is kept in this browser
+only (`localStorage`, `overnight:theme`), never sent to the server, and `public/theme.js` applies it to `<html>`
+(`data-theme="light"`) before anything draws, so a day page never flashes night.
+
+Day keeps every token's name and meaning, so components don't change: they read the custom properties, and the
+theme sets them on `:root` (`src/tokens.ts`, `night` and `day`; one MUI theme each in `src/theme.ts`). It is a
+near-white page with near-black text. Pim found the first try (a lavender page with Daylight's text) washed out,
+so Day holds every text token to **7:1 (WCAG AAA) on every Day surface**, and leads and asides are set in Outfit
+400 by day instead of 300 (`--weight-light`), since dark text on a light page reads thinner. The tiers keep their
+hues, darkened until their text passes; tier fills are each tier's shade at 10%, and borders at 40 to 45%. The
+ground still moves as runs are cleared, toward white. The briefing sheet and the pop-up stay in Daylight in both
+themes, and the email in Paper.
+
+| Token | Hex | Meaning |
+| --- | --- | --- |
+| `--ground` | `#F3F2F9` | The page at the start of the morning; also the top of the sky's wash |
+| `--dawn` | `#FBFBFE` | The page when every run is cleared |
+| `--surface` | `#FFFFFF` | Cards, panels |
+| `--raised` | `#E8E6F2` | Hover, the current nav item, pressed toggles; the header's rule |
+| `--inset` | `#F7F6FB` | Data panels: the agent's claim, diffs, what we sent |
+| `--line` | `#D3D0E4` | Borders and rules |
+| `--ink` | `#0D0B24` | Headings, key numbers (15.6:1) |
+| `--body` | `#232040` | Body text (12.6:1) |
+| `--muted` | `#37345A` | Secondary text, meta (9.5:1) |
+| `--faint` | `#47446A` | Labels, line numbers, quiet meta (7.4:1) |
+| `--skim` | `#00523B` | The skim tier, "supported", approved (7.5:1) |
+| `--primary` (also links) | `#3B34B5` | Buttons, links, focus rings, tab indicators (7.3:1; a filled button's `--ground` text 8.1:1) |
+| `--first-light` | `#00524A` | The end of the progress bar, and its label (7.4:1) |
+| `--look` | `#8C122C` | The look closely tier, "not supported" (7.6:1) |
+| `--look-text` | `#7A0E25` | Struck-through claims and text in look-closely panels (8.9:1; 7.5:1 on its fill) |
+| `--one` | `#683E00` | The one look tier, "what the claim leaves out" (7.5:1) |
+| `--one-text` | `#5C3700` | Text in one-look chips (8.5:1; 7.3:1 on its fill) |
+
+**Contrast (checked Dec 14, WCAG 2.2):** the figures are the lowest on any Day surface, which is `--raised`;
+`test/tokens.test.mts` holds every text token to 7:1 on every surface, and the page check runs its AA contrast
+pass in Day too. The model names on the Gateway Log take darker shades by day (`--model-gpt` `#08507F`,
+`--model-claude` `#73207C`, `--model-gemini` `#3B5708`, 6.7:1 or more).
 
 ## Daylight (the briefing sheet, Dec 8)
 
@@ -216,7 +258,7 @@ policy allows fonts from `'self'` only (the mockup loads them from Google Fonts)
 ## The top bar
 
 On every page: the mark and name (to the morning), the nav (Morning, Trends, Gateway Log, then after a thin
-`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8; on demo pages "Start the demo over" at the right, styled as a tab), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
+`--line` divider the extras Try your diff and Self-check, then How it works; the story's tabs first, Pim, Dec 8; on demo pages "Start the demo over" at the right, styled as a tab; then the theme switch, a sun or a moon, Day above), and a pill naming the workspace and site ("Demo workspace · Pinecone & Parol", or "Live
 workspace" with "Signed in as reviewer" when Pim is). The current page's nav item is on `--raised` with
 `aria-current="page"`. At 375px the nav wraps under the mark. Because the pill names the workspace, no page
 puts a kicker ("What we sent · demo workspace") over its heading (Pim, Dec 6); each starts with its `h1`, and

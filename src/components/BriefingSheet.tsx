@@ -171,7 +171,7 @@ export function BriefingSheet({ b, workspace, level, titleId, onLeave, bandActio
           to={b.top ? runHref(b.top.runId) : `/${workspace}`}
           onClick={onLeave}
           variant="contained"
-          sx={{ background: tokens.primary, color: tokens.ground, fontFamily: fonts.heading, fontWeight: 500, fontSize: 17, px: { xs: "28px", sm: "40px" }, py: "12px", borderRadius: "999px", boxShadow: "none", "&:hover": { background: "#8A85FF", boxShadow: "none" } }}
+          sx={{ background: tokens.primary, color: tokens.ground, fontFamily: fonts.heading, fontWeight: 500, fontSize: 17, px: { xs: "28px", sm: "40px" }, py: "12px", borderRadius: "999px", boxShadow: "none", "&:hover": { background: tokens.primary, filter: "brightness(0.9)", boxShadow: "none" } }}
         >
           {b.top ? "Start with the riskiest run →" : "Open Overnight →"}
         </Button>

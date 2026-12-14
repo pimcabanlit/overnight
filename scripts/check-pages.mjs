@@ -599,10 +599,63 @@ for (const width of [375, 1280]) {
     await direct.close();
   }
 }
+// Day, the light theme (look-and-feel.md, Day; Pim, Dec 14): every page drawn in it at both widths, with its
+// contrast pass and screenshots, and the switch in the top bar turning it on, keeping it over a reload, and
+// turning it off again. Night is the default, so every check above ran in Night.
+for (const width of [375, 1280]) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await page.addInitScript(() => { sessionStorage.setItem("overnight:briefing-seen", "1"); localStorage.setItem("overnight:theme", "light"); });
+  let current = "";
+  page.on("console", (m) => m.type() === "error" && !(current.endsWith("-missing") && /status of 404/.test(m.text())) && problems.push(`day ${width} (${current}): ${m.text()} ${m.location()?.url ?? ""}`));
+  page.on("pageerror", (e) => problems.push(`day ${width}: ${e.message}`));
+  for (const [name, path] of pages) {
+    current = name;
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") problems.push(`day ${name} at ${width}: not drawn in Day`);
+    const h1 = await page.locator("h1").count();
+    if (h1 !== 1) problems.push(`day ${name} at ${width}: ${h1} h1`);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`day ${name} at ${width}: sideways scroll`);
+    if (shotsAt) await page.screenshot({ path: join(shotsAt, `day-${name}-${width}.png`), fullPage: true });
+  }
+  for (const [name, path] of [["morning", "/demo"], ["run", `/demo/runs/${demoMoment.card.id}`], ["run-skim", `/demo/runs/${skimRun.card.id}`], ["trends", "/trends"], ["sent", "/sent?workspace=live"], ["sent-run", `/runs/${sentRun.run.id}/sent?workspace=live`], ["self-check", "/self-check"], ["try", "/try"], ["briefing", "/briefing"], ["home", "/"]]) {
+    current = `day-a11y-${name}`;
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    for (const p of await page.evaluate(lowContrast)) problems.push(`contrast in Day on ${name} at ${width}: ${p}`);
+  }
+  // The run's other tabs and the drawer, whose text isn't on screen until opened.
+  current = "day-run-tabs";
+  await page.goto(base + `/demo/runs/${demoMoment.card.id}`, { waitUntil: "networkidle" });
+  for (const tab of [/^Summary/, /^Files/, /^Session/]) {
+    await page.getByRole("tab", { name: tab }).click();
+    for (const p of await page.evaluate(lowContrast)) problems.push(`contrast in Day on the run's ${tab} tab at ${width}: ${p}`);
+  }
+  await page.getByRole("button", { name: "How it works" }).click();
+  await page.getByRole("dialog").waitFor();
+  for (const p of await page.evaluate(lowContrast)) problems.push(`contrast in Day on How it works at ${width}: ${p}`);
+  if (shotsAt) await page.screenshot({ path: join(shotsAt, `day-how-it-works-${width}.png`) });
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+  await page.addInitScript(() => sessionStorage.setItem("overnight:briefing-seen", "1"));
+  page.on("pageerror", (e) => problems.push(`switch: ${e.message}`));
+  const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ground").trim());
+  await page.goto(base + "/demo", { waitUntil: "networkidle" });
+  if ((await ground()) !== "#0F0C2A") problems.push(`switch: night isn't the default (--ground ${await ground()})`);
+  await page.getByRole("button", { name: "Switch to the light theme" }).click();
+  if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light" || (await ground()) !== "#F3F2F9") problems.push(`switch: the sun doesn't turn Day on (--ground ${await ground()})`);
+  if ((await page.evaluate(() => localStorage.getItem("overnight:theme"))) !== "light") problems.push("switch: the choice isn't kept");
+  await page.reload({ waitUntil: "networkidle" });
+  if ((await ground()) !== "#F3F2F9") problems.push("switch: Day doesn't last over a reload");
+  await page.getByRole("button", { name: "Switch to the dark theme" }).click();
+  if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== undefined || (await ground()) !== "#0F0C2A") problems.push("switch: the moon doesn't turn Night back on");
+  if ((await page.evaluate(() => localStorage.getItem("overnight:theme"))) !== null) problems.push("switch: Night isn't kept as the default again");
+  await page.close();
+}
 await browser.close();
 server.close();
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the run's tabs, the AI Gateway list by run and by call with a filter, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);
+console.log(`${pages.length} pages, the demo moment's flag landing on its lines, the run's tabs, the AI Gateway list by run and by call with a filter, answering every flag before Approve, approving, the drafted note and the recorded send-back, the live sign-in, the tier filter, the trends with a visitor's own rows, the budget spent, the self-check's stored score and its comparison, a pasted diff reviewed with its flag landing and a refusal and the budget said, the morning briefing's numbers, top item, notable changes and bigger picture, the briefing pop-up on arrival (once a visit, closed by Escape or a link, never on /briefing), every page in each state, every page in Day with its contrast and the theme switch, contrast, the keyboard's focus ring, no motion when reduced, and the drawer at 375px and 1280px, reduced motion off and on: no console errors, one h1 each, no sideways scroll`);

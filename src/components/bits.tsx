@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { fonts, tokens } from "../tokens.ts";
+import { fonts, lightWeight, tokens } from "../tokens.ts";
 
 /** The line under every page's h1 (look-and-feel.md, Type): one size, weight and colour on every tab. */
-export const lead = { fontSize: 18, fontWeight: 300, lineHeight: 1.5, color: tokens.muted, maxWidth: 680 } as const;
+export const lead = { fontSize: 18, fontWeight: lightWeight, lineHeight: 1.5, color: tokens.muted, maxWidth: 680 } as const;
 
 /**
  * A "next" hint after a key step of the demo (look-and-feel.md, The judge's path; Pim, Dec 8): one quiet panel
